@@ -44,6 +44,7 @@ import {
 	initAndLoadCandidates,
 	merge,
 	removedCddLink,
+	replacedCddLink,
 	saveSubActivity,
 	setSubActivityData
 } from "./actions.js";
@@ -55,7 +56,8 @@ import {
 	handleMergeDg,
 	handleSaveSubActivity,
 	handleSetSubActivityData,
-	handleCddRemoveLinks
+	handleCddRemoveLinks,
+	handleCddReplaceLink
 } from "./dhReducersImpl.js";
 
 /**
@@ -105,6 +107,16 @@ export const dhReducers: ActivityReducers.DataReducer[] = [
 			return removedCddLink.match(action)
 				? dataHolders?.map((dh) =>
 						dh === defaultDataHolder ? handleCddRemoveLinks(dh as ScdmDataHolderShape, action) : dh
+					)
+				: dataHolders;
+		}
+	},
+	{
+		// REPLACE_LINK
+		reduce(dataHolders, action, defaultDataHolder) {
+			return replacedCddLink.match(action)
+				? dataHolders?.map((dh) =>
+						dh === defaultDataHolder ? handleCddReplaceLink(dh as ScdmDataHolderShape, action) : dh
 					)
 				: dataHolders;
 		}

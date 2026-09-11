@@ -37,7 +37,7 @@
  */
 import { ActivityActions, ActivitySelectors, StoreFactories } from "@com.mgmtp.a12.client/client-core";
 
-import { addCddLink } from "../cdd/redux/actions.js";
+import { addCddLink, replacedCddLink } from "../cdd/redux/actions.js";
 import { CddSelectors } from "../cdd/redux/selectors.js";
 import { type QueryPath } from "../cdmCommons/queryPath.js";
 
@@ -46,7 +46,7 @@ import { type QueryPath } from "../cdmCommons/queryPath.js";
  */
 const loadDataMiddleware = StoreFactories.createMiddleware((api, next, action) => {
 	const result = next(action);
-	if (addCddLink.match(action)) {
+	if (addCddLink.match(action) || replacedCddLink.match(action)) {
 		const activity = ActivitySelectors.activityById(action.payload.activityId)(api.getState());
 		if (activity) {
 			const dataHolder = ActivitySelectors.dataHolderByDescriptor(activity.id, activity?.descriptor)(api.getState());

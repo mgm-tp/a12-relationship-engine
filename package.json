@@ -1,11 +1,12 @@
 {
 	"name": "root",
+	"version": "2.3.2-SNAPSHOT",
 	"private": true,
 	"license": "(EUPL-1.2 OR LicenseRef-commercial)",
 	"type": "module",
 	"author": "mgm technology partners",
-	"a12Version": "2025.06-ext5",
-	"packageManager": "pnpm@10.29.3+sha512.498e1fb4cca5aa06c1dcf2611e6fafc50972ffe7189998c409e90de74566444298ffe43e6cd2acdc775ba1aa7cc5e092a8b7054c811ba8c5770f84693d33d2dc",
+	"a12Version": "2025.06-ext7",
+	"packageManager": "pnpm@11.18.0+sha512.33d83c77da82f49fba836925c6f1b841181ec3132b670639bd012f7075f5c7cf634c5f870147c19aae7478fac01df09d8892e880454896edd23ee9b33757563c",
 	"scripts": {
 		"clean": "pnpm -r --parallel clean",
 		"compile": "pnpm -r compile",
@@ -21,15 +22,6 @@
 		"format:eslint": "pnpm lint:eslint --fix",
 		"format:prettier": "prettier . --write",
 		"postinstall": "bash scripts/check-duplicate-peers.sh"
-	},
-	"pnpm": {
-		"overrides": {
-			"react-redux>react": "^19",
-			"react-draggable": "4.5.0"
-		},
-		"patchedDependencies": {
-			"react-dnd@16.0.1": "patches/react-dnd@16.0.1.patch"
-		}
 	},
 	"devDependencies": {
 		"@com.mgmtp.a12.devtools/eslint-config": "catalog:devLibs",

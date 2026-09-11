@@ -17,6 +17,10 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 = Migration Instructions
 
+== 2.3.2
+
+No migration action is required.
+
 == 2025.06
 
 Please have a look at link:/docs/OVERALL/migration_guide/index.html[Migration to latest A12] chapter

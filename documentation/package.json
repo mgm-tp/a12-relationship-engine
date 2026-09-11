@@ -3,7 +3,7 @@
 	"private": true,
 	"license": "(EUPL-1.2 OR LicenseRef-commercial)",
 	"type": "module",
-	"version": "2.3.1",
+	"version": "2.3.2",
 	"scripts": {
 		"clean": "rimraf build/** ./**/generated/**",
 		"compile": "pnpm \"/compile:/\"",
@@ -13,12 +13,12 @@
 		"start": "node scripts/start"
 	},
 	"devDependencies": {
-		"@com.mgmtp.a12.client/client-core": "catalog:a12Libs",
+		"@com.mgmtp.a12.client/client-core": "catalog:a12",
 		"@com.mgmtp.a12.crud/crud-core": "workspace:*",
-		"@com.mgmtp.a12.dataservices/dataservices-access": "catalog:a12Libs",
-		"@com.mgmtp.a12.formengine/formengine-core": "catalog:a12Libs",
+		"@com.mgmtp.a12.dataservices/dataservices-access": "catalog:a12",
+		"@com.mgmtp.a12.formengine/formengine-core": "catalog:a12",
 		"@com.mgmtp.a12.relationshipengine/relationshipengine-core": "workspace:*",
-		"@com.mgmtp.a12.widgets/widgets-core": "catalog:a12Libs",
+		"@com.mgmtp.a12.widgets/widgets-core": "catalog:a12",
 		"@types/node": "catalog:devLibs",
 		"@types/react": "catalog:libs",
 		"@types/react-dom": "catalog:libs",

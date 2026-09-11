@@ -2,7 +2,7 @@
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-e2e",
 	"private": true,
 	"license": "(EUPL-1.2 OR LicenseRef-commercial)",
-	"version": "2.3.1",
+	"version": "2.3.2",
 	"description": "E2E Tests",
 	"scripts": {
 		"prepare": "playwright install chromium",
@@ -10,9 +10,9 @@
 		"dev": "playwright test --ui"
 	},
 	"devDependencies": {
-		"@com.mgmtp.a12.base/base-model-api": "catalog:a12Libs",
-		"@com.mgmtp.a12.dataservices/dataservices-access": "catalog:a12Libs",
-		"@com.mgmtp.a12.utils/utils-localization": "catalog:a12Libs",
+		"@com.mgmtp.a12.base/base-model-api": "catalog:a12",
+		"@com.mgmtp.a12.dataservices/dataservices-access": "catalog:a12",
+		"@com.mgmtp.a12.utils/utils-localization": "catalog:a12",
 		"@playwright/test": "^1.46.1",
 		"@types/node": "catalog:devLibs"
 	}
