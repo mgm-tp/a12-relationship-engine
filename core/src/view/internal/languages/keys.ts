@@ -33,10 +33,7 @@
 import { initializeKeys } from "@com.mgmtp.a12.utils/utils-localization";
 
 /**
- * Resource keys for the relationship engine view components.
- *
- * These are UI-level framework strings — the same for every relationship instance.
- * They do not belong in per-relationship model data.
+ * Framework-level resource keys for RE view components (constant across all relationship instances).
  *
  * @internal
  */

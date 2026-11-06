@@ -37,19 +37,19 @@
  */
 import React, { useContext } from "react";
 
-import type { Localizer } from "@com.mgmtp.a12.utils/utils-localization";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import type { ModelGraph, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import { Icon, Button, ModalOverlay, ActionContentbox, ContentBoxElements } from "@com.mgmtp.a12.widgets/widgets-core";
 import {
 	VariantSelection,
 	type VariantSelectionItem,
 	defaultVariantSelectionMapper
 } from "@com.mgmtp.a12.client/client-core/heterogeneity";
+import type { ModelGraph, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { Localizer } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import { Icon, Button, ModalOverlay, ActionContentbox, ContentBoxElements } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import { assertObject } from "../../../../shared/assertion.js";
 import { getEntityByRole } from "../../../../cdm/commons/relationshipModelUtils.js";
 import { descriptorVariantSelectionTitle } from "../../../../cdm/languages/localization.js";
+import { assertObject } from "../../../../shared/assertion.js";
 
 /** @internal */
 export function VariantSelectionModal(props: {

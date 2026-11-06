@@ -32,11 +32,11 @@
 
 import type { ModelReference } from "@com.mgmtp.a12.base/base-model-api";
 
-import type { ComponentKind, PipelineContext } from "../types.js";
+import type { ComponentConfiguration } from "../../../binding/binding-model.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import { getModelReferences } from "../model-accessors/header-accessors.js";
-import type { ComponentConfiguration } from "../../../binding/binding-model.js";
 import { isValidLocalizedModelText } from "../model-accessors/localization-helpers.js";
+import type { ComponentKind, PipelineContext } from "../types.js";
 
 import { narrowComponentProps } from "./component-props.js";
 

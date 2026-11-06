@@ -35,8 +35,8 @@
  * @experimental
  */
 
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import type { DocRef } from "./utilityTypes.js";
 
@@ -47,18 +47,32 @@ import type { DocRef } from "./utilityTypes.js";
  * can be stored outside of the DG.
  * - Data views like Composed Data Documents (Cdd) are supported by exporting relevant
  * data structures and operations (beyond Redux actions).
+ * @deprecated Use `ChangelogSelectors` and `LinkSelectors` from the new architecture instead.
+ * @legacy
  */
 export interface DocumentGraph {
 	readonly documents: DgDocs;
 	readonly links: DgLinks;
 }
 
+/**
+ * @deprecated Use `ChangelogSelectors` from the new architecture instead.
+ * @legacy
+ */
 export interface DgDocs {
 	readonly byDocRef: { [docRef: string]: DgDocument };
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export type LoadingState = "missing" | "loading" | "loaded" | "error";
 
+/**
+ * @deprecated Use `ChangelogSelectors` from the new architecture instead.
+ * @legacy
+ */
 export type DgDocument =
 	| {
 			readonly docRef: DocRef;
@@ -71,15 +85,27 @@ export type DgDocument =
 			readonly loadingState: Exclude<LoadingState, "loaded">;
 	  };
 
+/**
+ * @deprecated Use `LinkSelectors` from the new architecture instead.
+ * @legacy
+ */
 export interface DgLinksById {
 	[id: string]: DgLinkInternal;
 }
 
+/**
+ * @deprecated Use `LinkSelectors` from the new architecture instead.
+ * @legacy
+ */
 export interface DgLinks {
 	readonly byId: DgLinksById;
 	readonly linkIdsByDocId: { [docId: string]: string[] | undefined };
 }
 
+/**
+ * @deprecated Use `LinkSelectors` from the new architecture instead.
+ * @legacy
+ */
 export interface DgLinkInternal {
 	readonly linkRef: Relationship.LinkRef;
 	readonly rank: number;

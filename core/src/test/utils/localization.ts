@@ -30,7 +30,6 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	type Locale,
 	type Localizer,
@@ -39,6 +38,7 @@ import {
 	defaultValueConversion,
 	defaultLocalizerFactory
 } from "@com.mgmtp.a12.utils/utils-localization";
+import type { LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 
 export const US_LOCALE: Locale = { language: "en", country: "US" };
 

@@ -35,8 +35,8 @@ import { useSelector } from "react-redux";
 
 import { LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { ModelSelectors } from "../../../../store/index.js";
 import type { RelationshipUiModel } from "../../../../models/index.js";
+import { ModelSelectors } from "../../../../store/index.js";
 import { resolveElementRefLabel, useResolveRelationshipLabel } from "../shared/useResolveRelationshipLabel.js";
 
 /** @internal */
@@ -45,7 +45,7 @@ export function useResolveDropdownLabel(uiModel: RelationshipUiModel, activityId
 	const { language } = useSelector(LocaleSelectors.locale());
 	const availableItemsQueryModel = uiModel.content.component.availableItemsQueryModel;
 	const elementRef = uiModel.content.component.elementRef;
-	const queryModelData = useSelector(ModelSelectors.queryModels(availableItemsQueryModel ?? ""));
+	const queryModelData = useSelector(ModelSelectors.queryModel(availableItemsQueryModel ?? ""));
 
 	return React.useMemo(() => {
 		if (label !== "") {

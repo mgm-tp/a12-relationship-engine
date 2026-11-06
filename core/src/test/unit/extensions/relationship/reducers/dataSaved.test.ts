@@ -34,9 +34,8 @@ import { test, expect, describe } from "vitest";
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 
-import { createDataHolder } from "../../../../utils/activity.js";
-import { handleDataSaved } from "../../../../../internal/relationship/reducers/dataSaved.js";
 import { type Relationship, RelationshipActions } from "../../../../../internal/relationship/index.js";
+import { handleDataSaved } from "../../../../../internal/relationship/reducers/dataSaved.js";
 import {
 	createMutation,
 	createCandidate,
@@ -47,6 +46,7 @@ import {
 	createLinkWithDocument,
 	createCandidateDataholder
 } from "../../../../mocks/relationships/mocks.js";
+import { createDataHolder } from "../../../../utils/activity.js";
 
 describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.reducers", () => {
 	describe("dataSaved", () => {

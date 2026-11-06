@@ -1,0 +1,443 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/RelationshipUiModel",
+  "definitions": {
+    "RelationshipUiModel": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/Header"
+        },
+        "content": {
+          "$ref": "#/definitions/RelationshipUiModel.Content"
+        }
+      },
+      "required": [
+        "header",
+        "content"
+      ],
+      "additionalProperties": false,
+      "description": "A12 Model for Relationship UI configuration.\n\nThis model defines the UI configuration for a relationship component, replacing the legacy annotation-based binding configuration."
+    },
+    "Header": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique identifier of the model"
+        },
+        "modelType": {
+          "$ref": "#/definitions/ModelType",
+          "description": "The name of the meta model, e.g. application, document, form, overview, relationship, tree"
+        },
+        "modelVersion": {
+          "type": "string",
+          "description": "The version of the meta model"
+        },
+        "locales": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          "description": "All supported locales of the model"
+        },
+        "labels": {
+          "$ref": "#/definitions/LocalizedModelText",
+          "description": "All labels of the model\n\nA label of a model is a text that can be used to display the model to users for a given locale"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional human-readable description of the model\n\nCan be used to provide additional information about the model, e.g. its usage, content, purpose, change history, etc."
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Annotation"
+          },
+          "description": "All annotations of the model\n\nAn annotation is a key value pair of strings which can contain any project specific extension."
+        },
+        "modelReferences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ModelReference"
+          },
+          "description": "All references to other models"
+        }
+      },
+      "required": [
+        "id",
+        "modelType",
+        "modelVersion"
+      ],
+      "additionalProperties": false,
+      "description": "Contains common header information for all types of A12 models."
+    },
+    "ModelType": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "application",
+            "additive-document",
+            "combination",
+            "content",
+            "document",
+            "form",
+            "mapping",
+            "module-masterdetail",
+            "overview",
+            "print",
+            "relationship",
+            "structuralmapping",
+            "tree"
+          ]
+        }
+      ]
+    },
+    "LocalizedModelText": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/LocalizedText"
+      },
+      "description": "An array containing the translations for a given model element (property), e.g. a label.\n\nEach array item contains the translation for a single (partial) locale."
+    },
+    "LocalizedText": {
+      "type": "object",
+      "properties": {
+        "locale": {
+          "type": "string",
+          "description": "The serialized representation of the (partial) locale.\n\nExpected format: \\<language\\>[_\\<COUNTRY\\>]\n\nValid examples: en_US, de_DE, fr\n\nInvalid examples: en-US, en_us, enUS, FR"
+        },
+        "text": {
+          "type": "string",
+          "description": "The localized text for the given locale."
+        }
+      },
+      "required": [
+        "locale",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "An object representing a key-value mapping of locale -> localized text for a specific model property"
+    },
+    "Annotation": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The identifier of the annotation"
+        },
+        "value": {
+          "type": "string",
+          "description": "Optional value of the annotation"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "Additional (project-specific) information attached to a model for customization purposes"
+    },
+    "ModelReference": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "description": "A string containing what the references is used for"
+        },
+        "modelType": {
+          "$ref": "#/definitions/ModelType",
+          "description": "A string containing what (meta) model type is referenced e.g. document, form, overview, application, tree, relationship"
+        },
+        "alias": {
+          "type": "string",
+          "description": "A string which can be used inside of the model to refer to this model reference"
+        },
+        "reference": {
+          "type": "string",
+          "description": "The actual reference to the other model"
+        }
+      },
+      "required": [
+        "modelType",
+        "reference"
+      ],
+      "additionalProperties": false,
+      "description": "A model reference contains information about references of a model to other models."
+    },
+    "RelationshipUiModel.Content": {
+      "type": "object",
+      "properties": {
+        "relationshipName": {
+          "type": "string",
+          "description": "Name of the relationship model the UI is displayed for"
+        },
+        "targetRole": {
+          "type": "string",
+          "description": "The target side of the relationship"
+        },
+        "component": {
+          "$ref": "#/definitions/RelationshipUiModel.ComponentConfiguration",
+          "description": "The UI component configuration for this relationship"
+        },
+        "modificationConfiguration": {
+          "$ref": "#/definitions/RelationshipUiModel.ModificationConfiguration",
+          "description": "Configures how to handle add/edit operations on the links.\n\nWhen set, linked documents will be opened in a separate activity."
+        }
+      },
+      "required": [
+        "relationshipName",
+        "targetRole",
+        "component"
+      ],
+      "additionalProperties": false,
+      "description": "The content of a relationship UI model, containing the UI configuration for rendering the relationship component."
+    },
+    "RelationshipUiModel.ComponentConfiguration": {
+      "type": "object",
+      "properties": {
+        "componentType": {
+          "$ref": "#/definitions/RelationshipUiModel.ComponentType",
+          "description": "Type of the UI component to render"
+        },
+        "selectedItemsOverviewModel": {
+          "type": "string",
+          "description": "Overview model for linked items, used by all component types; superseded by selectedItemQueryModel when set."
+        },
+        "availableItemsOverviewModel": {
+          "type": "string",
+          "description": "Overview model for available items, required for DualPaneSelection and DropDownSelection; superseded by availableItemsQueryModel when set."
+        },
+        "linkFormModel": {
+          "type": "string",
+          "description": "Reference to the form model for editing link additional fields. Used when the relationship has additional fields on the link."
+        },
+        "editConfiguration": {
+          "$ref": "#/definitions/RelationshipUiModel.EditConfiguration",
+          "description": "Configuration for the DualPane rendered in the edit dialog; the outer TableList uses its own selectedItemsOverviewModel. When present, the TableList gets an edit button that opens that dialog."
+        },
+        "availableItemsQueryModel": {
+          "type": "string",
+          "description": "Reference to the query model for fetching available items. Only applicable when componentType is \"DropDownSelection\". This query defines how to fetch available items for selection."
+        },
+        "selectedItemQueryModel": {
+          "type": "string",
+          "description": "Query model for fetching the selected (linked) item; only applicable when componentType is \"DropDownSelection\", with a context placeholder (e.g., sourceDocRef) replaced at runtime by the actual source document reference."
+        },
+        "elementRef": {
+          "type": "string",
+          "description": "Element reference for the display label; only applicable when componentType is \"DropDownSelection\". Accepts an element ID (e.g., \"field_name\") or a path (e.g., \"entity/field_name\"), resolved at runtime against the target document model."
+        },
+        "buttons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RelationshipUiModel.ButtonElement"
+          },
+          "description": "Buttons for this relationship component. Identified by event name (from RelationshipEngineEvents)."
+        },
+        "height": {
+          "type": "string",
+          "description": "CSS height for the relationship component, passed through directly to the renderer. Supply any valid CSS length value (e.g. `\"50%\"`, `\"60vh\"`, `\"auto\"`, `\"200px\"`)."
+        }
+      },
+      "required": [
+        "componentType"
+      ],
+      "additionalProperties": false,
+      "description": "Configuration for the UI component within the relationship view. For DropDownSelection with QueryModel, use DropDownSelectionConfiguration instead."
+    },
+    "RelationshipUiModel.ComponentType": {
+      "type": "string",
+      "enum": [
+        "DualPaneSelection",
+        "DropDownSelection",
+        "TableList"
+      ],
+      "description": "Supported component types for relationship UI."
+    },
+    "RelationshipUiModel.EditConfiguration": {
+      "type": "object",
+      "properties": {
+        "availableItemsOverviewModel": {
+          "type": "string",
+          "description": "Reference to the available items overview model for the edit DualPane."
+        },
+        "selectedItemsOverviewModel": {
+          "type": "string",
+          "description": "Reference to the link overview model for the edit DualPane. This is always generated by the extraction tool as a clone of the parent's selectedItemsOverviewModel."
+        },
+        "dialogTitle": {
+          "$ref": "#/definitions/LocalizedModelText",
+          "description": "Title for the edit dialog"
+        },
+        "dialogWidth": {
+          "type": "string",
+          "description": "CSS width for the edit dialog, e.g. \"80%\" or \"900px\"."
+        },
+        "dialogMaxWidth": {
+          "type": "string",
+          "description": "CSS max-width for the edit dialog, e.g. \"1200px\". Maps to ModalOverlay.maxWidth."
+        },
+        "dialogMaxHeight": {
+          "type": "string",
+          "description": "CSS max-height for the edit dialog, e.g. \"80vh\". Applied via style."
+        },
+        "height": {
+          "type": "string",
+          "description": "CSS height for the edit-dialog DualPane, passed through as a CSS string; does not affect inline TableList height."
+        }
+      },
+      "required": [
+        "availableItemsOverviewModel",
+        "selectedItemsOverviewModel"
+      ],
+      "additionalProperties": false,
+      "description": "Configuration for the edit dialog when using TableList component. Defines how the DualPaneSelection edit dialog should be rendered."
+    },
+    "RelationshipUiModel.ButtonElement": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "type": "string",
+          "description": "The event name that identifies this button's action (from RelationshipEngineEvents)"
+        },
+        "label": {
+          "$ref": "#/definitions/LocalizedModelText",
+          "description": "Display label for the button"
+        },
+        "description": {
+          "$ref": "#/definitions/LocalizedModelText",
+          "description": "Description/tooltip text"
+        },
+        "icon": {
+          "$ref": "#/definitions/RelationshipUiModel.ButtonIcon",
+          "description": "Icon configuration"
+        },
+        "destructive": {
+          "type": "boolean",
+          "description": "Whether this is a destructive action (e.g., delete)"
+        },
+        "primary": {
+          "type": "boolean",
+          "description": "Whether this is a primary action button"
+        },
+        "labelHidden": {
+          "type": "boolean",
+          "description": "Whether to hide the label (icon-only display)"
+        },
+        "confirmation": {
+          "$ref": "#/definitions/RelationshipUiModel.ButtonConfirmation",
+          "description": "Confirmation dialog shown before executing the action"
+        },
+        "styles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS style classes"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "description": "Model annotations for extensibility"
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "additionalProperties": false,
+      "description": "A button element in the UI model, following the same convention as OverviewModel.ButtonElement / TreeModel.ButtonElement."
+    },
+    "RelationshipUiModel.ButtonIcon": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "filled",
+            "outlined",
+            "rounded",
+            "custom"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "Icon configuration for a button element"
+    },
+    "RelationshipUiModel.ButtonConfirmation": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/LocalizedModelText"
+        },
+        "message": {
+          "$ref": "#/definitions/LocalizedModelText"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Confirmation dialog shown before executing a button action"
+    },
+    "RelationshipUiModel.ModificationConfiguration": {
+      "type": "object",
+      "properties": {
+        "extendParentActivityDescriptor": {
+          "type": "boolean",
+          "const": true,
+          "description": "When true, the created activity descriptor will contain all properties of the parent activity's descriptor."
+        },
+        "activityDescriptor": {
+          "$ref": "#/definitions/RelationshipUiModel.ActivityDescriptor",
+          "description": "The activity descriptor for the new activity created when clicking the add/edit button."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Configuration for add/edit operations in relationship UI components."
+    },
+    "RelationshipUiModel.ActivityDescriptor": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "Underlying type of data in Activity. By default, model is interpreted as the ID of an A12 Document Model."
+        },
+        "instance": {
+          "type": "string",
+          "description": "Specifies the ID of a business object, or in A12 context, a reference to an A12 data document."
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "not": {}
+          }
+        ],
+        "description": "Additional key/value-pairs to specify what the activity is doing."
+      },
+      "description": "Activity descriptor for add/edit operations. Contains additional key/value-pairs to specify what the activity is doing."
+    }
+  }
+}

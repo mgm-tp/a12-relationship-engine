@@ -35,19 +35,9 @@ import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { DocumentGraph } from "../../state.js";
 import { modelNameFromDraftingDocRef } from "../../utils/linkIdAndDocRef.js";
 
-export interface CdmMeta {
-	relationship: string;
-	targetDocumentModel: string;
-	sourceRole: string;
-	targetRole: string;
-}
+import type { CdmMeta, RootDocumentContext } from "./types.js";
 
-export interface RootDocumentContext {
-	docRef: string;
-	documentModel: DocumentModel;
-	documentModelName: string;
-}
-
+/** @internal */
 export type LoadedDocument = Extract<DocumentGraph.Document, { loadingState: "loaded" }>;
 
 /** @internal */
@@ -56,12 +46,13 @@ export function isLoadedDocument(entry: DocumentGraph.Document | undefined): ent
 }
 
 /** @internal */
-export function isLinkDocRef(documentGraph: DocumentGraph | undefined, docRef: string): boolean {
-	if (!documentGraph) {
-		return false;
-	}
+export function resolveLoadedDocumentByDocRef(
+	documentGraph: DocumentGraph | undefined,
+	docRef: string
+): object | undefined {
+	const entry = documentGraph?.documents.byDocRef[docRef];
 
-	return Object.values(documentGraph.links.byId).some((link) => link.linkDocRef === docRef);
+	return isLoadedDocument(entry) ? entry.document : undefined;
 }
 
 /** @internal */

@@ -32,13 +32,13 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { DecorationStep } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/types.js";
 import {
 	DECORATION_STEP_ORDER,
 	getDecorationStepOrder,
 	enforceDecorationOrder,
 	validateDecorationOrder
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/ordering-guard.js";
+import type { DecorationStep } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/types.js";
 
 // ---------------------------------------------------------------------------
 // validateDecorationOrder

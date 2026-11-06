@@ -35,19 +35,19 @@ import { call, select, type SagaGenerator } from "typed-redux-saga";
 import { Dispatcher } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { A12InternalConstants } from "../../constants.js";
-import type { Changelog } from "../../../../store/index.js";
+import { Changelog } from "../../../../store/index.js";
 import { isDraftingDocRef } from "../../../../store/index.js";
-import type { RequestSelectorMap as RERequestSelectorMap } from "../../requestSelectorMap.js";
+import { A12InternalConstants } from "../../constants.js";
+import type { RequestSelectorMapNG as RERequestSelectorMap } from "../../requestSelectorMap.js";
 
-import type { SaveRequest, DocRefPlaceholders } from "./types.js";
 import { getDocument, getLinkDocument } from "./documentResolvers.js";
+import type { SaveRequest, DocRefPlaceholders } from "./types.js";
 
 export function collectChangedDocRefs(effectiveChanges: readonly Changelog.Change[]): string[] {
 	const docRefs = new Set<string>();
 
 	for (const change of effectiveChanges) {
-		if (change.kind === "docChanged") {
+		if (Changelog.DocChanged.isInstance(change)) {
 			docRefs.add(change.docRef);
 		}
 	}
@@ -60,7 +60,10 @@ export function* buildDocumentRequests(
 	effectiveChanges: readonly Changelog.Change[],
 	locale: { language: string },
 	requestSelectorMap: RERequestSelectorMap
-): SagaGenerator<{ requests: SaveRequest[]; docRefPlaceholders: DocRefPlaceholders }> {
+): SagaGenerator<{
+	requests: SaveRequest[];
+	docRefPlaceholders: DocRefPlaceholders;
+}> {
 	const requests: SaveRequest[] = [];
 	const docRefPlaceholders: DocRefPlaceholders = {};
 	const changedDocumentReferences = collectChangedDocRefs(effectiveChanges);
@@ -83,7 +86,9 @@ export function* buildDocumentRequests(
 		}
 	}
 
-	const addedDocuments = effectiveChanges.filter((change): change is Changelog.DocAdded => change.kind === "docAdded");
+	const addedDocuments = effectiveChanges.filter((change): change is Changelog.DocAdded =>
+		Changelog.DocAdded.isInstance(change)
+	);
 
 	for (const addedDocument of addedDocuments) {
 		const [document, documentModelName] = yield* call(getDocument, activityId, addedDocument.docRef);
@@ -101,14 +106,14 @@ export function* buildDocumentRequests(
 
 export function* buildLinkRequests(
 	activityId: string,
-	effectiveChanges: Changelog.Change[],
+	effectiveChanges: readonly Changelog.Change[],
 	docRefPlaceholders: DocRefPlaceholders,
 	requestSelectorMap: RERequestSelectorMap
 ): SagaGenerator<SaveRequest[]> {
 	const requests: SaveRequest[] = [];
 
 	for (const change of effectiveChanges) {
-		if (change.kind === "linkAdded") {
+		if (Changelog.LinkAdded.isInstance(change)) {
 			const preparedLinkDocument = yield* call(getLinkDocument, activityId, change);
 			const linkRef = replaceNewDocRefsWithSpEL(change.linkRef, docRefPlaceholders);
 			requests.push(
@@ -116,11 +121,11 @@ export function* buildLinkRequests(
 					requestSelectorMap.addLink({ activityId, id: linkRef.id, linkRef, linkDocument: preparedLinkDocument })
 				)
 			);
-		} else if (change.kind === "linkDeleted") {
+		} else if (Changelog.LinkDeleted.isInstance(change)) {
 			requests.push(
 				yield* select(requestSelectorMap.deleteLink({ activityId, id: change.linkRef.id, linkRef: change.linkRef }))
 			);
-		} else if (change.kind === "linkDocChanged") {
+		} else if (Changelog.LinkDocChanged.isInstance(change)) {
 			const preparedLinkDocument = yield* call(getLinkDocument, activityId, change);
 			requests.push(
 				yield* select(

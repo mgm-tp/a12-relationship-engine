@@ -8,6 +8,8 @@ npm-debug.log*
 .vscode/*
 !.vscode/launch.json
 !.vscode/tasks.json
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea
 .classpath
 .settings

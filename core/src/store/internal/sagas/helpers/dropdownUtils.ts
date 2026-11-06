@@ -36,7 +36,7 @@ import type { SagaGenerator } from "typed-redux-saga";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
 import { RelationshipEngineDataHolder } from "../../dataHolder.js";
-import { DocumentGraphSelectors } from "../../selectors/documentGraph.js";
+import { DocumentSelectors } from "../../selectors/document.js";
 
 /**
  * Retrieves the DropdownSelectionDataHolder for the given activity and instance ID.
@@ -57,7 +57,7 @@ export function* selectDropdownDataHolder(
 
 /**
  * Resolves the source document reference for a dropdown data holder.
- * Priority: slices value > document graph rootDocRef > activity instance ID.
+ * Priority: `slices.sourceEntity.docRef` > the activity's root document ref (`DocumentSelectors.rootDocRef`).
  * Saga-compatible version of the middleware's resolveSourceDocRef helper.
  */
 export function* selectSourceDocRef(
@@ -68,11 +68,5 @@ export function* selectSourceDocRef(
 		return dropdownHolder.slices.sourceEntity.docRef;
 	}
 
-	const rootDocRef = yield* select(DocumentGraphSelectors.rootDocRef(activityId));
-
-	if (rootDocRef) {
-		return rootDocRef;
-	}
-
-	return yield* select(ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor.instance));
+	return yield* select(DocumentSelectors.rootDocRef(activityId));
 }

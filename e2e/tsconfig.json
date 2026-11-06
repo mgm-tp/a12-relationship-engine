@@ -3,8 +3,8 @@
 	"include": ["${configDir}/tests", "${configDir}/support", "${configDir}/playwright.config.ts"],
 	"compilerOptions": {
 		"rootDir": "${configDir}",
-		"module": "commonjs",
-		"moduleResolution": "node",
+		"module": "preserve",
+		"moduleResolution": "bundler",
 		"verbatimModuleSyntax": false,
 		"noEmit": true,
 		"types": ["node"]

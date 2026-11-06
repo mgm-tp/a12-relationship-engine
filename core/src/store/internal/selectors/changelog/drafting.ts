@@ -32,12 +32,19 @@
 
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 
+import { Changelog, type DocumentGraph } from "../../state.js";
+import { findDistinctTargetEntity } from "../../utils/linkParticipantPredicate.js";
+import { documentGraph } from "../documentGraph/base.js";
+import { isExcludeMode } from "../model/base.js";
 import { createSelector } from "../selector.js";
 
-import { changelogReselect } from "./changelog.js";
-import { type LinkTargetParams, lifecycleStatesReselect } from "./lifecycle.js";
+import { changelog } from "./changelog.js";
+import { lifecycleStatesByDoc } from "./lifecycle.js";
 
-/** A document that exists only in the changelog (docAdded) but not yet persisted in DS. */
+/**
+ * A document that exists only in the changelog (docAdded) but not yet persisted in DS.
+ * @experimental
+ */
 export interface DraftingDocumentEntry {
 	readonly docRef: string;
 	readonly document: object;
@@ -49,9 +56,7 @@ export interface DraftingDocumentEntry {
 	readonly linkId?: string;
 }
 
-/**
- * A link added in the changelog while the overview is in exclude mode, carrying a target document snapshot.
- */
+/** A `linkAdded` entry's resolved target in exclude mode, from the changelog snapshot or, for a snapshot-less inherited parent link, the Document Graph. @experimental */
 export interface DraftingLinkEntry {
 	readonly linkId: string;
 	readonly targetDocRef: string;
@@ -60,45 +65,49 @@ export interface DraftingLinkEntry {
 }
 
 /**
- * Returns locally created documents (docAdded) that are in the lifecycle.added set for the given params.
- *
- * NOTE: A `docAdded` with `inherited: true` is intentionally included — it represents a locally
- * visible document seeded from the parent that DS has not yet seen.
+ * Returns locally created documents (docAdded) that are in the lifecycle.added set for the given
+ * relationship and target role, including `inherited: true` entries seeded from the parent that DS
+ * has not yet seen. See `lifecycleStatesByDoc` for the `sourceDocRef` widening contract.
+ * @experimental
  */
-export function draftingDocs(activityId: string, params: LinkTargetParams): Selector<readonly DraftingDocumentEntry[]> {
-	return (state) =>
-		draftingDocsReselect(state, activityId, params.relationshipModel, params.sourceDocRef, params.targetRole);
+export function draftingDocs(
+	activityId: string,
+	sourceDocRef: string | undefined,
+	relationshipName: string,
+	targetRole: string
+): Selector<readonly DraftingDocumentEntry[]> {
+	return (state) => draftingDocsReselect(state, activityId, relationshipName, sourceDocRef, targetRole);
 }
 
 const draftingDocsReselect = createSelector(
 	[
-		(state: object, activityId: string) => changelogReselect(state, activityId),
-		(_state: object, _activityId: string, relationshipModel: string) => relationshipModel,
-		(_state: object, _activityId: string, _relationshipModel: string, sourceDocRef: string | undefined) => sourceDocRef,
+		(state: object, activityId: string) => changelog(activityId)(state),
+		(_state: object, _activityId: string, relationshipName: string) => relationshipName,
+		(_state: object, _activityId: string, _relationshipName: string, sourceDocRef: string | undefined) => sourceDocRef,
 		(
 			_state: object,
 			_activityId: string,
-			_relationshipModel: string,
+			_relationshipName: string,
 			_sourceDocRef: string | undefined,
 			targetRole: string
 		) => targetRole,
 		(
 			state: object,
 			activityId: string,
-			relationshipModel: string,
+			relationshipName: string,
 			sourceDocRef: string | undefined,
 			targetRole: string
-		) => lifecycleStatesReselect(state, activityId, relationshipModel, sourceDocRef, targetRole)
+		) => lifecycleStatesByDoc(activityId, sourceDocRef, relationshipName, targetRole)(state)
 	],
-	(changelog, relationshipModel, sourceDocRef, targetRole, lifecycle): readonly DraftingDocumentEntry[] => {
-		if (!changelog) {
+	(changelogEntry, relationshipName, sourceDocRef, targetRole, lifecycle): readonly DraftingDocumentEntry[] => {
+		if (!changelogEntry) {
 			return [];
 		}
 
 		const docAddedByRef = new Map<string, { document: object; documentModelName: string; linkId?: string }>();
 
-		for (const change of changelog.changes) {
-			if (change.kind === "docAdded") {
+		for (const change of changelogEntry.changes) {
+			if (Changelog.DocAdded.isInstance(change)) {
 				docAddedByRef.set(change.docRef, { document: change.document, documentModelName: change.documentModelName });
 			}
 		}
@@ -107,14 +116,14 @@ const draftingDocsReselect = createSelector(
 			return [];
 		}
 
-		for (const change of changelog.changes) {
-			if (change.kind !== "linkAdded") {
+		for (const change of changelogEntry.changes) {
+			if (!Changelog.LinkAdded.isInstance(change)) {
 				continue;
 			}
 
 			const { linkDescriptor } = change.linkRef;
 
-			if (linkDescriptor.relationshipModel !== relationshipModel) {
+			if (linkDescriptor.relationshipModel !== relationshipName) {
 				continue;
 			}
 
@@ -157,57 +166,113 @@ const draftingDocsReselect = createSelector(
 	}
 );
 
-/**
- * Returns `linkAdded` entries carrying a target document snapshot (created while in exclude mode),
- * excluding withdrawn entries and those already covered by a `docAdded`.
- */
-export function draftingLinks(activityId: string, params: LinkTargetParams): Selector<readonly DraftingLinkEntry[]> {
-	return (state) =>
-		draftingLinksReselect(state, activityId, params.relationshipModel, params.sourceDocRef, params.targetRole);
+/** Returns `linkAdded` entries with a target snapshot — minus withdrawn and `docAdded`-covered ones — falling back to a `"loaded"` Document Graph node in exclude mode. @experimental */
+export function draftingLinks(
+	activityId: string,
+	sourceDocRef: string | undefined,
+	relationshipName: string,
+	targetRole: string
+): Selector<readonly DraftingLinkEntry[]> {
+	return (state) => draftingLinksResolvedReselect(state, activityId, relationshipName, sourceDocRef, targetRole);
 }
+
+/** A `draftingLinksReselect` candidate whose snapshot may still be missing, resolved later by `draftingLinksResolvedReselect`. */
+interface DraftingLinkCandidate {
+	readonly linkId: string;
+	readonly targetDocRef: string;
+	readonly targetDocument?: object;
+	readonly targetDocumentModelName?: string;
+	readonly needsGraphFallback: boolean;
+}
+
+function resolveDraftingLinkFallbacks(
+	candidates: readonly DraftingLinkCandidate[],
+	graph: DocumentGraph | undefined
+): readonly DraftingLinkEntry[] {
+	const entries: DraftingLinkEntry[] = [];
+
+	for (const candidate of candidates) {
+		let targetDocument = candidate.targetDocument;
+		let targetDocumentModelName = candidate.targetDocumentModelName;
+
+		if (candidate.needsGraphFallback && (!targetDocument || !targetDocumentModelName)) {
+			const fallbackNode = graph?.documents.byDocRef[candidate.targetDocRef];
+			const loadedNode = fallbackNode?.loadingState === "loaded" ? fallbackNode : undefined;
+
+			targetDocument = targetDocument ?? loadedNode?.document;
+			targetDocumentModelName = targetDocumentModelName ?? loadedNode?.documentModelName;
+		}
+
+		if (!targetDocument || !targetDocumentModelName) {
+			continue;
+		}
+
+		entries.push({
+			linkId: candidate.linkId,
+			targetDocRef: candidate.targetDocRef,
+			targetDocument,
+			targetDocumentModelName
+		});
+	}
+
+	return entries;
+}
+
+/** Separate second memoization stage so the volatile Document Graph reference only re-triggers this cheap resolve, not the full link scan. */
+const draftingLinksResolvedReselect = createSelector(
+	[
+		(
+			state: object,
+			activityId: string,
+			relationshipName: string,
+			sourceDocRef: string | undefined,
+			targetRole: string
+		) => draftingLinksReselect(state, activityId, relationshipName, sourceDocRef, targetRole),
+		(state: object, activityId: string) => documentGraph(activityId)(state)
+	],
+	(candidates, graph): readonly DraftingLinkEntry[] => resolveDraftingLinkFallbacks(candidates, graph)
+);
 
 const draftingLinksReselect = createSelector(
 	[
-		(state: object, activityId: string) => changelogReselect(state, activityId),
-		(_state: object, _activityId: string, relationshipModel: string) => relationshipModel,
+		(state: object, activityId: string) => changelog(activityId)(state),
+		(_state: object, _activityId: string, relationshipName: string) => relationshipName,
+		(_state: object, _activityId: string, _relationshipName: string, sourceDocRef: string | undefined) => sourceDocRef,
 		(
 			_state: object,
 			_activityId: string,
-			_relationshipModel: string,
+			_relationshipName: string,
 			_sourceDocRef: string | undefined,
 			targetRole: string
-		) => targetRole
+		) => targetRole,
+		(state: object, activityId: string, relationshipName: string) => isExcludeMode(activityId, relationshipName)(state)
 	],
-	(changelog, relationshipModel, targetRole): readonly DraftingLinkEntry[] => {
-		if (!changelog) {
+	(changelogEntry, relationshipName, sourceDocRef, targetRole, excludeMode): readonly DraftingLinkCandidate[] => {
+		if (!changelogEntry) {
 			return [];
 		}
 
 		const deletedLinkIds = new Set<string>();
 		const docAddedRefs = new Set<string>();
 
-		for (const change of changelog.changes) {
-			if (change.kind === "linkDeleted") {
+		for (const change of changelogEntry.changes) {
+			if (Changelog.LinkDeleted.isInstance(change)) {
 				deletedLinkIds.add(change.linkId);
 			}
 
-			if (change.kind === "docAdded") {
+			if (Changelog.DocAdded.isInstance(change)) {
 				docAddedRefs.add(change.docRef);
 			}
 		}
 
-		const entries: DraftingLinkEntry[] = [];
+		const candidates: DraftingLinkCandidate[] = [];
 
-		for (const change of changelog.changes) {
-			if (change.kind !== "linkAdded") {
+		for (const change of changelogEntry.changes) {
+			if (!Changelog.LinkAdded.isInstance(change)) {
 				continue;
 			}
 
-			if (change.linkRef.linkDescriptor.relationshipModel !== relationshipModel) {
-				continue;
-			}
-
-			if (!change.targetDocument || !change.targetDocumentModelName) {
+			if (change.linkRef.linkDescriptor.relationshipModel !== relationshipName) {
 				continue;
 			}
 
@@ -215,20 +280,26 @@ const draftingLinksReselect = createSelector(
 				continue;
 			}
 
-			const targetDocRef = change.linkRef.linkDescriptor.entities.find((e) => e.role === targetRole)?.docRef;
+			// For a binary link, matching the non-target entity by docRef alone is equivalent to docRef+role.
+			const targetDocRef = findDistinctTargetEntity(
+				change.linkRef.linkDescriptor.entities,
+				sourceDocRef ? (entity) => entity.docRef === sourceDocRef : undefined,
+				(entity) => entity.role === targetRole
+			)?.docRef;
 
 			if (!targetDocRef || docAddedRefs.has(targetDocRef)) {
 				continue;
 			}
 
-			entries.push({
+			candidates.push({
 				linkId: change.linkId,
 				targetDocRef,
 				targetDocument: change.targetDocument,
-				targetDocumentModelName: change.targetDocumentModelName
+				targetDocumentModelName: change.targetDocumentModelName,
+				needsGraphFallback: excludeMode && Boolean(change.inherited)
 			});
 		}
 
-		return entries;
+		return candidates;
 	}
 );

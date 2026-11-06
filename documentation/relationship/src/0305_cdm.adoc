@@ -18,6 +18,10 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 
 == Simple Composed Data Model
 
+NOTE: This chapter documents the legacy architecture. See the <<new-arch-getting-started,New Architecture>> section for the recommended approach.
+
+The Simple Composed Data Model (SCDM) is the legacy architecture's composed model, driven by `RelationshipFormModelMap` and the CDM adapter (`cddActivityStateAdapter`).
+
 [WARNING]
 ====
 Customizing of Form Model elements (by way of the FormModelMap) does not work in combination with CDM. Trying to do so might result in errors.
@@ -38,7 +42,7 @@ Please refer to the Business Analyst documentation for a detailed description on
 
 === View component
 
-The SCDM connected view via Form Engine is offered by default via the `CRUDViews.FormEngineView` component. However, in case CRUD is not used, a manual registration of `FormModelMap` and `cddAdapter` should be taken care.
+The SCDM connected view via Form Engine is offered by default via the `CRUDViews.FormEngineView` component. However, in case CRUD is not used, a manual registration of `RelationshipFormModelMap` and `cddActivityStateAdapter` should be taken care.
 
 ==== Registration
 
@@ -47,6 +51,7 @@ The SCDM connected view via Form Engine is offered by default via the `CRUDViews
 include::assets/typescript/connectCDMToFormEngine.tsx[tag=main]
 ----
 
+[#legacy-view-customization]
 ==== View Customization
 
 The SCDM exposes a `componentProvider` API as a way to customizing its components, e.g.: `DualPaneSelection`,  `TableList`. In order to make a customized component, instead of using `RelationshipFormModelMap`, the `createRelationshipFormModelMap` shall be called as follows
@@ -89,7 +94,7 @@ function CustomTableList(props: RelationshipViews.ListProps) {
 }
 ----
 
-WARNING: SCDM APIs are under experimental stage and subject to be changed even in a minor release. Therefore, customizations to the view components should be done in a cautious approach, e.g.: in the `CustomDualPane` example, a change to ordering of the `assignments` array are safe, but removing/adding an item from/to `assignments` are not recommended and should always be avoided.
+WARNING: The SCDM customization API is part of the legacy architecture's public API and follows <<_breaking_change_management,Breaking Change Management>>. Therefore, customizations to the view components should be done in a cautious approach, e.g.: in the `CustomDualPane` example, a change to ordering of the `assignments` array are safe, but removing/adding an item from/to `assignments` are not recommended and should always be avoided.
 
 === Fields projection
 

@@ -30,18 +30,18 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { DocumentModel, EntityInstancePath, FieldInstanceValue } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { removeLink } from "../../documentGraph/core/reducers.js";
-import { DOCUMENT_SERVICE } from "../cdmCommons/documentService.js";
-import { LINK_ID, getCddDoc, CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
 import type { DeepReadonly, DocumentGraph } from "../../documentGraph/core/index.js";
+import { removeLink } from "../../documentGraph/core/reducers.js";
+import { LINK_ID, getCddDoc, CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
+import { DOCUMENT_SERVICE } from "../cdmCommons/documentService.js";
 
-import { updateCdd } from "./updateCdd.js";
 import type { CdmData } from "./cdmData.js";
 import { DocumentQuery } from "./documentQuery.js";
+import { updateCdd } from "./updateCdd.js";
 
 /** @internal */
 export function removeLinkFromCdd(data: CdmData, linkRef: DeepReadonly<Relationship.LinkRef>): CdmData {

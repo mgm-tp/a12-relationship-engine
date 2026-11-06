@@ -33,30 +33,32 @@
 import React from "react";
 import { useSelector, useDispatch } from "react-redux";
 
-import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import type { RelationshipUiModel } from "../../../../models/index.js";
 import { ModelSelectors } from "../../../../store/index.js";
 import { DropdownSelectors } from "../../../../store/index.js";
 import { ChangelogSelectors } from "../../../../store/index.js";
 import { serializeInstanceId } from "../../../../store/index.js";
-import { DocumentGraphSelectors } from "../../../../store/index.js";
-import type { RelationshipUiModel } from "../../../../models/index.js";
 import { RelationshipEngineActions } from "../../../../store/index.js";
 
-export type DropDownItem = DropdownSelectors.DropDownItem;
+import { resolveDropdownItemLabel } from "./resolveDropdownItemLabel.js";
 
 /**
- * Configuration for the useDropDownSelectionData hook.
+ * Dropdown item with a display label resolved from its loaded document via the query model's
+ * field path — see `resolveDropdownItemLabel`.
  */
+export interface DropDownItem {
+	readonly docRef: string;
+	readonly label: string;
+}
+
 export interface UseDropDownSelectionDataConfig {
 	activityId: string;
 	uiModel: RelationshipUiModel;
-	sourceDocRef?: string;
+	sourceDocRef: string | undefined;
 }
 
-/**
- * Result from the useDropDownSelectionData hook.
- */
 export interface UseDropDownSelectionDataResult {
 	availableItems: ReadonlyArray<DropDownItem>;
 	selectedItem: DropDownItem | undefined;
@@ -75,57 +77,74 @@ export interface UseDropDownSelectionDataResult {
 }
 
 /**
- * Custom hook for managing dropdown selection data.
- *
- * This hook is intentionally thin — it reads state from selectors and dispatches events.
- * Business logic (changelog management, form activity creation, single-selection enforcement)
- * is handled by middlewares: onDropdownItemSelected, onSingleSelectionLinkAdded.
+ * Reads dropdown selection state and dispatches selection events.
  */
 export function useDropDownSelectionData(config: UseDropDownSelectionDataConfig): UseDropDownSelectionDataResult {
-	const { activityId, uiModel, sourceDocRef: propSourceDocRef } = config;
+	const { activityId, uiModel, sourceDocRef } = config;
 	const { component, relationshipName, targetRole } = uiModel.content;
 	const { availableItemsQueryModel } = component;
 
 	const dispatch = useDispatch();
 
+	// Write-path address only (event dispatchers below) — reads now go by (sourceDocRef, relationshipName, targetRole).
 	const instanceId = React.useMemo(
 		() => serializeInstanceId(uiModel.header.id, "DropDownSelection"),
 		[uiModel.header.id]
 	);
 
-	// Resolve sourceDocRef: prop value > document graph rootDocRef > activity instance ID
-	const rootDocRef = useSelector(DocumentGraphSelectors.rootDocRef(activityId));
-	const activityInstanceDocRef = useSelector(
-		ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor.instance)
-	);
-	const sourceDocRef = propSourceDocRef ?? rootDocRef ?? activityInstanceDocRef;
-
 	const queryModelName = availableItemsQueryModel ?? "";
+	const queryModel = useSelector(ModelSelectors.queryModel(queryModelName));
+	const elementRef = component.elementRef;
+	const fieldPath = React.useMemo(
+		() =>
+			elementRef && queryModel
+				? ModelSelectors.resolveFieldPathByElementRef(queryModel.documentModel, elementRef)
+				: undefined,
+		[elementRef, queryModel]
+	);
 
-	// Read dropdown state from the Redux store via narrower selectors
-	const availableItems = useSelector(DropdownSelectors.availableItems(activityId, instanceId, queryModelName));
-	const selectedItem = useSelector(DropdownSelectors.selectedItem(activityId, instanceId, queryModelName));
+	// Read dropdown state from the Redux store via narrower selectors, then resolve display labels
+	const rawAvailableItems = useSelector(
+		DropdownSelectors.availableItems(activityId, sourceDocRef, relationshipName, targetRole)
+	);
+	const rawSelectedItem = useSelector(
+		DropdownSelectors.selectedItem(activityId, sourceDocRef, relationshipName, targetRole)
+	);
+
+	const withLabel = React.useCallback(
+		(item: DropdownSelectors.DropDownItem, documentModel: DocumentModel | undefined): DropDownItem => ({
+			docRef: item.docRef,
+			label: resolveDropdownItemLabel(item.document, fieldPath, documentModel)
+		}),
+		[fieldPath]
+	);
+
+	const availableItems = React.useMemo(
+		() => rawAvailableItems.map((item) => withLabel(item, undefined)),
+		[rawAvailableItems, withLabel]
+	);
+	// Only the selected item's label consults the document model (legacy `availableItemsReselect` parity —
+	// the sole path that can resolve a repeatable-group field).
+	const selectedItem = React.useMemo(
+		() => (rawSelectedItem ? withLabel(rawSelectedItem, queryModel?.documentModel) : undefined),
+		[rawSelectedItem, withLabel, queryModel]
+	);
 	const { availableItemsFullCount, isLoading, searchText, pageNumber } = useSelector(
-		DropdownSelectors.meta(activityId, instanceId)
+		DropdownSelectors.meta(activityId, sourceDocRef, relationshipName, targetRole)
 	);
 
 	// Changelog-aware selection
-	const changelogParams = React.useMemo(
-		() => ({ relationshipModel: relationshipName, targetRole, sourceDocRef }),
-		[relationshipName, targetRole, sourceDocRef]
-	);
 	const effectiveTargetDocRef = useSelector(
-		ChangelogSelectors.selectedTarget(activityId, changelogParams, selectedItem?.docRef)
+		ChangelogSelectors.selectedTarget(activityId, sourceDocRef, relationshipName, targetRole, selectedItem?.docRef)
 	);
 
 	// Link form availability (for Edit button visibility)
-	const linkFormModels = useSelector(ModelSelectors.linkFormModelByName(component.linkFormModel));
-	const hasLinkForm = linkFormModels !== undefined;
+	const linkFormModel = useSelector(ModelSelectors.linkFormModelByName(component.linkFormModel));
+	const hasLinkForm = linkFormModel !== undefined;
 
 	// --- Event dispatchers (no business logic — handled by middlewares) ---
 
-	// Available items are lazy-loaded: the data provider loads only the selected item during init.
-	// Available items are fetched when the user opens/searches the dropdown via onSearch.
+	// Available items are lazy-loaded — the data provider fetches them only on `onSearch`, not at init.
 
 	const onSearch = React.useCallback(
 		(text?: string) => {

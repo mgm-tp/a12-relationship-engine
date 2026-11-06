@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { RelationshipUiModel } from "../relationship-ui-model.js";
 import type { OverviewModel } from "../../../../models/overview-model.js";
+import type { RelationshipUiModel } from "../relationship-ui-model.js";
 
 import { getHeader } from "./model-accessors/header-accessors.js";
 import { isOverviewModel, isRelationshipUiModel } from "./model-accessors/type-guards.js";

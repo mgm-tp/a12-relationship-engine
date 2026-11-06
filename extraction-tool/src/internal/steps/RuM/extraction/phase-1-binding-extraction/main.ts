@@ -32,8 +32,8 @@
 
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import { isBindingModel } from "../model-accessors/type-guards.js";
 import { getAnnotations } from "../model-accessors/header-accessors.js";
+import { isBindingModel } from "../model-accessors/type-guards.js";
 import type { PipelineContext, BindingResult as P1BindingResult, BindingResult as P2BindingResult } from "../types.js";
 
 import { convertLegacyBinding } from "./binding-converter.js";

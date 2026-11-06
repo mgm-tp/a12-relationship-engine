@@ -38,7 +38,14 @@
 import { changeCounter } from "../core/changeLog/changeLogImpl.js";
 
 import * as DgActions from "./actions.js";
-import * as DgReducers from "./dhReducersImpl.js";
 import { dhReducersFactory as dgReducerFactory } from "./dhReducers.js";
+import * as DgReducers from "./dhReducersImpl.js";
 
-export { changeCounter, DgReducers, DgActions, dgReducerFactory };
+/** @deprecated @legacy */
+export { changeCounter };
+/** @deprecated @legacy */
+export { DgReducers };
+/** @deprecated @legacy */
+export { DgActions };
+/** @deprecated @legacy */
+export { dgReducerFactory };

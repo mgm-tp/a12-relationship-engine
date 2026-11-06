@@ -45,6 +45,8 @@ export namespace Selector {
 
 	export const DROPDOWN_TEXT = dataRole("dropdown-text");
 
+	export const LABEL = dataRole("label");
+
 	export const FILTER_BAR = dataRole("filterbar");
 	export const FILTER_CONTENT = dataRole("filter-content");
 	export const FILTER_NAME = dataRole("filter-name");
@@ -101,4 +103,11 @@ export namespace PWUtils {
 	export function selectTextlineByLabel(page: Page, label: string) {
 		return page.locator(Selector.TEXT_FIELD_CONTROL).locator("label").getByText(label).locator("..");
 	}
+}
+
+/** Locates a DualPane by section label, since a positional `.last()` silently targets the wrong pane on multi-DualPane forms. */
+export function dualPaneSectionByLabel(page: Page, sectionLabel: string) {
+	return page
+		.locator(Selector.LABEL, { hasText: sectionLabel })
+		.locator(`xpath=following-sibling::*[@data-role="layout-grid"][1]`);
 }

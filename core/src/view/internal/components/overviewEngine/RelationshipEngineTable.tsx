@@ -33,21 +33,18 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import type { TableProps, RowEventHandlerGetter } from "@com.mgmtp.a12.widgets/widgets-core";
 import {
 	DefaultWidgetMap,
 	type JSONDocument,
 	OverviewEngineSelectors
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { TableProps, RowEventHandlerGetter } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import { DocumentGraphSelectors } from "../../../../store/index.js";
-import { RelationshipEngineActions } from "../../../../store/index.js";
+import { ChangelogSelectors, DocumentGraphSelectors, RelationshipEngineActions } from "../../../../store/index.js";
 import { useRelationshipEngineComponentContext } from "../../context/ComponentContext.js";
-import { ChangelogSelectors, RelationshipEngineDataHolder } from "../../../../store/index.js";
 
-import { patchRowWithLatestChange } from "./draftingRows/liveDocumentPatch.js";
 import { toDraftingLink, toDraftingDocument } from "./draftingRows/draftingEntry.js";
+import { patchRowWithLatestChange } from "./draftingRows/liveDocumentPatch.js";
 
 const DefaultTable = DefaultWidgetMap.Table as React.FC<TableProps<JSONDocument>>;
 
@@ -60,34 +57,28 @@ const DefaultTable = DefaultWidgetMap.Table as React.FC<TableProps<JSONDocument>
  * @internal
  */
 export function RelationshipEngineTable(props: TableProps<JSONDocument>): React.ReactNode {
-	const { uiModel, activityId, dataHolderDescriptor } = useRelationshipEngineComponentContext();
+	const { uiModel, activityId, dataHolderDescriptor, sourceDocRef } = useRelationshipEngineComponentContext();
 	const overviewModel = useSelector(OverviewEngineSelectors.modelsState(activityId))?.overviewModel;
-	const dataHolder = useSelector(ActivitySelectors.dataHolderByDescriptor(activityId, dataHolderDescriptor));
-	const sourceDocRef = React.useMemo(() => {
-		if (dataHolder && RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance(dataHolder)) {
-			return dataHolder.slices.sourceEntity.docRef || undefined;
-		}
-
-		return undefined;
-	}, [dataHolder]);
 
 	const { data: propsData, rowEventHandlers: propsRowEventHandlers } = props;
 	const dispatch = useDispatch();
 
 	const draftingDocumentEntries = useSelector(
-		ChangelogSelectors.draftingDocs(activityId, {
-			relationshipModel: uiModel.content.relationshipName,
-			targetRole: uiModel.content.targetRole,
-			sourceDocRef
-		})
+		ChangelogSelectors.draftingDocs(
+			activityId,
+			sourceDocRef,
+			uiModel.content.relationshipName,
+			uiModel.content.targetRole
+		)
 	);
 
 	const draftingLinkEntries = useSelector(
-		ChangelogSelectors.draftingLinks(activityId, {
-			relationshipModel: uiModel.content.relationshipName,
-			targetRole: uiModel.content.targetRole,
-			sourceDocRef
-		})
+		ChangelogSelectors.draftingLinks(
+			activityId,
+			sourceDocRef,
+			uiModel.content.relationshipName,
+			uiModel.content.targetRole
+		)
 	);
 
 	// Select the document graph for live patching of row data

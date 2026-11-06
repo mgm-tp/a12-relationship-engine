@@ -35,10 +35,10 @@ import { it, expect, describe } from "vitest";
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
 import type { BindingModel } from "../../../../../../src/internal/steps/binding/binding-model.js";
-import type { PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
-import { extractBindingModels } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/index.js";
-import { convertLegacyBinding } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/binding-converter.js";
 import { BindingConversionError } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/binding-conversion-error.js";
+import { convertLegacyBinding } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/binding-converter.js";
+import { extractBindingModels } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/index.js";
+import type { PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

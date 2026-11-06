@@ -35,17 +35,14 @@
  * @module relationship
  */
 
-import { connect } from "react-redux";
 import React, { useRef, useContext } from "react";
+import { connect } from "react-redux";
 
 import type { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
-import { defaultValueParser } from "@com.mgmtp.a12.formengine/formengine-core";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { DataServicesSelectors } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import type { Localizer, ValueConversion } from "@com.mgmtp.a12.utils/utils-localization";
 import { ExpressionBuilder, ExpressionInterpreter } from "@com.mgmtp.a12.expression/expression-core";
-import { OverviewModel, LocalizableFactory } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { defaultValueParser } from "@com.mgmtp.a12.formengine/formengine-core";
 import {
 	type DocumentModel,
 	type GroupInstance,
@@ -53,12 +50,15 @@ import {
 	type EntityInstancePath,
 	type FieldInstanceValue
 } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { OverviewModel, LocalizableFactory } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { Localizer, ValueConversion } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 
-import { RelationshipActions } from "../../../actions.js";
-import { RelationshipSelectors } from "../../../selectors.js";
 import { assertCondition } from "../../../../shared/assertion.js";
+import { RelationshipActions } from "../../../actions.js";
 import { type Converter, createConverter } from "../../../converter.js";
 import { Relationship as RelationshipClientApi } from "../../../relationship.js";
+import { RelationshipSelectors } from "../../../selectors.js";
 import type { SingleSelectionItem, RelationshipDocument, SingleSelectionProps } from "../api.js";
 
 import * as RelationshipUiAdapter from "./adapter.js";
@@ -371,7 +371,7 @@ export function createDisplayValueProvider(
 
 							return getValue(path, doc, fieldType);
 						},
-						noMarkup: true
+						plainText: true
 					})
 				: "";
 		};

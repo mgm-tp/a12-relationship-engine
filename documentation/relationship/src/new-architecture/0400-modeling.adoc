@@ -53,9 +53,9 @@ References Query Models via the Overview Model of the list. If the Table List al
 
 === Query variables placeholders
 
-A query alone rarely makes sense in isolation: the candidates for "products in this category" depend on which category the user is currently editing. Query Models therefore allow variables placeholders inside their constraints, that the engine substitutes at runtime with the actual document reference of the surrounding activity.
+A Query Model may carry `${DocumentModelName, [/field/path]}` placeholders inside its constraint, which the engine substitutes at runtime with values from the document the activity is editing. That is what lets one Query Model serve every activity that references it.
 
-This indirection is deliberate. It keeps Query Models reusable across activities, keeps the constraint declarative, and isolates the runtime substitution to a single layer of the engine.
+The syntax, where placeholders may appear, when they are substituted, which fields produce a value, and how an application reloads a list whose values have moved on are covered in <<_query_variables,Query Variables>>.
 
 == Overview Model
 

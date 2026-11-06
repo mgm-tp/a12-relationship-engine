@@ -32,8 +32,8 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
-import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Relationship, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type {
 	OverviewActivity,
 	UiState as OverviewEngineUiState
@@ -45,7 +45,7 @@ import type { Changelog, DocumentGraph } from "./state.js";
 
 /** @internal */
 export namespace RelationshipEngineDataHolder {
-	export interface Document extends Record<string, any> {
+	export interface Document extends Record<string, unknown> {
 		id: string;
 		modelId: string;
 	}
@@ -67,7 +67,7 @@ export namespace RelationshipEngineDataHolder {
 			 * `FormEngineEvents.Repeat.addRow`. Used by `onDetachedRepeatTransactionMiddleware`
 			 * to finalize the drafting document as a real link when the detached form is committed.
 			 */
-			draftingDocumentRow?: DraftingDocumentRow;
+			activeDetachedRepeatRow?: ActiveDetachedRepeatRow;
 		};
 	}
 
@@ -99,6 +99,9 @@ export namespace RelationshipEngineDataHolder {
 		readonly formModelPath: string | null;
 	}
 
+	// `formModelPath`/`sourceEntity.docRef` carry `null`, which is not assignable to the library
+	// `Activity.DataHolder.slices` index signature (`{} | undefined`) — no `Record<string, X>` narrower
+	// than `any` can satisfy both this override and the field's own `null` type at once.
 	export interface Slices extends Record<string, any> {
 		id: string;
 		uiState?: OverviewEngineUiState;
@@ -110,14 +113,14 @@ export namespace RelationshipEngineDataHolder {
 		formModelPath: string | null;
 	}
 
-	export interface DraftingDocumentRow {
+	export interface ActiveDetachedRepeatRow {
 		readonly rowInstancePath: EntityInstancePath;
 		readonly docRef: string;
 		readonly documentModelName: string;
 	}
 
 	export namespace Slices {
-		export function isInstance(slices?: Record<string, any>): slices is Slices {
+		export function isInstance(slices?: Record<string, {} | null | undefined>): slices is Slices {
 			return !!slices && "id" in slices && "uiConfiguration" in slices;
 		}
 	}
@@ -156,9 +159,8 @@ export namespace RelationshipEngineDataHolder {
 			return isDescriptorMatched(dataHolder.descriptor);
 		}
 
-		export interface Slices extends Record<string, any> {
-			cdmName: string;
-			rootDocRef: string;
+		export interface Slices extends Record<string, {} | undefined> {
+			cdmName?: string;
 			preProcessed?: boolean;
 			initialDocumentGraph?: DocumentGraph;
 		}
@@ -197,7 +199,8 @@ export namespace RelationshipEngineDataHolder {
 			readonly linkDocument?: object;
 		}
 
-		export interface Slices extends Record<string, any> {
+		export interface Slices extends Record<string, {} | undefined> {
+			readonly id: string;
 			readonly uiConfiguration: RelationshipUiModel.Content;
 			readonly availableItemsQueryModel: string;
 			readonly selectedItemQueryModel: string;

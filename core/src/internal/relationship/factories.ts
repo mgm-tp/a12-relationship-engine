@@ -41,22 +41,28 @@ import type { DataProvider, ApplicationSaga } from "@com.mgmtp.a12.client/client
 
 import type { RequestSelectorMap } from "../server-connectors/request-selector-map.js";
 
-import { addLinkSaga } from "./sagas/addLink.js";
-import { deleteLinkSaga } from "./sagas/deleteLink.js";
-import { addLinkDoneSaga } from "./sagas/addLinkDone.js";
-import { pageChangedSaga } from "./sagas/pageChanged.js";
-import { sortChangedSaga } from "./sagas/sortChanged.js";
-import { pageExpandedSaga } from "./sagas/pageExpanded.js";
-import { filterChangedSaga } from "./sagas/filterChanged.js";
-import { addLinkRequestedSaga } from "./sagas/addLinkRequest.js";
-import { initializeDataHoldersSaga } from "./sagas/initializeDataHolders.js";
 import * as RelationshipDataProvider from "./platform/relationshipDataProvider/RelationshipDataProvider.js";
+import { addLinkSaga } from "./sagas/addLink.js";
+import { addLinkDoneSaga } from "./sagas/addLinkDone.js";
+import { addLinkRequestedSaga } from "./sagas/addLinkRequest.js";
+import { deleteLinkSaga } from "./sagas/deleteLink.js";
+import { filterChangedSaga } from "./sagas/filterChanged.js";
+import { initializeDataHoldersSaga } from "./sagas/initializeDataHolders.js";
+import { pageChangedSaga } from "./sagas/pageChanged.js";
+import { pageExpandedSaga } from "./sagas/pageExpanded.js";
+import { sortChangedSaga } from "./sagas/sortChanged.js";
 
 /**
  * Configuration of factories for relationship components
+ * @deprecated Use the new architecture's `withRelationshipEngine` instead.
+ * @legacy
  */
 export namespace RelationshipFactories {
-	/** Creates a list of necessary sagas for the relationship extension. */
+	/**
+	 * Creates a list of necessary sagas for the relationship extension.
+	 * @deprecated Use the new architecture's `withRelationshipEngine` instead.
+	 * @legacy
+	 */
 	export function createSagas(config: ApplicationSaga.Configuration): (() => SagaGenerator<void>)[] {
 		return [
 			addLinkSaga,
@@ -71,6 +77,10 @@ export namespace RelationshipFactories {
 		];
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `withRelationshipEngine` instead.
+	 * @legacy
+	 */
 	export function createRelationshipDataProvider(options?: { requestSelectorMap?: RequestSelectorMap }): DataProvider {
 		return RelationshipDataProvider.createRelationshipDataProvider(options);
 	}

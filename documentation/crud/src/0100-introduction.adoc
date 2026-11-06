@@ -17,6 +17,64 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 = Introduction
 
-The CRUD package contains a client extension which provides components to specifically resemble a https://en.wikipedia.org/wiki/Create,_read,_update_and_delete[CRUD,role=external,window=_blank] UI.
+[#functionality]
+== Functionality
 
-It is useful for analysts / modelers during development phase. It is totally OK to use it in production *as long as it is used as a drop-in component without any customizing*.
+CRUD is a package of drop-in client components that combine add / edit / delete / save flows across Form Engine and Overview Engine, closing the gaps those engines do not cover individually when used together.
+
+Overview operations (add and delete) are provided as shipped, wired directly into the Overview CRUD view. Form operations (save, submit, cancel) are provided as shipped, wired directly into the Form CRUD view. All operations are provided as shipped, eliminating the need for a consuming application to wire these operations itself.
+
+CRUD is useful for analysts and modelers during development. It is also suitable for production use, provided it is deployed as a drop-in component without customization.
+
+The CRUD package does not support customizing its components; applications requiring custom behavior must use Form Engine and Overview Engine directly.
+It does not edit documents outside the screens CRUD registers — that is Form Engine.
+It does not present flat overviews on its own — that is Overview Engine.
+It does not manage links between documents — that is Relationship Engine.
+It does not store or query documents — that is Data Services.
+
+[#architecture]
+== Architecture
+
+CRUD is a client-side extension registered in an A12 client application alongside Form Engine, Overview Engine, and Relationship Engine; it has no process of its own. It exists to cover the cross-engine functionality gaps that add / edit / delete / save flows spanning these three engines leave open.
+
+Its entry point is the `withCRUD` composable, which requires Form Engine, Overview Engine, and Relationship Engine already configured. CRUD combines the Overview CRUD view (`"OverviewCRUD"`), which wraps Overview Engine's view component and intercepts add and delete events from the Overview Model; the Form CRUD views, which integrate with Form Engine's save, submit, and cancel events from the Form Model; a middleware that turns Form Engine button events into activity actions; and three sagas that drive create, select, and delete operations — so a consuming application does not need to wire those itself. Registration is exposed through `CRUDFactories` and the `EventNames` constants for use in model definitions.
+
+The two Form views are `FormEngineView` and `FormEngineWithRelationshipEngineView` (experimental); CRUD automatically selects the matching Form Engine view for the Relationship Engine setup already configured in the application, routing the distinction to the Relationship Engine documentation.
+
+.CRUD overview
+image::assets/images/crud-overview.svg[alt="CRUD as a client-side extension inside the process of an A12 client application, registered alongside Form Engine, Overview Engine, and Relationship Engine, with the models and documents it works on and Data Services outside the process"]
+
+[#artifacts]
+== Artifacts
+
+The entry points a consumer declares in a build file — not the full set of published modules:
+
+[cols="2,3"]
+|===
+| Artifact | Purpose
+
+| `crud-core` (npm scope `@com.mgmtp.a12.crud/crud-core`)
+| Drop-in CRUD components combining Form Engine and Overview Engine with add, edit, delete, and save flows.
+|===
+
+`crud-core` declares Relationship Engine as its own dependency, and Form Engine and Overview Engine among the peer dependencies the consuming application provides; see the package manifest for the full peer set.
+
+[#technologies]
+== Technologies
+
+CRUD contributes no runtime technology of its own; it introduces only the cross-engine integration layers already required by its peer dependencies.
+See <<artifacts,Artifacts>> for the full dependency and peer-dependency set.
+
+[#terminology]
+== Terminology
+
+[cols="1,3"]
+|===
+| Term | Meaning
+
+| OverviewCRUD
+| The registered CRUD view wrapping Overview Engine; reflects add and delete events into CRUD actions.
+
+| CRUD events / `EventNames`
+| Named constants for CRUD-specific activity events (`CRUD::SAVE`, `add`, `delete`, and form submission/cancellation), exported as `EventNames` for use in model definitions.
+|===

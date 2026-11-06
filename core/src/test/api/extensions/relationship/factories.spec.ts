@@ -30,14 +30,11 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import * as TypeMoq from "typemoq";
 import type { Action } from "redux";
 import { expectSaga, type RunResult } from "redux-saga-test-plan";
+import * as TypeMoq from "typemoq";
 import { vi, test, expect, afterAll, describe, beforeAll, type Mock, beforeEach, type MockInstance } from "vitest";
 
-import type { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { ConnectorLocator, RestServerConnector, type RestRequestPayload } from "@com.mgmtp.a12.utils/utils-connector";
 import {
 	type Activity,
 	ModelSelectors,
@@ -54,24 +51,27 @@ import {
 	type RelationshipJsonRpc2response,
 	type Relationship as RelationshipServerApi
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { ConnectorLocator, RestServerConnector, type RestRequestPayload } from "@com.mgmtp.a12.utils/utils-connector";
 
-import { thenable } from "../../../utils/promise.js";
-import { createDataHolder } from "../../../utils/activity.js";
-import { createGeneralStore } from "../../../mocks/store/store.js";
-import { RequestBuilder } from "../../../../internal/server-connectors/requestBuilder.js";
-import { DocumentProcessors } from "../../../../internal/relationship/platform/document-processor.js";
-import {
-	createDocumentModel,
-	createRelationshipModel,
-	createOverviewModelsLoaded
-} from "../../../mocks/relationships/mocks.js";
-import { RelationshipDataProviderSelectors } from "../../../../internal/relationship/platform/relationshipDataProvider/selectors.js";
 import {
 	type Relationship,
 	RelationshipFactories,
 	RelationshipSelectors,
 	type RelationshipDocument
 } from "../../../../internal/relationship/index.js";
+import { DocumentProcessors } from "../../../../internal/relationship/platform/document-processor.js";
+import { RelationshipDataProviderSelectors } from "../../../../internal/relationship/platform/relationshipDataProvider/selectors.js";
+import { RequestBuilder } from "../../../../internal/server-connectors/requestBuilder.js";
+import {
+	createDocumentModel,
+	createRelationshipModel,
+	createOverviewModelsLoaded
+} from "../../../mocks/relationships/mocks.js";
+import { createGeneralStore } from "../../../mocks/store/store.js";
+import { createDataHolder } from "../../../utils/activity.js";
+import { thenable } from "../../../utils/promise.js";
 
 describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.RelationshipFactories", () => {
 	let fetchSpy: Mock;

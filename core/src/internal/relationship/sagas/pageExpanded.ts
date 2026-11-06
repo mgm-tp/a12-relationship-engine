@@ -38,9 +38,9 @@ import { put, call, select, takeEvery, type SagaGenerator } from "typed-redux-sa
 
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
+import { assertObject } from "../../shared/assertion.js";
 import { RelationshipActions } from "../actions.js";
 import { RelationshipSelectors } from "../selectors.js";
-import { assertObject } from "../../shared/assertion.js";
 
 import { loadData, calculatePageClause } from "./utils.js";
 

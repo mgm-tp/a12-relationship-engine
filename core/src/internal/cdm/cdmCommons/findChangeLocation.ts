@@ -37,13 +37,13 @@
 import type { RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import { assertCondition, assertObjectType } from "../../shared/assertion.js";
 import { DocumentUtils } from "../../shared/utils.js";
 import { findModelElementByPath } from "../commons/modelUtils.js";
-import { assertCondition, assertObjectType } from "../../shared/assertion.js";
 
+import { LINK_ID, T_DOC_REF, CDD_DOC_REF, LINKDOC_GROUPNAME } from "./cddTechnical.js";
 import { DOCUMENT_SERVICE } from "./documentService.js";
 import { dmGroup2RelationshipGroupInfo } from "./relationshipGroup.js";
-import { LINK_ID, T_DOC_REF, CDD_DOC_REF, LINKDOC_GROUPNAME } from "./cddTechnical.js";
 
 interface ChangeLocation {
 	/**

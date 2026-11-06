@@ -31,23 +31,24 @@
  */
 
 import React from "react";
-import { test, expect, describe } from "vitest";
+
 import { render } from "@testing-library/react";
+import { test, expect, describe } from "vitest";
 
 import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import { LocalizerContext, type LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 import { type Locale, defaultDataFormats, defaultValueConversion } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext, type LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 
-import { TestWrapper } from "../../../../../utils/rtl/testWrapper.js";
-import { getMockModels } from "../../../../../mocks/relationships/mocks.js";
-import type { Items } from "../../../../../../internal/relationship/ui/components/adapter/adapter.js";
-import type { SingleSelectionProps } from "../../../../../../internal/relationship/ui/components/api.js";
 import type { Relationship as RelationshipClientApi } from "../../../../../../internal/relationship/relationship.js";
+import type { Items } from "../../../../../../internal/relationship/ui/components/adapter/adapter.js";
 import type { AdapterLink } from "../../../../../../internal/relationship/ui/components/adapter/adapterLinkSelectors.js";
 import {
 	areStatePropsEqual,
 	SingleSelectionWrapper
 } from "../../../../../../internal/relationship/ui/components/adapter/SingleSelection.js";
+import type { SingleSelectionProps } from "../../../../../../internal/relationship/ui/components/api.js";
+import { getMockModels } from "../../../../../mocks/relationships/mocks.js";
+import { TestWrapper } from "../../../../../utils/rtl/testWrapper.js";
 
 type WrapperProps = Parameters<typeof SingleSelectionWrapper>[0];
 type StateProps = Parameters<typeof areStatePropsEqual>[0];
@@ -283,16 +284,20 @@ function createStateProps(overrides: Partial<StateProps>): StateProps {
 }
 
 // Shared default so unchanged documents keep one reference, mirroring the real document graph.
-const UNCHANGED_DOCUMENT: object = {};
+const UNCHANGED_DOCUMENT: Record<string, unknown> = {};
 
-function createLoadedLinks(id: string, docRef: string, document: object = UNCHANGED_DOCUMENT): Items<AdapterLink[]> {
+function createLoadedLinks(
+	id: string,
+	docRef: string,
+	document: Record<string, unknown> = UNCHANGED_DOCUMENT
+): Items<AdapterLink[]> {
 	return { loadingState: "loaded", data: [{ ...createLinkWithDocument(id, docRef, document), relinked: false }] };
 }
 
 function createLinkWithDocument(
 	id: string,
 	docRef: string,
-	document: object = UNCHANGED_DOCUMENT
+	document: Record<string, unknown> = UNCHANGED_DOCUMENT
 ): RelationshipClientApi.LinkWithDocument {
 	return {
 		linkRef: createLinkRef(id, docRef),

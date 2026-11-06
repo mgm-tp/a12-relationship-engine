@@ -21,7 +21,7 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ====
 This section documents the new composable Relationship Engine architecture (`combineFeatures(withFormEngine, withOverviewEngine, withRelationshipEngine)`, standalone Relationship UI Models, changelog-based state management).
 
-The new architecture is the recommended approach for new applications and the successor to the legacy architecture documented above. Existing applications can migrate at their own pace using the migration tooling described in the Migration chapter at the end of this section.
+Which architecture to start with, and how to migrate, is covered in <<architecture,Architecture>> and <<_migration,Migration>>.
 ====
 
 :leveloffset: +1
@@ -34,7 +34,17 @@ include::0300-composable-setup.adoc[]
 
 include::0400-modeling.adoc[]
 
+include::0450-query-variables.adoc[]
+
 include::0500-state-management.adoc[]
+
+include::0510-selectors.adoc[]
+
+include::0520-actions.adoc[]
+
+include::0530-view-customization-props.adoc[]
+
+include::0550-error-handling.adoc[]
 
 include::0600-view-customization.adoc[]
 

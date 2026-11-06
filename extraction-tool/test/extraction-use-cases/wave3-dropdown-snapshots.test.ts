@@ -38,7 +38,6 @@
 
 import { it, expect, describe } from "vitest";
 
-import { record } from "./fixture-utils.js";
 import {
 	getButtons,
 	getRumModelRefs,
@@ -48,6 +47,7 @@ import {
 	runPolicyHolderDropDownExtraction,
 	runCategoryCategoryDropDownExtraction
 } from "./dropdown-query-fixture.js";
+import { record } from "./fixture-utils.js";
 
 describe("Wave 3 — DropDown query content snapshots (Tasks 3.1)", () => {
 	it("DropDown available query content matches canonical available shape", () => {

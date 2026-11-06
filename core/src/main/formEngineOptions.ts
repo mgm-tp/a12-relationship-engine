@@ -30,12 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
 	DocumentPath,
 	type DocumentDescriptor,
 	type FormEngineSagaOptions
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import { DataHolderSelectors } from "../store/index.js";
 

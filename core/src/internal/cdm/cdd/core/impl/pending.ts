@@ -35,8 +35,8 @@
  * @experimental
  */
 
-import type { QueryPath } from "../../../cdmCommons/queryPath.js";
 import type { DocRef, RelshPath, LoadingState } from "../../../../documentGraph/core/index.js";
+import type { QueryPath } from "../../../cdmCommons/queryPath.js";
 import type { PartialCddState, PendingRelshUsage, PendingCddRelshUsages } from "../cddState.js";
 
 /**

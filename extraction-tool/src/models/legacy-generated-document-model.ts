@@ -42,15 +42,20 @@ export interface LegacyGeneratedDocumentModel extends Model {
 }
 
 export namespace LegacyGeneratedDocumentModel {
-	/** Inner wrapper element in a generated-doc stub. Carries only includeConfig.reference — never Field or nested elements. */
+	/**
+	 * Inner element in a generated-doc stub. Wrapper groups normally carry only includeConfig.reference;
+	 * the inline-field variant (e.g. Category-style docs) nests elements instead.
+	 */
 	export interface GeneratedDocWrapperElement {
 		readonly type: string;
 		readonly id: string;
 		readonly name: string;
-		readonly Group: {
+		readonly Group?: {
 			readonly repeatability?: number;
-			readonly includeConfig: { readonly reference: string };
+			readonly includeConfig?: { readonly reference: string };
+			readonly elements?: readonly GeneratedDocWrapperElement[];
 		};
+		readonly Field?: { readonly fieldType?: { readonly type: string } };
 	}
 
 	/** A root group in the raw JSON form of a generated document model (e.g., "target" or "relationship" group). */

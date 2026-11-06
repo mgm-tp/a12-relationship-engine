@@ -36,11 +36,14 @@ import type { SagaGenerator } from "typed-redux-saga";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Relationship as RelationshipApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { LinkSelectors } from "../../selectors/link.js";
 import { RelationshipEngineActions } from "../../actions.js";
-import { ChangelogSelectors } from "../../selectors/changelog.js";
 import { RelationshipEngineDataHolder } from "../../dataHolder.js";
-import { DocumentGraphSelectors } from "../../selectors/documentGraph.js";
+import { ChangelogSelectors } from "../../selectors/changelog.js";
+import { LinkSelectors } from "../../selectors/link.js";
+import type { Changelog } from "../../state.js";
+import { findDistinctTargetEntity } from "../../utils/linkParticipantPredicate.js";
+
+import { selectSourceDocRef } from "./dropdownUtils.js";
 
 /**
  * Enforces single-selection constraints for dropdown-based relationships.
@@ -66,32 +69,32 @@ export function* enforceSingleSelection(activityId: string, linkRef: Relationshi
 	const { relationshipName, targetRole } = uiConfiguration;
 	const sourceRole = sourceEntity.role;
 
-	const sourceDocRef =
-		dropdownHolder.slices.sourceEntity.docRef ??
-		(yield* select(DocumentGraphSelectors.rootDocRef(activityId))) ??
-		((yield* select(ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor.instance))) as
-			| string
-			| undefined);
+	const sourceDocRef = yield* selectSourceDocRef(activityId, dropdownHolder);
 
 	if (!sourceDocRef) {
 		return;
 	}
 
-	const justAddedTarget = linkRef.linkDescriptor.entities.find((e) => e.role === targetRole)?.docRef;
+	const justAddedTarget = findDistinctTargetEntity(
+		linkRef.linkDescriptor.entities,
+		(e) => e.docRef === sourceDocRef && e.role === sourceRole,
+		(e) => e.role === targetRole
+	)?.docRef;
 
 	if (!justAddedTarget) {
 		return;
 	}
 
-	const changelogParams = { relationshipModel: relationshipName, targetRole, sourceDocRef };
-	const pendingAdded = yield* select(ChangelogSelectors.pendingAdded(activityId, changelogParams));
+	const pendingAdded = yield* select(
+		ChangelogSelectors.pendingAdded(activityId, sourceDocRef, relationshipName, targetRole)
+	);
 
 	// Remove all other pending additions (enforce single-selection)
 	for (const addedDocRef of pendingAdded) {
 		if (addedDocRef !== justAddedTarget) {
-			const [existingLinkRef] = yield* select(
-				LinkSelectors.findLink(activityId, {
-					relationshipModel: relationshipName,
+			const [existingLinkRef, existingLinkDocument] = yield* select(
+				LinkSelectors.linkByParticipants(activityId, {
+					relationshipName,
 					source: { role: sourceRole, docRef: sourceDocRef },
 					target: { role: targetRole, docRef: addedDocRef }
 				})
@@ -101,12 +104,14 @@ export function* enforceSingleSelection(activityId: string, linkRef: Relationshi
 				continue; // No persisted link found — nothing to delete
 			}
 
-			yield* put(
-				RelationshipEngineActions.Commands.addChangeLog({
-					activityId,
-					change: { kind: "linkDeleted", linkId: existingLinkRef.id, linkRef: existingLinkRef }
-				})
-			);
+			const linkDeleted: Changelog.LinkDeleted = {
+				kind: "linkDeleted",
+				linkId: existingLinkRef.id,
+				linkRef: existingLinkRef,
+				linkDocument: existingLinkDocument
+			};
+
+			yield* put(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkDeleted }));
 		}
 	}
 
@@ -114,21 +119,23 @@ export function* enforceSingleSelection(activityId: string, linkRef: Relationshi
 	const persistedDocRef = dropdownHolder.data?.selectedItem?.docRef;
 
 	if (persistedDocRef && !pendingAdded.includes(persistedDocRef) && persistedDocRef !== justAddedTarget) {
-		const [existingLinkRef] = yield* select(
-			LinkSelectors.findLink(activityId, {
-				relationshipModel: relationshipName,
+		const [existingLinkRef, existingLinkDocument] = yield* select(
+			LinkSelectors.linkByParticipants(activityId, {
+				relationshipName,
 				source: { role: sourceRole, docRef: sourceDocRef },
 				target: { role: targetRole, docRef: persistedDocRef }
 			})
 		);
 
 		if (existingLinkRef) {
-			yield* put(
-				RelationshipEngineActions.Commands.addChangeLog({
-					activityId,
-					change: { kind: "linkDeleted", linkId: existingLinkRef.id, linkRef: existingLinkRef }
-				})
-			);
+			const linkDeleted: Changelog.LinkDeleted = {
+				kind: "linkDeleted",
+				linkId: existingLinkRef.id,
+				linkRef: existingLinkRef,
+				linkDocument: existingLinkDocument
+			};
+
+			yield* put(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkDeleted }));
 		}
 	}
 }

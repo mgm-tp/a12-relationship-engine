@@ -15,7 +15,7 @@ You must select and comply with exactly one of the above license options.
 Warranty Disclaimer (applies to either option)
 THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
 ////
-[[new-arch-getting-started]]
+[#new-arch-getting-started]
 = Getting Started
 
 The minimum integration is three steps: combine the engine composables when constructing the application, register a view that knows how to render a form together with its Relationship UI Models, and configure attachment support for Composed Document Model activities.

@@ -52,10 +52,10 @@ import {
 } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import * as CddActions from "./actions.js";
-import { isNewDocRef } from "./newDocRef.js";
-import type { ScdmDataHolderShape } from "./dhReducersImpl.js";
 import { cddStateAdapter } from "./cddMiddlewareAdapterFactory.js";
+import type { ScdmDataHolderShape } from "./dhReducersImpl.js";
 import type { CdmMiddlewareOptions } from "./middleware-options.js";
+import { isNewDocRef } from "./newDocRef.js";
 
 /**
  * Middleware to execute computations in the CDD _after_ the DG has changed.

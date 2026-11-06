@@ -32,9 +32,6 @@
 
 import { put, call, select, takeLatest, type SagaGenerator } from "typed-redux-saga";
 
-import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
-import { OverviewActivity } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import {
 	ActivitySagas,
 	ModelSelectors,
@@ -42,6 +39,9 @@ import {
 	ActivitySelectors,
 	NEW_INSTANCE_IDENTIFIER
 } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
+import { OverviewActivity } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 
 import { CRUDActions } from "./actions.js";
 import { assertObject } from "./utils/assertion.js";
@@ -113,7 +113,7 @@ function* selectRow(action: Action<CRUDActions.SelectRowPayload>): SagaGenerator
 	const root = modelGraph.composeDocumentModels.find((cdm) => cdm.modelId === modelId)?.rootDocumentModelId;
 
 	// when selecting rows from a CDM overview, model will always reference the CDM
-	// in case the CDM has an abstract root, we need to identify the correct model
+	// when modelId is a CDM, derive the concrete model from the instance id
 	const modelIdToUse = root ? extractModelFromInstance(instanceId) : modelId;
 
 	const activityDescriptor = {

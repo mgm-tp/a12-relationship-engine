@@ -36,10 +36,7 @@ import type { Model } from "@com.mgmtp.a12.client/client-core";
 import type { Models, FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { Document, DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { createTestModels } from "../../../mocks/ModelsUtil.js";
-import { assertCondition } from "../../../../internal/shared/assertion.js";
 import type { CdmData } from "../../../../internal/cdm/cddUtils/cdmData.js";
-import { MOCK_MODEL_GRAPH } from "../../../mocks/relationships/ModelGraph.js";
 import { filterCdmDataByRelevance } from "../../../../internal/cdm/cddUtils/notRelevant/filterCdmDataByRelevance.js";
 import type {
 	DgDocs,
@@ -49,6 +46,9 @@ import type {
 	DgLinksById,
 	DocumentGraph
 } from "../../../../internal/documentGraph/core/index.js";
+import { assertCondition } from "../../../../internal/shared/assertion.js";
+import { createTestModels } from "../../../mocks/ModelsUtil.js";
+import { MOCK_MODEL_GRAPH } from "../../../mocks/relationships/ModelGraph.js";
 
 describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 	describe("filterCdmDataByRelevance", () => {
@@ -381,6 +381,40 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 					expect(result.changeLog).toEqual(expected.changeLog);
 				});
 			});
+
+			describe("given a group nested inside a related document is not relevant", () => {
+				const linkedDocRef = "Address-document/f6c4914a-e79e-483d-b3c3-c5fe1c9840ad";
+
+				test("removes the link from dg but keeps the values of the related document", () => {
+					const initialCdmData = createInitialCdmData({ withoutPostAddressDocument: true });
+					const initialLinkedDoc = initialCdmData.documentGraph.documents.byDocRef[linkedDocRef];
+					assertCondition(initialLinkedDoc?.loadingState === "loaded");
+
+					const result = filterCdmDataByRelevance(initialCdmData, testModels, documentModels, MOCK_MODEL_GRAPH);
+
+					const resultingLinkedDoc = result.documentGraph.documents.byDocRef[linkedDocRef];
+					assertCondition(resultingLinkedDoc?.loadingState === "loaded");
+
+					expect(result.documentGraph.links.byId["15"]).toBeUndefined();
+					expect(resultingLinkedDoc.document).toEqual(initialLinkedDoc.document);
+				});
+			});
+
+			describe("given a field of a link document is not relevant", () => {
+				test("keeps the link and the related document, since the value belongs to the link", () => {
+					const initialCdmData = createInitialCdmData({ withCoInsurer: true });
+
+					const result = filterCdmDataByRelevance(initialCdmData, testModels, documentModels, MOCK_MODEL_GRAPH);
+
+					const initialRelatedDocument = initialCdmData.documentGraph.documents.byDocRef["Contract-document/c1"];
+					const relatedDocument = result.documentGraph.documents.byDocRef["Contract-document/c1"];
+					assertCondition(initialRelatedDocument?.loadingState === "loaded");
+					assertCondition(relatedDocument?.loadingState === "loaded");
+
+					expect(result.documentGraph.links.byId["18"]).toBeDefined();
+					expect(relatedDocument.document).toEqual(initialRelatedDocument.document);
+				});
+			});
 		});
 
 		interface CreateParams {
@@ -389,11 +423,88 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 			withoutNotes?: true;
 			withoutPostAddress?: true;
 			withoutLocations?: true;
+			withoutPostAddressDocument?: true;
+			withCoInsurer?: true;
 		}
 
 		function createInitialCdmData(params: CreateParams): CdmData {
-			const { withoutMartialStatus, withoutAdditionalData, withoutNotes, withoutPostAddress, withoutLocations } =
-				params ?? {};
+			const {
+				withoutMartialStatus,
+				withoutAdditionalData,
+				withoutNotes,
+				withoutPostAddress,
+				withoutLocations,
+				withoutPostAddressDocument,
+				withCoInsurer
+			} = params ?? {};
+			const coInsurerDgDocs: DgDocs["byDocRef"] = withCoInsurer
+				? {
+						"Contract-document/c1": {
+							docRef: "Contract-document/c1",
+							documentModelName: "Contract-document",
+							document: {
+								contract: {
+									type: "life",
+									fee: 42
+								}
+							},
+							loadingState: "loaded"
+						},
+						"CoInsurerAdditionalFields/l1": {
+							docRef: "CoInsurerAdditionalFields/l1",
+							documentModelName: "CoInsurerAdditionalFields",
+							document: {
+								additionalFields: {
+									since: new Date(1721347200000)
+								}
+							},
+							loadingState: "loaded"
+						}
+					}
+				: {};
+			const coInsurerLinks: DgLinksById = withCoInsurer
+				? {
+						"18": {
+							linkRef: {
+								id: "18",
+								linkDescriptor: {
+									relationshipModel: "CoInsurer",
+									entities: [
+										{
+											role: "businessPartner",
+											docRef: "NaturalPerson-document/fa0b654b-c991-40c3-80b8-3ebcf4c578e1"
+										},
+										{
+											role: "contract",
+											docRef: "Contract-document/c1"
+										}
+									]
+								}
+							},
+							rank: 1721377834893,
+							linkDocRef: "CoInsurerAdditionalFields/l1"
+						}
+					}
+				: {};
+			const coInsurerCddInstance: Partial<Document> = withCoInsurer
+				? {
+						CoInsurer: {
+							contract: {
+								type: "life",
+								fee: 42
+							},
+							relationship: {
+								additionalFields: {
+									since: new Date(1721347200000)
+								}
+							},
+							t_docRef: "Contract-document/c1",
+							id: "Contract-document/c1",
+							modelId: "Contract-document",
+							"meta-link-id": "18"
+						}
+					}
+				: {};
 
 			const initialDg: DocumentGraph = {
 				documents: {
@@ -403,6 +514,7 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 							document: {
 								cdm: {
 									hasPostalAddress: true,
+									hidePostAddressDocument: withoutPostAddressDocument ? true : null,
 									isCoInsured: false,
 									withoutMartialStatus: withoutMartialStatus ? true : null,
 									showAdditionalData: withoutAdditionalData ? null : true,
@@ -495,11 +607,13 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 								}
 							},
 							loadingState: "loaded"
-						}
+						},
+						...coInsurerDgDocs
 					}
 				},
 				links: {
 					byId: {
+						...coInsurerLinks,
 						"15": {
 							linkRef: {
 								id: "15",
@@ -562,9 +676,12 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 						}
 					},
 					linkIdsByDocId: {
-						"NaturalPerson-document/fa0b654b-c991-40c3-80b8-3ebcf4c578e1": ["16", "15", "17"],
+						"NaturalPerson-document/fa0b654b-c991-40c3-80b8-3ebcf4c578e1": withCoInsurer
+							? ["16", "15", "17", "18"]
+							: ["16", "15", "17"],
 						"Address-document/f6c4914a-e79e-483d-b3c3-c5fe1c9840ad": ["16", "15"],
-						"Address-document/9deafdc0-1454-4c21-a8dc-54c4fbef40bf": ["17"]
+						"Address-document/9deafdc0-1454-4c21-a8dc-54c4fbef40bf": ["17"],
+						...(withCoInsurer ? { "Contract-document/c1": ["18"] } : {})
 					}
 				}
 			};
@@ -668,8 +785,10 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 					modelId: "Address-document",
 					"meta-link-id": "15"
 				},
+				...coInsurerCddInstance,
 				cdm: {
 					hasPostalAddress: true,
+					hidePostAddressDocument: withoutPostAddressDocument ? true : null,
 					isCoInsured: false,
 					withoutMartialStatus: withoutMartialStatus ? true : null,
 					showAdditionalData: withoutAdditionalData ? null : true,

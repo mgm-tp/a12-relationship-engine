@@ -31,12 +31,12 @@
  */
 
 import type { ModelReference } from "@com.mgmtp.a12.base/base-model-api";
-import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 import type { Query } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
-import { QUERY_MODEL_VERSION } from "../constants.js";
 import { OverviewModel } from "../../../../../models/overview-model.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
+import { QUERY_MODEL_VERSION } from "../constants.js";
 import { getModelReferences } from "../model-accessors/header-accessors.js";
 import { isOverviewModel, isRelationshipModel } from "../model-accessors/type-guards.js";
 

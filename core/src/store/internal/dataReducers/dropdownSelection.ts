@@ -124,6 +124,7 @@ function findOrCreateDropdownHolder(
 			links: []
 		},
 		slices: {
+			id: initialSlices.id ?? instanceId,
 			uiConfiguration: initialSlices.uiConfiguration ?? ({} as any),
 			availableItemsQueryModel: initialSlices.availableItemsQueryModel ?? "",
 			selectedItemQueryModel: initialSlices.selectedItemQueryModel ?? "",

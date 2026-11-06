@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import Path from "node:path";
 import Fs from "node:fs/promises";
+import Path from "node:path";
 
 const HEADER_MARKER = "SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial";
 const ADOC_DIR = "documentation";

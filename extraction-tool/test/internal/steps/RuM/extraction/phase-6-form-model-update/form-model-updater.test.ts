@@ -36,12 +36,12 @@ import type { ModelReference } from "@com.mgmtp.a12.base/base-model-api";
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import type { FinalRuM, BindingResult } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
-import { updateFormModel } from "../../../../../../src/internal/steps/RuM/extraction/phase-6-form-model-update/form-model-updater.js";
 import {
 	getAnnotations,
 	getModelReferences
 } from "../../../../../../src/internal/steps/RuM/extraction/model-accessors/header-accessors.js";
+import { updateFormModel } from "../../../../../../src/internal/steps/RuM/extraction/phase-6-form-model-update/form-model-updater.js";
+import type { FinalRuM, BindingResult } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

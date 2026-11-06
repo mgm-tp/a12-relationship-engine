@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Category-overview",
 		"modelType": "overview",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.1.0",
 		"locales": [
 			{
 				"code": "en"
@@ -208,7 +208,11 @@
 			},
 			"showFullTextSearch": true,
 			"pagingSize": 10,
-			"initialSorting": [{ "idref": "column-c27fc" }]
+			"initialSorting": [
+				{
+					"idref": "column-c27fc"
+				}
+			]
 		}
 	}
 }

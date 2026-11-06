@@ -42,6 +42,9 @@ import { initializeKeys } from "@com.mgmtp.a12.utils/utils-localization";
  * Resource keys for usage with the A12 localization API.
  *
  * Please note that adding new keys to this object is not considered as a breaking change.
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export const RESOURCE_KEYS = {
 	cdm: {

@@ -89,7 +89,7 @@ export namespace RelationshipUiModel {
 		/** Whether this is a primary action button */
 		readonly primary?: boolean;
 		/** Whether to hide the label (icon-only display) */
-		readonly labelHidden?: true;
+		readonly labelHidden?: boolean;
 		/** Confirmation dialog shown before executing the action */
 		readonly confirmation?: ButtonConfirmation;
 		/** CSS style classes */
@@ -123,18 +123,10 @@ export namespace RelationshipUiModel {
 		/** Type of the UI component to render */
 		readonly componentType: ComponentType;
 
-		/**
-		 * Reference to the overview model for displaying linked items.
-		 * This is the primary overview model used by all component types.
-		 * Not used when selectedItemQueryModel is specified.
-		 */
+		/** Overview model for linked items, used by all component types; superseded by selectedItemQueryModel when set. */
 		readonly selectedItemsOverviewModel?: string;
 
-		/**
-		 * Reference to the overview model for displaying available items.
-		 * Required for DualPaneSelection and DropDownSelection components.
-		 * Not used when availableItemsQueryModel is specified.
-		 */
+		/** Overview model for available items, required for DualPaneSelection and DropDownSelection; superseded by availableItemsQueryModel when set. */
 		readonly availableItemsOverviewModel?: string;
 
 		/**
@@ -144,8 +136,8 @@ export namespace RelationshipUiModel {
 		readonly linkFormModel?: string;
 
 		/**
-		 * Edit configuration for TableList component.
-		 * When present, the TableList will have an edit button opening a DualPane dialog.
+		 * Configuration for the DualPane rendered in the edit dialog; the outer TableList uses its own selectedItemsOverviewModel.
+		 * When present, the TableList gets an edit button that opens that dialog.
 		 */
 		readonly editConfiguration?: EditConfiguration;
 
@@ -156,22 +148,12 @@ export namespace RelationshipUiModel {
 		 */
 		readonly availableItemsQueryModel?: string;
 
-		/**
-		 * Reference to the query model for fetching the selected (linked) item.
-		 * Only applicable when componentType is "DropDownSelection".
-		 * This query should include a context placeholder (e.g., sourceDocRef)
-		 * that will be replaced at runtime with the actual source document reference.
-		 */
+		/** Query model for fetching the selected (linked) item; only applicable when componentType is "DropDownSelection", with a context placeholder (e.g., sourceDocRef) replaced at runtime by the actual source document reference. */
 		readonly selectedItemQueryModel?: string;
 
 		/**
-		 * Element reference for the display label in DropDownSelection.
-		 * Only applicable when componentType is "DropDownSelection".
-		 * This follows the same pattern as overview model column's elementRef,
-		 * allowing future support for expressions.
-		 *
-		 * Can be an element ID (e.g., "field_name") or a path (e.g., "entity/field_name").
-		 * The path format is resolved at runtime from the target document model.
+		 * Element reference for the display label; only applicable when componentType is "DropDownSelection".
+		 * Accepts an element ID (e.g., "field_name") or a path (e.g., "entity/field_name"), resolved at runtime against the target document model.
 		 */
 		readonly elementRef?: string;
 

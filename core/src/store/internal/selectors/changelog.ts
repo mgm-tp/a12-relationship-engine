@@ -30,5 +30,5 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-/** @internal */
+/** Changelog selectors — re-exports the changelog selector namespace for change tracking, lifecycle, and save operations. @experimental */
 export * as ChangelogSelectors from "./changelog/index.js";

@@ -1,11 +1,11 @@
 {
 	"name": "root",
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"private": true,
 	"type": "module",
 	"author": "mgm technology partners",
-	"a12Version": "2026.06-ext1",
-	"packageManager": "pnpm@11.12.0+sha512.820a6fbd0d9f04c226638002aead1e45340a9139dd5dc077c1d83ef44aa2481c8eb6637b4c9aa696a3c7e35ba818e49cf27213e5f2b91138d09b7a3e26e898ba",
+	"a12Version": "2026.06-ext2",
+	"packageManager": "pnpm@11.27.1+sha512.a81d4c21b9b09a4b0aebf90ef5e527d4262bdda322d26082978cb549023ac6d9cafc98b19fffaa5c71db438a65f70224edb78d7311187861ff96480d1cdca23c",
 	"scripts": {
 		"clean": "rimraf -g */lib/** */dist/** */target/** */build/** */**/generated/** *.tsbuildinfo */*.tsbuildinfo */**/*.tsbuildinfo",
 		"precompile": "pnpm -r initialize",
@@ -16,39 +16,40 @@
 		"start:typescript": "tsc -b tsconfig.build.json --watch",
 		"start:client": "pnpm --filter ./showcase start",
 		"start:server": "pnpm --filter ./server start",
-		"test": "pnpm -r test",
+		"test": "pnpm -r --no-bail test",
 		"testE2E": "pnpm -F \"*-e2e\" testE2E",
 		"dist": "pnpm -r dist",
 		"lint": "pnpm \"/lint:/\"",
-		"lint:detect-cycle": "devtools detect-cycles --ignore-type-imports \"./core/src/**/*.@(ts|tsx)\"",
-		"lint:eslint": "eslint --quiet",
-		"lint:prettier": "prettier . --check",
+		"lint:oxlint": "oxlint --quiet .",
+		"lint:oxfmt": "oxfmt --check .",
 		"lint:adoc-headers": "node scripts/check-adoc-headers.js",
 		"format": "pnpm \"/format:/\"",
-		"format:eslint": "eslint --quiet --fix",
-		"format:prettier": "prettier . --write"
+		"format:oxlint": "oxlint --fix --quiet .",
+		"format:oxfmt": "oxfmt .",
+		"prepare": "husky"
 	},
 	"devDependencies": {
-		"@com.mgmtp.a12.devtools/build-tools": "catalog:devLibs",
-		"@com.mgmtp.a12.devtools/eslint-config": "catalog:devLibs",
-		"@com.mgmtp.a12.devtools/prettier-config": "catalog:devLibs",
 		"@com.mgmtp.a12.devtools/tsconfig": "catalog:devLibs",
-		"@eslint/compat": "^2.1.0",
 		"@jambit/eslint-plugin-typed-redux-saga": "^0.4.0",
 		"@microsoft/api-extractor": "^7.58.2",
 		"@stylistic/eslint-plugin": "^5.10.0",
+		"@tony.ganchev/eslint-plugin-header": "^3.4.4",
 		"@types/node": "catalog:devLibs",
 		"ajv": "^8.12.0",
-		"eslint": "^10.4.1",
-		"eslint-plugin-filename-rules": "^1.3.1",
-		"eslint-plugin-notice": "^1.0.0",
-		"eslint-plugin-perfectionist": "^5.9.0",
-		"eslint-plugin-unused-imports": "^4.3.0",
+		"husky": "^9.1.7",
 		"lint-staged": "^15.2.2",
-		"prettier": "^3.5.3",
+		"oxfmt": "^0.59.0",
+		"oxlint": "^1.74.0",
+		"oxlint-tsgolint": "^7.0.2001",
 		"redux-saga": "catalog:libs",
 		"rimraf": "catalog:devLibs",
 		"typed-redux-saga": "catalog:libs",
 		"typescript": "catalog:libs"
+	},
+	"lint-staged": {
+		"*.{ts,tsx,js,cjs,mjs}": [
+			"oxfmt",
+			"oxlint --quiet ."
+		]
 	}
 }

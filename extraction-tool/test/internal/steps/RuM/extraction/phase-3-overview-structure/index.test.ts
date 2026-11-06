@@ -34,15 +34,15 @@ import { it, expect, describe } from "vitest";
 
 import type { GenericModel, WorkspaceModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import { OverviewModel } from "../../../../../../src/models/overview-model.js";
-import { ModelNotFoundError } from "../../../../../../src/internal/steps/RuM/extraction/model-not-found-error.js";
-import { buildOverviewStructure } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/index.js";
-import type { OverviewStructureFinalRuM } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
 import {
 	RUM_VERSION,
 	DOCUMENT_MODEL_VERSION,
 	OVERVIEW_MODEL_VERSION
 } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
+import { ModelNotFoundError } from "../../../../../../src/internal/steps/RuM/extraction/model-not-found-error.js";
+import { buildOverviewStructure } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/index.js";
+import type { OverviewStructureFinalRuM } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
+import { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 /** Returns typed overview reference columns from the test output, accepting raw JSON fixture shapes. */
 function getOverviewReferenceColumns(

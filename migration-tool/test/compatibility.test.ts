@@ -30,12 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { test, expect } from "vitest";
 import semverSatisfies from "semver/functions/satisfies.js";
+import { test, expect } from "vitest";
 
-import { MIGRATION_STEPS } from "../src/internal/steps/index.js";
 import corePackageJson from "../../core/package.json" with { type: "json" };
 import { SUPPORTED_MODEL_VERSIONS } from "../../core/src/models/internal/supported-model-versions.js";
+import { MIGRATION_STEPS } from "../src/internal/steps/index.js";
 
 test("latest migration step satisfies the core supported model version range", () => {
 	const latestVersion = MIGRATION_STEPS.at(-1)?.version;

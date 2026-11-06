@@ -35,13 +35,12 @@ import type { Middleware } from "redux";
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { ModelSelectors } from "../selectors/model.js";
-import { RelationshipEngineActions } from "../actions.js";
-import { ThumbnailSelectors } from "../selectors/thumbnail.js";
-import { ChangelogSelectors } from "../selectors/changelog.js";
-import { RelationshipEngineDataHolder } from "../dataHolder.js";
-import { nextDraftingLinkId } from "../utils/linkIdAndDocRef.js";
 import { RelationshipEngineEvents } from "../../../models/index.js";
+import { RelationshipEngineActions } from "../actions.js";
+import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { ModelSelectors } from "../selectors/model.js";
+import { ThumbnailSelectors } from "../selectors/thumbnail.js";
+import { nextDraftingLinkId } from "../utils/linkIdAndDocRef.js";
 import { buildOpenLinkFormAction } from "../utils/openLinkFormActivity.js";
 
 import { extractEventRowClickParams } from "./helpers/rowClickParams.js";
@@ -82,7 +81,7 @@ export const onLinkAddedRequestedMiddleware: Middleware = (store) => (next) => (
 
 	const groupPath = ModelSelectors.groupPath(activityId, dataHolderDescriptor)(store.getState());
 
-	const linkForm = ModelSelectors.linkFormModels(activityId, dataHolderDescriptor)(store.getState());
+	const linkForm = ModelSelectors.linkFormModel(activityId, dataHolderDescriptor)(store.getState());
 
 	if (linkForm !== undefined) {
 		const thumbnails = ThumbnailSelectors.thumbnails(activityId)(store.getState());
@@ -103,8 +102,7 @@ export const onLinkAddedRequestedMiddleware: Middleware = (store) => (next) => (
 		);
 	} else {
 		// Dispatch on link added directly
-		const existingChangelog = ChangelogSelectors.changelog(activityId)(store.getState());
-		const newLinkId = nextDraftingLinkId(relationshipName, existingChangelog);
+		const newLinkId = nextDraftingLinkId(relationshipName);
 
 		// In exclude mode, snapshot the target document so it can be rendered as a drafting row
 		const excludeMode = ModelSelectors.isExcludeMode(activityId, relationshipName)(store.getState());

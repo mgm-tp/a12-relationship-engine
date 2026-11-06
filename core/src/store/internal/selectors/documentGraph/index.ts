@@ -30,7 +30,6 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-export { documentGraph, rootDocRef, documentByRef } from "./base.js";
-export { docRef } from "./docRef.js";
-export type { DocumentResult } from "./docRef.js";
-export { getModelName } from "./utils.js";
+export { documentGraph } from "./base.js";
+export { getModelName, resolveLoadedDocumentByDocRef } from "./utils.js";
+export type { CdmMeta, RootDocumentContext, LinkResolution, DocumentBoundary, DocumentResult } from "./types.js";

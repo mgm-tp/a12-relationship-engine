@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { isOverviewModel } from "../model-accessors/type-guards.js";
 import type { OverviewModel } from "../../../../../models/overview-model.js";
 import { EDIT_CLONE_SUFFIX, MULTI_CONTEXT_SEPARATOR } from "../constants.js";
+import { isOverviewModel } from "../model-accessors/type-guards.js";
 
 import { requiresMultiRelationshipCandidateClone } from "./overview-context-map.js";
 import type {

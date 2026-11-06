@@ -35,10 +35,10 @@
  * @experimental
  */
 
-import type { Relationship } from "../../../../relationship/relationship.js";
-import { linksWithMetaData } from "../effectiveChanges/linksWithMetaData.js";
-import { T_DOC_REF, TARGET_GROUPNAME, LINKDOC_GROUPNAME } from "../../../cdmCommons/cddTechnical.js";
 import type { DgChangeLog, DeepReadonly, DocumentGraph } from "../../../../documentGraph/core/index.js";
+import type { Relationship } from "../../../../relationship/relationship.js";
+import { T_DOC_REF, TARGET_GROUPNAME, LINKDOC_GROUPNAME } from "../../../cdmCommons/cddTechnical.js";
+import { linksWithMetaData } from "../effectiveChanges/linksWithMetaData.js";
 
 interface LinksWithMetadataCacheEntry {
 	readonly changeLog: DgChangeLog;

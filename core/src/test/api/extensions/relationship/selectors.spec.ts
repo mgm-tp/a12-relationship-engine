@@ -30,12 +30,11 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { test, expect, describe, beforeEach } from "vitest";
 import { type MockStore, legacy_configureStore as configureStore } from "redux-mock-store";
+import { test, expect, describe, beforeEach } from "vitest";
 
 import type { ActivityMap } from "@com.mgmtp.a12.client/client-core";
 
-import type { ModelState } from "../../../utils/models.js";
 import type { Relationship } from "../../../../internal/relationship/relationship.js";
 import { RelationshipSelectors } from "../../../../internal/relationship/selectors.js";
 import {
@@ -47,6 +46,7 @@ import {
 	CANDIDATE_OVERVIEW_MODEL_ID,
 	COMPONENT_CONFIG_FORM_MODEL_FIRST
 } from "../../../mocks/relationships/mocks.js";
+import type { ModelState } from "../../../utils/models.js";
 
 describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.RelationshipSelectors", () => {
 	describe("overviewModels", () => {

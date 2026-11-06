@@ -32,17 +32,18 @@
 
 import type React from "react";
 
-import type { Button as DefaultButton } from "./components/shared/Button.js";
+import type { DropDownNG as DefaultDropDown } from "./components/dropdown/DropDown.js";
+import type { DualPaneNG as DefaultDualPane } from "./components/dualPane/DualPane.js";
 import type { OverviewEngine } from "./components/overviewEngine/OverviewEngine.js";
-import type { DualPane as DefaultDualPane } from "./components/dualPane/DualPane.js";
-import type { DropDown as DefaultDropDown } from "./components/dropdown/DropDown.js";
-import type { TableList as DefaultTableList } from "./components/tableList/TableList.js";
+import type { Button as DefaultButton } from "./components/shared/Button.js";
+import type { TableListNG as DefaultTableList } from "./components/tableList/TableList.js";
 
 /**
  * Component map for Relationship Engine.
  * Allows replacing top-level RE components and the generic OverviewEngine wrapper.
  *
- * Usage: spread `DefaultComponentMap` and override specific entries.
+ * Usage: pass a partial map via `RelationshipEngineFactories.createFormModelMap({ componentMap })`;
+ * provided entries merge onto the defaults.
  * @experimental
  */
 export interface ComponentMap {
@@ -59,6 +60,7 @@ export interface ComponentMap {
 	 * Generic OverviewEngine wrapper used inside DualPane and TableList.
 	 * Props include `paneType` and UI model metadata so developers can
 	 * identify which OE instance they are customizing.
+	 * @internal
 	 */
 	readonly OverviewEngine: React.ComponentType<OverviewEngine.Props>;
 
@@ -66,6 +68,7 @@ export interface ComponentMap {
 	 * Button renderer for a single `ButtonElement` from the UI model.
 	 * Resolves localized text, icon, styles, and optional confirmation dialog.
 	 * Override to customize button appearance or behavior across all RE components.
+	 * @internal
 	 */
 	readonly Button: React.ComponentType<DefaultButton.Props>;
 }

@@ -75,14 +75,68 @@ test.describe("Contract CDM - Edit CoInsurer Links", () => {
 		await expect(candidateRow).toBeVisible();
 		await candidateRow.getByRole("button").click();
 
-		await page.getByRole("textbox", { name: "Co-insured since" }).fill("05/08/2024");
+		// Precondition: the nested link form dialog is actually open before asserting parent readonly
+		await expect(page.getByRole("dialog")).toBeVisible();
+		const linkFormDateField = page.getByRole("textbox", { name: "Co-insured since" });
+		await expect(linkFormDateField).toBeVisible();
+
+		// includeHidden is required because the field is background-aria-hidden while overlaid; "Fee" is unambiguous across both overlays.
+		const parentFeeField = page.getByRole("textbox", { name: "Fee", includeHidden: true });
+		await expect(parentFeeField).toHaveJSProperty("readOnly", true);
+
+		// includeHidden is required because the button (a TableListNG OPEN_EDIT_MODAL button) is background-aria-hidden while both overlays are open.
+		const editCoInsurerButton = page.getByRole("button", { name: "Edit CoInsurer", includeHidden: true });
+		await expect(editCoInsurerButton).toBeDisabled();
+
+		// Scoped by heading: "OK"/"Cancel" also exist on the root form.
+		const editRelationshipDialog = page
+			.getByRole("dialog", { includeHidden: true })
+			.filter({ has: page.getByRole("heading", { name: "Edit relationship links", includeHidden: true }) });
+		const editDialogOkButton = editRelationshipDialog.getByRole("button", { name: "OK", includeHidden: true });
+		const editDialogCancelButton = editRelationshipDialog.getByRole("button", { name: "Cancel", includeHidden: true });
+		await expect(editDialogOkButton).toBeDisabled();
+		await expect(editDialogCancelButton).toBeDisabled();
+
+		// Scoped by form name: "Cancel"/"Save" also exist on the nested dialogs.
+		const contractCdmForm = page.getByRole("form", { name: "Simple CDM Prototype", includeHidden: true });
+		const contractValidateButton = contractCdmForm.getByRole("button", { name: "Validate", includeHidden: true });
+		const contractCancelButton = contractCdmForm.getByRole("button", { name: "Cancel", includeHidden: true });
+		const contractSubmitButton = contractCdmForm.getByRole("button", { name: "Submit", includeHidden: true });
+		const contractSaveButton = contractCdmForm.getByRole("button", { name: "Save", includeHidden: true });
+		await expect(contractValidateButton).toBeDisabled();
+		await expect(contractCancelButton).toBeDisabled();
+		await expect(contractSubmitButton).toBeDisabled();
+		await expect(contractSaveButton).toBeDisabled();
+
+		await linkFormDateField.fill("05/08/2024");
 		await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
 
 		// Verify candidate now appears in Selected Elements within the modal
 		await expect(selectedTableInModal(page).getByText("Mark Zuckerberg")).toBeVisible();
 
+		await expect(editDialogOkButton).toBeEnabled();
+		await expect(editDialogCancelButton).toBeEnabled();
+
+		await expect(contractValidateButton).toBeEnabled();
+		await expect(contractCancelButton).toBeEnabled();
+		await expect(contractSubmitButton).toBeEnabled();
+		await expect(contractSaveButton).toBeEnabled();
+
+		// Must stay inside the modal: after OK the row resolves via the FormEngine repeat-row path
+		const markRow = selectedTableInModal(page).getByRole("row").filter({ hasText: "Mark Zuckerberg" });
+		await expect(markRow).toContainText("05/08/2024");
+		await markRow.getByRole("button", { name: "Edit additional properties" }).click();
+		await expect(page.getByRole("textbox", { name: "Co-insured since" })).toHaveValue("05/08/2024");
+		await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+
 		await page.getByRole("button", { name: "OK" }).click();
 		await expect(page.getByRole("heading", { name: "Edit relationship" })).not.toBeVisible();
+
+		// Parent Contract CDM form is interactive again now that the child activity is gone
+		await expect(parentFeeField).toHaveJSProperty("readOnly", false);
+
+		// The Edit CoInsurer button is interactive again now that the child activity is gone
+		await expect(editCoInsurerButton).toBeEnabled();
 
 		// Form's co-insured table should now include the new link alongside the originals
 		await expect(coInsuredTable.getByText("Mark Zuckerberg")).toBeVisible();
@@ -114,7 +168,7 @@ test.describe("Contract CDM - Edit CoInsurer Links", () => {
 		await expect(coInsuredTable.getByText("Amazon.com")).toBeVisible();
 	});
 
-	test("restores a removed co-insurer link via Edit CoInsurer modal", async ({ page }) => {
+	test("restores a persisted removed co-insurer link via Edit CoInsurer modal", async ({ page }) => {
 		await openMgmContract(page);
 
 		const coInsuredTable = page
@@ -132,12 +186,12 @@ test.describe("Contract CDM - Edit CoInsurer Links", () => {
 		await expect(sundarRow.locator("button").filter({ hasText: "add_circle" })).toBeVisible();
 		await expect(sundarRow.locator("button").filter({ hasText: "remove_circle" })).not.toBeVisible();
 
-		// Restore the link — restore_link button should disappear, delete_link should reappear
+		// Restore — a deletion captures the link's document, so a server-loaded link is restorable.
 		await sundarRow.locator("button").filter({ hasText: "add_circle" }).click();
 		await expect(sundarRow.locator("button").filter({ hasText: "remove_circle" })).toBeVisible();
 		await expect(sundarRow.locator("button").filter({ hasText: "add_circle" })).not.toBeVisible();
 
-		// Confirm — Sundar Pichai should still be in the co-insured table
+		// Confirm — Sundar Pichai should be restored to the co-insured table
 		await page.getByRole("button", { name: "OK" }).click();
 		await expect(page.getByRole("heading", { name: "Edit relationship" })).not.toBeVisible();
 		await expect(coInsuredTable.getByText("Sundar Pichai")).toBeVisible();

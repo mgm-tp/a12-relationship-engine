@@ -33,18 +33,18 @@
 import { test, expect, describe, beforeEach } from "vitest";
 
 import { ViewViews } from "@com.mgmtp.a12.client/client-core";
-import { DataRoles } from "@com.mgmtp.a12.widgets/widgets-core";
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import { AriaLevelContext } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { OverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { DataRoles } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import { createActivity } from "../../../../utils/activity.js";
-import { TestWrapper } from "../../../../utils/rtl/testWrapper.js";
-import { createGeneralStore } from "../../../../mocks/store/store.js";
 import { TableList } from "../../../../../internal/relationship/index.js";
-import { readModel, readDocumentAndValidationModel } from "../../../../mocks/ModelsUtil.js";
 import { DualPaneOverviewTable } from "../../../../../internal/relationship/ui/components/DualPaneSelection.js";
+import { readModel, readDocumentAndValidationModel } from "../../../../mocks/ModelsUtil.js";
+import { createGeneralStore } from "../../../../mocks/store/store.js";
+import { createActivity } from "../../../../utils/activity.js";
 import { render, screen, getByDataRole, findByDataRole, findAllByDataRole } from "../../../../utils/rtl/test-utils.js";
+import { TestWrapper } from "../../../../utils/rtl/testWrapper.js";
 
 describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.aria-level", () => {
 	describe("DualPanel Selection", () => {

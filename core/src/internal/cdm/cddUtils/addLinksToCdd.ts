@@ -30,20 +30,20 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { assertObject } from "../../shared/assertion.js";
-import { queryRootName } from "../commons/modelUtils.js";
-import { addMissingPaths } from "../cdd/core/impl/pending.js";
-import type { PartialCddState } from "../cdd/core/cddState.js";
 import * as DocOps from "../../documentGraph/core/impl/docs.js";
 import type { RelshPath } from "../../documentGraph/core/index.js";
 import { addLink, addDocument } from "../../documentGraph/core/reducers.js";
+import { assertObject } from "../../shared/assertion.js";
+import type { PartialCddState } from "../cdd/core/cddState.js";
 import { collectRelshPathsForRelsh } from "../cdd/core/converter/relshPath.js";
+import { addMissingPaths } from "../cdd/core/impl/pending.js";
+import { queryRootName } from "../commons/modelUtils.js";
 
-import { updateCdd } from "./updateCdd.js";
 import type { CdmData } from "./cdmData.js";
+import { updateCdd } from "./updateCdd.js";
 
 /** @internal */
 export interface AddLinksToCddArgs {

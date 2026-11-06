@@ -32,19 +32,20 @@
 
 // These imports must stay at the top because they define globals
 import "./config/dev.config.js";
+import "@com.mgmtp.a12.widgets/widgets-core/styles/basic.css";
 
 import React from "react";
 import { Provider } from "react-redux";
+
 import * as ReactDOM from "react-dom/client";
 import { ThemeProvider, StyleSheetManager } from "styled-components";
 
-import "@com.mgmtp.a12.widgets/widgets-core/styles/basic.css";
 import { loadDataServicesConfiguration } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { SizeContext, GlobalStyles, useWindowSize, shouldForwardProp } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import { Page } from "./page.js";
 import { setup } from "./appsetup.js";
 import { THEMES, useShowcaseContext, ShowcaseContextProvider } from "./context.js";
+import { Page } from "./page.js";
 
 const { store, initialStoreActions } = setup();
 loadDataServicesConfiguration(store);

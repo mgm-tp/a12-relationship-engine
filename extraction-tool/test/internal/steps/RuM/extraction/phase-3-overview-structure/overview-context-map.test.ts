@@ -33,17 +33,17 @@
 import { it, vi, expect, describe } from "vitest";
 
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 import { ModelNotFoundError } from "../../../../../../src/internal/steps/RuM/extraction/model-not-found-error.js";
-import type {
-	OverviewContext,
-	OverviewStructureFinalRuM
-} from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
 import {
 	buildOverviewContextMap,
 	resolveDuplicatesAllowed,
 	requiresMultiRelationshipCandidateClone
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/overview-context-map.js";
+import type {
+	OverviewContext,
+	OverviewStructureFinalRuM
+} from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
+import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 
 function createComponentWithRefs(overrides?: {
 	selectedItemsOverviewModel?: string;

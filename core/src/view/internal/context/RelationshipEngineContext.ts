@@ -34,8 +34,8 @@ import React from "react";
 
 import { createContext, useContextSelector } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import type { WidgetMap } from "../widgetMap.js";
 import type { ComponentMap } from "../componentMap.js";
+import type { WidgetMap } from "../widgetMap.js";
 
 /**
  * Resolved context type for the Relationship Engine.

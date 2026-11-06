@@ -30,21 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Dispatch } from "redux";
-import { useDispatch, useSelector } from "react-redux";
 import React, { useMemo, useState, useContext, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
-import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
+import type { Dispatch } from "redux";
+
 import { type View, ModelSelectors } from "@com.mgmtp.a12.client/client-core";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import { localizableFromLocalizationTreeMap } from "@com.mgmtp.a12.utils/utils-localization";
-import {
-	Icon,
-	ModalOverlay,
-	ActionContentbox,
-	ContentBoxElements,
-	Button as ButtonWidget
-} from "@com.mgmtp.a12.widgets/widgets-core";
 import {
 	VariantSelection,
 	type VariantSelectionProps,
@@ -56,12 +47,22 @@ import {
 	OverviewEngineFactories,
 	defaultMapDispatchToEventHandlers
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { localizableFromLocalizationTreeMap } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
+import {
+	Icon,
+	ModalOverlay,
+	ActionContentbox,
+	ContentBoxElements,
+	Button as ButtonWidget
+} from "@com.mgmtp.a12.widgets/widgets-core";
 
-import { EventNames } from "../events.js";
 import { CRUDActions } from "../actions.js";
+import { EventNames } from "../events.js";
+import { RESOURCE_KEYS, DEFAULT_TRANSLATIONS } from "../languages/index.js";
 import { assertObject } from "../utils/assertion.js";
 import { useDocumentModelType } from "../utils/use-document-model-type.js";
-import { RESOURCE_KEYS, DEFAULT_TRANSLATIONS } from "../languages/index.js";
 
 const logger = LoggerFactory.getLogger("extensions/crud");
 

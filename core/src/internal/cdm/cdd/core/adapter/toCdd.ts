@@ -40,16 +40,16 @@ import { merge } from "lodash-es";
 
 import type { DocumentModel, GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { assertCondition } from "../../../../shared/assertion.js";
-import { targetDocRefBySourceDocRef } from "../../../commons/relationshipModelUtils.js";
-import { dmGroup2RelationshipGroupInfo } from "../../../cdmCommons/relationshipGroup.js";
-import { LINK_ID, T_DOC_REF, getCddDoc, LINKDOC_GROUPNAME } from "../../../cdmCommons/cddTechnical.js";
 import type { DocRef, DgDocument, DeepReadonly, DocumentGraph } from "../../../../documentGraph/core/index.js";
+import { assertCondition } from "../../../../shared/assertion.js";
+import { LINK_ID, T_DOC_REF, getCddDoc, LINKDOC_GROUPNAME } from "../../../cdmCommons/cddTechnical.js";
+import { dmGroup2RelationshipGroupInfo } from "../../../cdmCommons/relationshipGroup.js";
 import {
 	isNonRepeatableGroup,
 	assertIsNonRepeatableGroup,
 	resolveAnnotationOrUndefined
 } from "../../../commons/modelUtils.js";
+import { targetDocRefBySourceDocRef } from "../../../commons/relationshipModelUtils.js";
 
 /**
  * All but the last group of an entry are non-repeatable groups
@@ -73,8 +73,8 @@ export function toCdd(
 
 	function buildCdd(currentGroup: DocumentModel.Group, sourceDocRef: DocRef): GroupInstance {
 		const dgDoc = dg.documents.byDocRef[sourceDocRef];
-		const doc = dgDoc.loadingState === "loaded" ? dgDoc.document : {};
-		const docModel = dgDoc.loadingState === "loaded" ? dgDoc.documentModelName : "";
+		const doc = dgDoc?.loadingState === "loaded" ? dgDoc.document : {};
+		const docModel = dgDoc?.loadingState === "loaded" ? dgDoc.documentModelName : "";
 
 		const targetModel = resolveAnnotationOrUndefined(currentGroup, "cdm.targetDocumentModel");
 

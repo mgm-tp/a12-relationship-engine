@@ -40,9 +40,9 @@ The following tools are required in order to build this repository:
 
 | Tool                                    | Version |
 | --------------------------------------- | ------: |
-| [JDK](https://openjdk.org/)             |    `21` |
+| [JDK](https://openjdk.org/)             |    `25` |
 | [Node](https://nodejs.org/)             |  `22.x` |
-| [pnpm](https://pnpm.io/)                |   `9.x` |
+| [pnpm](https://pnpm.io/)                |  `11.x` |
 | [Gradle](https://gradle.org) (optional) |   `8.x` |
 
 #### How to Build

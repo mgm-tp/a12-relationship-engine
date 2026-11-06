@@ -37,26 +37,26 @@
 
 import { all, call, select, type SagaGenerator } from "typed-redux-saga";
 
-import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
-import { getProjectedFields } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { Query, type RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	type Activity,
 	ModelSelectors,
 	LocaleSelectors,
 	NEW_INSTANCE_IDENTIFIER
 } from "@com.mgmtp.a12.client/client-core";
+import { Query, type RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { getProjectedFields } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
 
-import { TABLE_LIST } from "../../../constants.js";
-import { RelationshipSelectors } from "../../../selectors.js";
-import { A12InternalConstants } from "../../../../shared/constants.js";
-import { Relationship as RelationshipClientApi } from "../../../relationship.js";
-import type { RequestSelectorMap } from "../../../../server-connectors/request-selector-map.js";
 import {
 	createFilterOperand,
 	createLinkConstraint,
 	createSortConstraint
 } from "../../../../server-connectors/queryApiRequestBuilder.js";
+import type { RequestSelectorMap } from "../../../../server-connectors/request-selector-map.js";
+import { A12InternalConstants } from "../../../../shared/constants.js";
+import { TABLE_LIST } from "../../../constants.js";
+import { Relationship as RelationshipClientApi } from "../../../relationship.js";
+import { RelationshipSelectors } from "../../../selectors.js";
 
 import type { RequestConfig, LoadRequestResult, InstanceDocumentModel } from "./types.js";
 

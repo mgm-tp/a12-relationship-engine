@@ -33,17 +33,18 @@
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import type { Changelog } from "../../state.js";
 import { RelationshipEngineDataHolder } from "../../dataHolder.js";
+import type { Changelog } from "../../state.js";
 
 /**
  * Selects the changelog data holder payload for the given activity.
+ * @experimental
  */
 export function changelog(activityId: string): Selector<Changelog | undefined> {
 	return (state) => changelogReselect(state, activityId);
 }
 
-export const changelogReselect = (state: object, activityId: string) =>
+const changelogReselect = (state: object, activityId: string) =>
 	ActivitySelectors.activityPropById(
 		activityId,
 		(a) => a.dataHolders.find(RelationshipEngineDataHolder.ChangelogDataHolder.isInstance)?.data

@@ -164,6 +164,14 @@ export namespace FormModel {
 		readonly readonlyPresentation?: FormModel.ReadonlyPresentation;
 
 		/**
+		 * Where the error, warning and info message boxes of every input are rendered relative
+		 * to the input control.
+		 * - `"ABOVE"` (default): between the label and the control
+		 * - `"BELOW"`: directly under the control
+		 */
+		readonly validationMessagePosition?: FormModel.MessagePosition;
+
+		/**
 		 * Whether fields should be marked with an asterisk or not.
 		 * If nothing is given, the asterisk will be shown on the label of required fields.
 		 */
@@ -356,6 +364,24 @@ export namespace FormModel {
 
 		/** Configuration for an attachment */
 		readonly attachmentConfig?: AttachmentConfig;
+
+		/**
+		 * Temporary flag (A12E-3691) to render this field with the `WidgetMap.MarkdownEditor`
+		 * widget instead of using `exposition`. Mutually exclusive with `exposition`, which
+		 * must be left unset when this is `true`.
+		 */
+		readonly isMarkdownEditor?: boolean;
+
+		/**
+		 * For a field with `isMarkdownEditor: true`: the elementRef of a {@link Repeat}
+		 * configured with {@link Repeat.multiFileUploadOptions}, used to store images embedded
+		 * in the markdown as attachments. This repeat may be shared with other markdown fields,
+		 * or even a regular attachment control, without ambiguity - each upload is matched back
+		 * by a per-upload id, not by which field or repeat it came from. Sharing one just means
+		 * their uploaded images accumulate together as rows in that repeat, which matters only
+		 * if the repeat is also rendered as a visible attachment list somewhere.
+		 */
+		readonly markdownAttachmentRepeat?: string;
 	}
 
 	export interface AttachmentConfig {
@@ -1057,6 +1083,9 @@ export namespace FormModel {
 		 */
 		readonly messageExposition?: MessageExpositionPresentation;
 
+		/** Defines where the tooltips should be in relation to the input field. */
+		readonly tooltipPosition?: FormModel.TooltipPosition;
+
 		/** Defines if a text-area should be auto expandable */
 		readonly autoExpand?: boolean;
 
@@ -1091,7 +1120,9 @@ export namespace FormModel {
 		/** Model elements which are shown/ hidden based on the value of the referenced field. */
 		readonly dependentControls?: DependentControls;
 
-		/** Defines if tooltips should be displayed above the input field. */
+		/** Defines if tooltips should be displayed above the input field.
+		 * @deprecated use tooltipPosition instead.
+		 */
 		readonly tooltipsOnTop?: boolean;
 
 		/**
@@ -1431,7 +1462,7 @@ export namespace FormModel {
 	}
 
 	/**
-	 * Data structure to define a case for a condition.
+	 * Data structure to define a case for a hide condition.
 	 */
 	export interface HideConditionCase {
 		/**
@@ -1455,6 +1486,8 @@ export namespace FormModel {
 		| "THUMBNAIL_OR_ICON";
 	export type MessageExpositionPresentation = "TOOLTIP";
 	export type ReadonlyPresentation = "INPUT" | "TEXT";
+	export type TooltipPosition = "ABOVE" | "BESIDE" | "BELOW";
+	export type MessagePosition = "ABOVE" | "BELOW";
 	export type ControlGridVerticalAlignment = "TOP" | "MIDDLE" | "BOTTOM";
 	export type MarkingOfRequiredFields = "NONE" | "REQUIRED" | "ALWAYS";
 	export type DisableRuleConfirmation = "WARNING" | "INFO";

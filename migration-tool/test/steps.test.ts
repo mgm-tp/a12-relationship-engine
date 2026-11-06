@@ -32,8 +32,8 @@
 
 import { test, expect, describe } from "vitest";
 
-import transform from "../src/internal/steps/version-2.0.0-alpha.2/transform.js";
 import type { RelationshipUiModel } from "../src/internal/steps/version-2.0.0-alpha.1/relationship-ui-model.js";
+import transform from "../src/internal/steps/version-2.0.0-alpha.2/transform.js";
 
 const BASE_MODEL: RelationshipUiModel = {
 	header: {

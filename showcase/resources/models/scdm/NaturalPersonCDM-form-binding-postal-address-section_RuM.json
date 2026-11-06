@@ -2,7 +2,7 @@
 	"header": {
 		"id": "NaturalPersonCDM-form-binding-postal-address-section_RuM",
 		"modelType": "relationship-ui",
-		"modelVersion": "2.0.0",
+		"modelVersion": "2.1.0",
 		"modelReferences": [
 			{
 				"purpose": "availableItemsQuery",
@@ -31,6 +31,10 @@
 		"relationshipName": "PostAddress",
 		"targetRole": "address",
 		"component": {
+			"componentType": "DropDownSelection",
+			"availableItemsQueryModel": "NaturalPersonCDM-form-binding-postal-address-section-available-query",
+			"selectedItemQueryModel": "NaturalPersonCDM-form-binding-postal-address-section-selected-query",
+			"elementRef": "field_2fc9a",
 			"buttons": [
 				{
 					"event": "event_add_document",
@@ -49,11 +53,7 @@
 						}
 					]
 				}
-			],
-			"componentType": "DropDownSelection",
-			"availableItemsQueryModel": "NaturalPersonCDM-form-binding-postal-address-section-available-query",
-			"selectedItemQueryModel": "NaturalPersonCDM-form-binding-postal-address-section-selected-query",
-			"elementRef": "field_2fc9a"
+			]
 		},
 		"modificationConfiguration": {
 			"extendParentActivityDescriptor": true

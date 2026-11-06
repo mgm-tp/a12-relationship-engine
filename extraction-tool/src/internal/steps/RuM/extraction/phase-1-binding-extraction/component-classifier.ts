@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { ComponentKind } from "../types.js";
 import type { ComponentConfiguration } from "../../../binding/binding-model.js";
+import type { ComponentKind } from "../types.js";
 
 /**
  * Thrown when `classifyComponent` cannot recognize any component type

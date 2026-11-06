@@ -32,11 +32,11 @@
 
 import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
+import type { FormModel } from "../../../../../models/form-model.js";
+import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import { EDIT_CLONE_SUFFIX } from "../constants.js";
 import type { ExtractionState } from "../extraction-state.js";
 import { getHeader } from "../model-accessors/header-accessors.js";
-import type { FormModel } from "../../../../../models/form-model.js";
-import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import { isFormModel, isQueryModel, isRelationshipUiModel } from "../model-accessors/type-guards.js";
 
 import { isEditableModel } from "./types.js";

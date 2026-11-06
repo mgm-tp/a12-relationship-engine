@@ -33,14 +33,14 @@
 import { call, select, type SagaGenerator } from "typed-redux-saga";
 
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
-import { LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
+import { type Selector, LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
 import {
 	Dispatcher,
 	type QueryJsonRpc2Request,
 	type QueryJsonRpc2Response
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import type { RequestSelectorMap as RERequestSelectorMap } from "../../requestSelectorMap.js";
+import type { RequestSelectorMapNG as RERequestSelectorMap } from "../../requestSelectorMap.js";
 
 /**
  * @internal
@@ -66,29 +66,52 @@ export function isGroupPathLoadPayload(details: unknown): details is GroupPathLo
 export interface GroupPathRequestSpec {
 	readonly activityId: string;
 	readonly id: string;
-	readonly cdmName: string;
+	readonly targetDocumentModel: string;
 	readonly docRef: string;
-	readonly groupPath: ModelPath;
+	/** Omitted for a flat single-document fetch (no `fields` projection on the request). */
+	readonly groupPath?: ModelPath;
+	/** `true` -> `document-graph` projection; `false` -> flat `document` projection. */
+	readonly isCdm: boolean;
 }
 
-/**
- * @internal
- * Builds a `queryDocumentGraph` request for a single groupPath subtree.
- */
+/** @internal */
 export function* buildGroupPathRequest(
 	spec: GroupPathRequestSpec,
 	requestSelectorMap: RERequestSelectorMap
 ): SagaGenerator<QueryJsonRpc2Request> {
-	return yield* select(
-		requestSelectorMap.queryDocumentGraph({
-			activityId: spec.activityId,
-			id: spec.id,
-			targetDocumentModel: spec.cdmName,
-			paging: { pageNumber: 0, pageSize: 1 },
-			constraint: { operator: "exact_match", field: "/__meta/docRef", value: spec.docRef },
-			fields: [ModelPath.toString(spec.groupPath)]
-		})
-	);
+	return yield* select(buildGroupPathQuerySelector(spec, requestSelectorMap));
+}
+
+/** @internal */
+export function buildGroupPathQuerySelector(
+	spec: GroupPathRequestSpec,
+	requestSelectorMap: RERequestSelectorMap
+): Selector<QueryJsonRpc2Request> {
+	return spec.isCdm
+		? requestSelectorMap.queryDocumentGraph(buildGroupPathQueryConfig(spec))
+		: requestSelectorMap.queryDocument(buildDocumentQueryConfig(spec));
+}
+
+/** @internal Builds the `queryDocumentGraph` config, omitting `fields` when `groupPath` is absent. */
+export function buildGroupPathQueryConfig(spec: GroupPathRequestSpec): RERequestSelectorMap.QueryDocumentGraphConfig {
+	return {
+		activityId: spec.activityId,
+		id: spec.id,
+		targetDocumentModel: spec.targetDocumentModel,
+		paging: { pageNumber: 0, pageSize: 1 },
+		constraint: { operator: "exact_match", field: "/__meta/docRef", value: spec.docRef },
+		...(spec.groupPath ? { fields: [ModelPath.toString(spec.groupPath)] } : {})
+	};
+}
+
+/** @internal */
+export function buildDocumentQueryConfig(spec: GroupPathRequestSpec): RERequestSelectorMap.QueryDocumentConfig {
+	return {
+		activityId: spec.activityId,
+		id: spec.id,
+		targetDocumentModel: spec.targetDocumentModel,
+		constraint: { operator: "exact_match", field: "/__meta/docRef", value: spec.docRef }
+	};
 }
 
 /**

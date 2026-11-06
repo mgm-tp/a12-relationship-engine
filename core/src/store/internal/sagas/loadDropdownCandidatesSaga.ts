@@ -32,8 +32,8 @@
 
 import { put, select, debounce, type SagaGenerator } from "typed-redux-saga";
 
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
 import { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";

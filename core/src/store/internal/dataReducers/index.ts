@@ -34,20 +34,20 @@ import type { ActivityReducers } from "@com.mgmtp.a12.client/client-core";
 
 import { RelationshipEngineActions } from "../actions.js";
 
-import { handleSeedChangelog } from "./seedChangelog.js";
-import { handleSetThumbnails } from "./setThumbnails.js";
-import { handleSetDataHolders } from "./setDataHolders.js";
-import { handleMergeChangelog } from "./mergeChangelog.js";
-import { handleSetDialogState } from "./setDialogState.js";
+import { handleAddChangelog, handleAddChangelogs } from "./addChangeLog.js";
+import { handlePushChangelogCheckpoint, handleResolveChangelogCheckpoint } from "./changelogCheckpoint.js";
+import { handleClearActiveDetachedRepeatRow } from "./clearActiveDetachedRepeatRow.js";
+import { handleSetDropdownData, handleSetDropdownLoading, handleSetDropdownSearchState } from "./dropdownSelection.js";
 import { handleInitDataHolders } from "./initDataHolders.js";
+import { handleLoadSubDocumentGraphsDone, handleLoadSubDocumentGraphsFailed } from "./loadSubDocumentGraphs.js";
+import { handleMergeChangelog } from "./mergeChangelog.js";
+import { handleSeedChangelog } from "./seedChangelog.js";
+import { handleSetDataHolders } from "./setDataHolders.js";
+import { handleSetDialogState } from "./setDialogState.js";
 import { handleSetPreProcessed } from "./setPreProcessed.js";
 import { handleSetDataHolderSourceEntities } from "./setSourceEntity.js";
-import { handleAddChangelog, handleAddChangelogs } from "./addChangeLog.js";
-import { handleTrackDraftingDocumentRow } from "./trackDraftingDocumentRow.js";
-import { handleClearDraftingDocumentRow } from "./clearDraftingDocumentRow.js";
-import { handlePushChangelogCheckpoint, handleResolveChangelogCheckpoint } from "./changelogCheckpoint.js";
-import { handleLoadSubDocumentGraphsDone, handleLoadSubDocumentGraphsFailed } from "./loadSubDocumentGraphs.js";
-import { handleSetDropdownData, handleSetDropdownLoading, handleSetDropdownSearchState } from "./dropdownSelection.js";
+import { handleSetThumbnails } from "./setThumbnails.js";
+import { handleTrackActiveDetachedRepeatRow } from "./trackActiveDetachedRepeatRow.js";
 
 /** @internal */
 export const RelationshipEngineDataReducers: ActivityReducers.DataReducer[] = [
@@ -153,15 +153,15 @@ export const RelationshipEngineDataReducers: ActivityReducers.DataReducer[] = [
 	},
 	{
 		reduce(dataHolders, action) {
-			return RelationshipEngineActions.Commands.trackDraftingDocumentRow.match(action)
-				? handleTrackDraftingDocumentRow(dataHolders, action)
+			return RelationshipEngineActions.Commands.trackActiveDetachedRepeatRow.match(action)
+				? handleTrackActiveDetachedRepeatRow(dataHolders, action)
 				: dataHolders;
 		}
 	},
 	{
 		reduce(dataHolders, action) {
-			return RelationshipEngineActions.Commands.clearDraftingDocumentRow.match(action)
-				? handleClearDraftingDocumentRow(dataHolders, action)
+			return RelationshipEngineActions.Commands.clearActiveDetachedRepeatRow.match(action)
+				? handleClearActiveDetachedRepeatRow(dataHolders, action)
 				: dataHolders;
 		}
 	},
@@ -179,7 +179,7 @@ export const RelationshipEngineDataReducers: ActivityReducers.DataReducer[] = [
 			}
 
 			if (RelationshipEngineActions.Commands.loadSubDocumentGraphs.failed.match(action)) {
-				return handleLoadSubDocumentGraphsFailed(dataHolders);
+				return handleLoadSubDocumentGraphsFailed(dataHolders, action);
 			}
 
 			return dataHolders;

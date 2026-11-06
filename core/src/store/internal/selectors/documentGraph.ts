@@ -30,5 +30,5 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-/** @internal */
+/** DocumentGraph selectors — re-exports the document graph selector namespace for cross-domain consumption. @internal */
 export * as DocumentGraphSelectors from "./documentGraph/index.js";

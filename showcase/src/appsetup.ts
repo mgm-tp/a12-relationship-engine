@@ -32,20 +32,6 @@
 
 import { compose, type Store, type Dispatch } from "redux";
 
-import { CRUDFactories } from "@com.mgmtp.a12.crud/crud-core";
-import { DeepLinkingFactories } from "@com.mgmtp.a12.client/client-core/deepLinking";
-import { DirtyHandlingFactories } from "@com.mgmtp.a12.client/client-core/dirtyHandling";
-import { OverviewEngineFactories } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { ConnectorLocator, RestServerConnector } from "@com.mgmtp.a12.utils/utils-connector";
-import { createPlatformServerModelLoader } from "@com.mgmtp.a12.client/client-core/modelLoader";
-import { ModelGraph, DataServicesReducerMap } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import {
-	FormModelProcessor,
-	formEngineDataReducers,
-	platformAttachmentLoader,
-	createEmptyDocumentDataProvider,
-	platformSingleDocumentDataProvider
-} from "@com.mgmtp.a12.formengine/formengine-core";
 import {
 	ModelActions,
 	type DataHandler,
@@ -58,6 +44,19 @@ import {
 	ModuleRegistryProvider,
 	APPLICATION_MODEL_PLACEHOLDER
 } from "@com.mgmtp.a12.client/client-core";
+import { DeepLinkingFactories } from "@com.mgmtp.a12.client/client-core/deepLinking";
+import { DirtyHandlingFactories } from "@com.mgmtp.a12.client/client-core/dirtyHandling";
+import { createPlatformServerModelLoader } from "@com.mgmtp.a12.client/client-core/modelLoader";
+import { CRUDFactories } from "@com.mgmtp.a12.crud/crud-core";
+import { ModelGraph, DataServicesReducerMap } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import {
+	FormModelProcessor,
+	formEngineDataReducers,
+	platformAttachmentLoader,
+	createEmptyDocumentDataProvider,
+	platformSingleDocumentDataProvider
+} from "@com.mgmtp.a12.formengine/formengine-core";
+import { OverviewEngineFactories } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import {
 	cdmSagas,
 	cddReducers,
@@ -70,11 +69,12 @@ import {
 	DefaultRequestSelectorMap,
 	cddDataHolderReducerExtension
 } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
+import { ConnectorLocator, RestServerConnector } from "@com.mgmtp.a12.utils/utils-connector";
 
+import { CustomFormEngineSelectors } from "./modules/examples/dynamic-models/selector.js";
 import { createModules } from "./modules/index.js";
 import { createViewNGComponents } from "./viewNGComponents.js";
 import { handleErrorSaga } from "./views/showcaseOverview/handleErrorSaga.js";
-import { CustomFormEngineSelectors } from "./modules/examples/dynamic-models/selector.js";
 import { selectRowReadonlySaga } from "./views/showcaseOverview/showcaseOverviewSagas.js";
 
 function getServerURL(): string {

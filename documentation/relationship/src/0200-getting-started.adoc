@@ -17,6 +17,8 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 = Getting Started
 
+NOTE: This chapter documents the legacy architecture. See the <<new-arch-getting-started,New Architecture>> section for the recommended approach.
+
 include::0201_installation.adoc[]
 
 include::0202_setup.adoc[]

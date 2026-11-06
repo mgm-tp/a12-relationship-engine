@@ -36,8 +36,8 @@
  */
 
 import { Model, ModelSelectors } from "@com.mgmtp.a12.client/client-core";
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Models, FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import { Relationship as RelationshipClientApi } from "../../relationship.js";
 

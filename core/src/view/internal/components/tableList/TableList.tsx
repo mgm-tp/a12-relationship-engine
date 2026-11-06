@@ -33,40 +33,72 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import type { ContentBoxProps } from "@com.mgmtp.a12.widgets/widgets-core";
-import type { TableBody } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { ContentBox, ButtonGroup, InputElements, ProgressIndicator } from "@com.mgmtp.a12.widgets/widgets-core";
 import { DefaultComponentMap as OEDefaultComponentMap } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import { OverviewEngineActions, Events as OverviewEvents } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type {
+	TableBody,
+	JSONDocument,
+	OverviewModel,
+	OverviewEngineApi
+} from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { RowStyles } from "@com.mgmtp.a12.widgets/widgets-core";
+import type { ContentBoxProps } from "@com.mgmtp.a12.widgets/widgets-core";
+import { ContentBox, ButtonGroup, InputElements, ProgressIndicator } from "@com.mgmtp.a12.widgets/widgets-core";
 
+import type { RelationshipUiModel } from "../../../../models/index.js";
+import { RelationshipEngineEvents } from "../../../../models/index.js";
 import { ModelSelectors } from "../../../../store/index.js";
 import { ChangelogSelectors } from "../../../../store/index.js";
 import { serializeInstanceId } from "../../../../store/index.js";
-import type { RelationshipUiModel } from "../../../../models/index.js";
-import { RelationshipEngineEvents } from "../../../../models/index.js";
-import type { RelationshipEngineDataHolder } from "../../../../store/index.js";
-import { useSelectedItemsRowStyling } from "../shared/useSelectedItemsRowStyling.js";
-import { useResolveRelationshipLabel } from "../shared/useResolveRelationshipLabel.js";
-// eslint-disable-next-line no-restricted-imports
-import { normalizeCssLength } from "../../../../internal/relationship/ui/components/util.js";
-import { useSelectedItemsRowActionStyling } from "../shared/useSelectedItemsRowActionStyling.js";
-// eslint-disable-next-line no-restricted-imports
-import { useRelationshipEngineContext } from "../../../internal/context/RelationshipEngineContext.js";
+import { DataHolderSelectors, RelationshipEngineDataHolder } from "../../../../store/index.js";
 // eslint-disable-next-line no-restricted-imports
 import {
 	useRelationshipEngineComponentContext,
 	RelationshipEngineComponentContextProvider
 } from "../../../internal/context/ComponentContext.js";
+// eslint-disable-next-line no-restricted-imports
+import { useRelationshipEngineContext } from "../../../internal/context/RelationshipEngineContext.js";
+import { normalizeCssLength } from "../cssLength.js";
+import type { DualPaneNG } from "../dualPane/DualPane.js";
+import { useEffectiveReadonly } from "../shared/useEffectiveReadonly.js";
+import { useResolveRelationshipLabel } from "../shared/useResolveRelationshipLabel.js";
+import { useRowActionStyling } from "../shared/useRowActionStyling.js";
+import { useRowStyling } from "../shared/useRowStyling.js";
+import { useSelectedItemsRowActionStyling } from "../shared/useSelectedItemsRowActionStyling.js";
+import { useSelectedItemsRowStyling } from "../shared/useSelectedItemsRowStyling.js";
+import { useSourceDocRefForDescriptor } from "../shared/useSourceDocRefForDescriptor.js";
 
-export namespace TableList {
+/**
+ * @experimental
+ * Namespace for TableListNG component props.
+ */
+export namespace TableListNG {
+	/** @experimental */
 	export interface Props {
 		uiModel: RelationshipUiModel;
 		activityId: string;
+		readonly?: boolean;
+		/**
+		 * HTML id for the validation bar's jump link; already prefixed with `uiIdPrefix`.
+		 * @experimental
+		 */
+		uiId?: string;
+		/** Row styling callback; always receives `pane: "selectedItems"` context. */
+		rowStyling?: (params: { row: JSONDocument; rowIndex: number } & DualPaneNG.PaneContext) => RowStyles;
+		/** Row action styling callback; always receives `pane: "selectedItems"` context. */
+		rowActionStyling?: (
+			params: { row: JSONDocument; button: OverviewModel.Button } & DualPaneNG.PaneContext
+		) => OverviewEngineApi.RowActionStyling.IndividualRowActionState | undefined;
 	}
 }
-export function TableList(props: TableList.Props) {
-	const { activityId, uiModel } = props;
+
+/**
+ * @experimental
+ * Displays the selected items of a relationship as a table, with optional add/edit buttons.
+ */
+export function TableListNG(props: TableListNG.Props) {
+	const { activityId, uiModel, rowStyling, rowActionStyling, readonly, uiId } = props;
+	const effectiveReadonly = useEffectiveReadonly(activityId, readonly);
 	const { content } = uiModel;
 	const component = content.component;
 	const label = useResolveRelationshipLabel(uiModel, activityId);
@@ -86,8 +118,11 @@ export function TableList(props: TableList.Props) {
 
 	const selectedItemsDataHolderLoadingStateSelector = React.useCallback(
 		(state: object) => {
-			return ActivitySelectors.dataHolderByDescriptor(activityId, selectedItemsDataHolderDescriptor)(state)
-				?.loadingState;
+			return DataHolderSelectors.byDescriptor(
+				activityId,
+				selectedItemsDataHolderDescriptor,
+				RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance
+			)(state)?.loadingState;
 		},
 		[activityId, selectedItemsDataHolderDescriptor]
 	);
@@ -113,20 +148,33 @@ export function TableList(props: TableList.Props) {
 
 	const excludeMode = useSelector(ModelSelectors.isExcludeMode(activityId, content.relationshipName));
 
+	const selectedSourceDocRef = useSourceDocRefForDescriptor(activityId, selectedItemsDataHolderDescriptor);
+
 	const selectedItemsLifecycle = useSelector(
 		excludeMode
-			? ChangelogSelectors.lifecycleStatesByLink(activityId, {
-					relationshipModel: content.relationshipName,
-					targetRole: content.targetRole
-				})
-			: ChangelogSelectors.lifecycleStates(activityId, {
-					relationshipModel: content.relationshipName,
-					targetRole: content.targetRole
-				})
+			? ChangelogSelectors.lifecycleStatesByLink(
+					activityId,
+					selectedSourceDocRef,
+					content.relationshipName,
+					content.targetRole
+				)
+			: ChangelogSelectors.lifecycleStatesByDoc(
+					activityId,
+					selectedSourceDocRef,
+					content.relationshipName,
+					content.targetRole
+				)
 	);
 
-	const selectedItemsRowActionStyling = useSelectedItemsRowActionStyling(selectedItemsLifecycle, excludeMode);
-	const selectedItemsRowStyling = useSelectedItemsRowStyling(activityId, selectedItemsLifecycle, excludeMode);
+	const internalSelectedItemsRowActionStyling = useSelectedItemsRowActionStyling(selectedItemsLifecycle, excludeMode);
+	const internalRowStyling = useSelectedItemsRowStyling(activityId, selectedItemsLifecycle, excludeMode);
+	const selectedItemsRowStyling = useRowStyling(internalRowStyling, rowStyling, "selectedItems", effectiveReadonly);
+	const selectedItemsRowActionStyling = useRowActionStyling(
+		internalSelectedItemsRowActionStyling,
+		rowActionStyling,
+		"selectedItems",
+		effectiveReadonly
+	);
 
 	// Cherry-pick add/edit buttons from the UI model
 	const buttons = component.buttons ?? [];
@@ -160,8 +208,10 @@ export function TableList(props: TableList.Props) {
 				activityId={activityId}
 				uiModel={uiModel}
 				dataHolderDescriptor={selectedItemsDataHolderDescriptor}
-				instanceId={instanceId}>
+				instanceId={instanceId}
+				sourceDocRef={selectedSourceDocRef}>
 				<div
+					id={uiId}
 					data-role="relationship-engine-table-list"
 					className={"-u-flex -u-flex-col"}
 					style={{ height: component.height !== undefined ? normalizeCssLength(component.height) : "auto" }}>
@@ -180,8 +230,10 @@ export function TableList(props: TableList.Props) {
 					/>
 					{(editButton || addButton) && (
 						<ButtonGroup alignment="right" className={"-u-margin-t-sm"}>
-							{editButton && <Button buttonElement={editButton} onClick={handleEditClick} />}
-							{addButton && <Button buttonElement={addButton} onClick={handleAddClick} />}
+							{editButton && (
+								<Button buttonElement={editButton} onClick={handleEditClick} disabled={effectiveReadonly} />
+							)}
+							{addButton && <Button buttonElement={addButton} onClick={handleAddClick} disabled={effectiveReadonly} />}
 						</ButtonGroup>
 					)}
 					{selectedItemsDataHolderLoadingState === "loading" && <ProgressIndicator />}
@@ -196,18 +248,22 @@ const CustomContentBox = (props: ContentBoxProps) => {
 };
 
 function CustomTableBody(props: TableBody.Props) {
-	const { activityId, uiModel } = useRelationshipEngineComponentContext();
+	const { activityId, uiModel, sourceDocRef } = useRelationshipEngineComponentContext();
 	const excludeMode = useSelector(ModelSelectors.isExcludeMode(activityId, uiModel.content.relationshipName));
 	const lifecycle = useSelector(
 		excludeMode
-			? ChangelogSelectors.lifecycleStatesByLink(activityId, {
-					relationshipModel: uiModel.content.relationshipName,
-					targetRole: uiModel.content.targetRole
-				})
-			: ChangelogSelectors.lifecycleStates(activityId, {
-					relationshipModel: uiModel.content.relationshipName,
-					targetRole: uiModel.content.targetRole
-				})
+			? ChangelogSelectors.lifecycleStatesByLink(
+					activityId,
+					sourceDocRef,
+					uiModel.content.relationshipName,
+					uiModel.content.targetRole
+				)
+			: ChangelogSelectors.lifecycleStatesByDoc(
+					activityId,
+					sourceDocRef,
+					uiModel.content.relationshipName,
+					uiModel.content.targetRole
+				)
 	);
 	const data = props.data.filter(function filterRemovedRows(row) {
 		const matchKey = excludeMode ? row.linkId : row.id;

@@ -1,6 +1,6 @@
 {
 	"name": "@com.mgmtp.a12.crud/crud-dev-docs",
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"type": "module",
 	"description": "CRUD documentations for developers",
 	"author": "mgm technology partners",

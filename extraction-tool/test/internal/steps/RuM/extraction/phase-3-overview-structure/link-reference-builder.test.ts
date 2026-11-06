@@ -32,11 +32,11 @@
 
 import { it, expect, describe } from "vitest";
 
+import { addLinkReferences } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/link-reference-builder.js";
+import type { ColumnClassification } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
+import type { LegacyGeneratedDocumentModel } from "../../../../../../src/models/legacy-generated-document-model.js";
 import { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import PlainDM from "../../../../../__fixtures__/shared/document-models/PlainDM.json" with { type: "json" };
-import type { LegacyGeneratedDocumentModel } from "../../../../../../src/models/legacy-generated-document-model.js";
-import type { ColumnClassification } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
-import { addLinkReferences } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/link-reference-builder.js";
 
 // Generated stubs have only includeConfig.reference wrappers — no Field elements
 function createGeneratedStub(elements: Array<{ id: string; reference: string }>): LegacyGeneratedDocumentModel {

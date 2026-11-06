@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import {
 	reconcileSubHeaderSlots,
 	stripInteractiveAffordances,
 	normalizeFilterConfiguration
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/interactive-stripper.js";
+import { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 function createColumn(sortable: boolean): OverviewModel.ReferenceColumn {
 	return {

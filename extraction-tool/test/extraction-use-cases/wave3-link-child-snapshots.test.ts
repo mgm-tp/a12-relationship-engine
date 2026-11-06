@@ -40,8 +40,8 @@
 
 import { it, expect, describe } from "vitest";
 
-import { record } from "./fixture-utils.js";
 import { extractCoInsurerDualPane } from "./co-insurer-dualpane-fixture.js";
+import { record } from "./fixture-utils.js";
 import {
 	requireModel,
 	runLocationExtraction,

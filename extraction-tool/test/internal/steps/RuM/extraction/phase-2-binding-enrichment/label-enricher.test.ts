@@ -32,19 +32,19 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 import type { RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
-import type {
-	BindingResult,
-	EnrichmentContext
-} from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/types.js";
 import {
 	hasNonEmptyLabels,
 	enrichBindingLabels
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/label-enricher.js";
+import type {
+	BindingResult,
+	EnrichmentContext
+} from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/types.js";
+import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 
 // ---------------------------------------------------------------------------
 // Test helpers

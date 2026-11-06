@@ -35,9 +35,9 @@ import { put, call, select, takeEvery } from "typed-redux-saga";
 
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
+import { RelationshipEngineActions } from "../actions.js";
 import { LinkSelectors } from "../selectors/link.js";
 import { ModelSelectors } from "../selectors/model.js";
-import { RelationshipEngineActions } from "../actions.js";
 import { ThumbnailSelectors } from "../selectors/thumbnail.js";
 import { buildOpenLinkFormAction } from "../utils/openLinkFormActivity.js";
 
@@ -68,22 +68,22 @@ function* handleEditLinkDocumentRequested(
 		return;
 	}
 
-	const linkFormModels = yield* select(ModelSelectors.linkFormModelByName(uiConfiguration.component.linkFormModel));
+	const linkFormModel = yield* select(ModelSelectors.linkFormModelByName(uiConfiguration.component.linkFormModel));
 
-	if (!linkFormModels) {
+	if (!linkFormModel) {
 		return;
 	}
 
 	// Find existing link reference for the edit
 	const [linkRef, linkDocument] = yield* select(
-		LinkSelectors.findLink(activityId, {
-			relationshipModel: relationshipName,
+		LinkSelectors.linkByParticipants(activityId, {
+			relationshipName,
 			source: { role: sourceRole, docRef: sourceDocRef },
 			target: { role: targetRole, docRef: targetDocRef }
 		})
 	);
 
-	const { formModel, documentModel } = linkFormModels;
+	const { formModel, documentModel } = linkFormModel;
 
 	const thumbnails = yield* select(ThumbnailSelectors.thumbnails(activityId));
 

@@ -34,10 +34,18 @@ import * as React from "react";
 
 import { createContext, type Container, useContextSelector } from "@com.mgmtp.a12.widgets/widgets-core";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export namespace ProgressIndicatorContextProvider {
 	export interface Props extends Container, ProgressIndicatorContext.Type {}
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export const ProgressIndicatorContextProvider: React.FC<ProgressIndicatorContextProvider.Props> = React.memo(
 	function ProgressIndicatorContextProvider(props) {
 		const { children, ...rest } = props;
@@ -49,7 +57,15 @@ export const ProgressIndicatorContextProvider: React.FC<ProgressIndicatorContext
 const ProgressIndicatorContext = createContext<ProgressIndicatorContext.Type>({});
 ProgressIndicatorContext.displayName = "ProgressIndicatorContext";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export namespace ProgressIndicatorContext {
+	/**
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface Type {
 		/**
 		 * Defines the key of the label used for the progress indicator
@@ -68,6 +84,10 @@ export namespace ProgressIndicatorContext {
 	}
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function useProgressIndicatorContext<T>(selector: (context: ProgressIndicatorContext.Type) => T) {
 	return useContextSelector(ProgressIndicatorContext, selector);
 }

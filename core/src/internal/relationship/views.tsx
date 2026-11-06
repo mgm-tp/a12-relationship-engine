@@ -40,68 +40,106 @@ import Engine, { type RelationshipEngineProps as EngineProps } from "./ui/engine
 
 /**
  *  All relationship related views and components.
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export namespace RelationshipViews {
-	/** Props of {@link RelationshipViews.RelationshipEngine}. */
+	/**
+	 * Props of {@link RelationshipViews.RelationshipEngine}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export type RelationshipEngineProps = EngineProps;
 
 	/**
 	 * An engine interpreting a relationship UI configuration from the store.
 	 * The configuration is retrieved from the given instance.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export const RelationshipEngine = Engine;
 
 	/**
 	 * Component provider for customizing existing or providing new components.
 	 * Customization is considered experimental at the moment.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type ComponentProvider = Provider.ComponentProvider;
 
 	/**
 	 * A wrapper adding loading state information to a data object of type T.
 	 * The data object can only be accessed if the data is "loaded"
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type Items<T> = ComponentApi.Items<T>;
 
 	/**
 	 * List component API that has to be fulfilled for customizing it
 	 * with {@link RelationshipViews.ComponentProvider}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type ListComponent = Provider.ListComponent;
 
-	/** Props of {@link RelationshipViews.ListComponent}. */
+	/**
+	 * Props of {@link RelationshipViews.ListComponent}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export type ListProps = ComponentApi.ListProps;
 
-	/** An item of the {@link RelationshipViews.ListComponent} that is used by {@link RelationshipViews.ListProps}. */
+	/**
+	 * An item of the {@link RelationshipViews.ListComponent} that is used by {@link RelationshipViews.ListProps}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export type ListItem = ComponentApi.ListItem;
 
 	/**
 	 * Multi selection component API that has to be fulfilled for customizing it
 	 * with {@link RelationshipViews.ComponentProvider}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type MultiSelectionComponent = Provider.MultiSelectionComponent;
 
-	/** Props of {@link RelationshipViews.MultiSelectionComponent}. */
+	/**
+	 * Props of {@link RelationshipViews.MultiSelectionComponent}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export type MultiSelectionProps = ComponentApi.MultiSelectionProps;
 
 	/**
 	 * An item of the {@link RelationshipViews.MultiSelectionComponent} that is used by
 	 * {@link RelationshipViews.MultiSelectionProps}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type MultiSelectionItem = ComponentApi.MultiSelectionItem;
 
 	/**
 	 * Single selection component API that has to be fulfilled for customizing it
 	 * with {@link RelationshipViews.ComponentProvider}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type SingleSelectionComponent = Provider.SingleSelectionComponent;
 
-	/** Props of {@link RelationshipViews.SingleSelectionComponent}. */
+	/**
+	 * Props of {@link RelationshipViews.SingleSelectionComponent}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export type SingleSelectionProps = ComponentApi.SingleSelectionProps;
 
 	/**
 	 * An item of the {@link RelationshipViews.SingleSelectionComponent} that is used by
 	 * {@link RelationshipViews.SingleSelectionProps}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type SingleSelectionItem = ComponentApi.SingleSelectionItem;
 }

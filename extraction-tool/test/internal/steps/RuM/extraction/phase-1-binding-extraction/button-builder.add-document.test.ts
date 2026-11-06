@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { ComponentKind } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 import type {
 	ComponentConfiguration,
 	ModificationConfiguration
 } from "../../../../../../src/internal/steps/binding/binding-model.js";
 import { buildButtonsForComponent } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/button-builder.js";
+import type { ComponentKind } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

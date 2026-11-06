@@ -34,8 +34,6 @@ import { it, vi, expect, describe } from "vitest";
 
 import type { GenericModel, MigrationStepContext } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import type { OverviewModel } from "../../../../../src/models/overview-model.js";
-import { extractionTransform } from "../../../../../src/internal/steps/RuM/extraction/index.js";
 import {
 	FORM_MODEL_VERSION,
 	OVERVIEW_MODEL_VERSION
@@ -45,6 +43,8 @@ import {
 	DOCUMENT_MODEL_VERSION,
 	RELATIONSHIP_MODEL_VERSION
 } from "../../../../../src/internal/steps/RuM/extraction/constants.js";
+import { extractionTransform } from "../../../../../src/internal/steps/RuM/extraction/index.js";
+import type { OverviewModel } from "../../../../../src/models/overview-model.js";
 
 function createMockContext(models: readonly object[]): MigrationStepContext {
 	const modelEntries = models as Array<{ header: { id: string } }>;

@@ -39,10 +39,11 @@ import { call, takeLatest, type SagaGenerator } from "typed-redux-saga";
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { RelationshipActions } from "../actions.js";
-import type { Relationship } from "../relationship.js";
 import { assertObject } from "../../shared/assertion.js";
+import { RelationshipActions } from "../actions.js";
 import { TABLE_LIST, DUAL_PANE_SELECTION } from "../constants.js";
+import { clearLegacyRelationshipServerErrors } from "../platform/relationshipDataProvider/server/clearLegacyRelationshipServerErrors.js";
+import type { Relationship } from "../relationship.js";
 
 import { calculatePageClause, synchronizeRelevantDataHolders } from "./utils.js";
 
@@ -70,7 +71,9 @@ export function* addLinkDoneSaga(): SagaGenerator<void> {
  *
  */
 function* handleAddLinkDone({ payload }: Action<RelationshipActions.Commands.AddLinkPayload>) {
-	const { activityId, instanceId } = payload;
+	const { activityId, instanceId, candidate } = payload;
+
+	yield* call(clearLegacyRelationshipServerErrors, activityId, candidate.linkRef.linkDescriptor.relationshipModel);
 
 	yield* call(
 		synchronizeRelevantDataHolders,

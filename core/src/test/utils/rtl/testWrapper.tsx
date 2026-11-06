@@ -30,18 +30,19 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { Provider } from "react-redux";
 import type { PropsWithChildren } from "react";
+import { Provider } from "react-redux";
+
 import type { MockStore } from "redux-mock-store";
 import { ThemeProvider, StyleSheetManager } from "styled-components";
 
-import { LocalizerContext, type LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	type Locale,
 	defaultDataFormats,
 	defaultValueConversion,
 	defaultLocalizerFactory
 } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext, type LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	SizeContext,
 	GlobalStyles,

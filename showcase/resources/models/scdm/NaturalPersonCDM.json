@@ -2,7 +2,7 @@
 	"header": {
 		"id": "NaturalPersonCDM",
 		"modelType": "document",
-		"modelVersion": "29.4.0",
+		"modelVersion": "29.8.0",
 		"locales": [
 			{
 				"code": "en"
@@ -508,6 +508,26 @@
 										{
 											"locale": "de",
 											"text": "ohne Familienstand"
+										}
+									]
+								}
+							},
+							{
+								"type": "Field",
+								"id": "field_3c7a1",
+								"name": "hidePostAddressDocument",
+								"Field": {
+									"fieldType": {
+										"type": "ConfirmType"
+									},
+									"label": [
+										{
+											"locale": "en",
+											"text": "hide post address document"
+										},
+										{
+											"locale": "de",
+											"text": "Adressdokument ausblenden"
 										}
 									]
 								}

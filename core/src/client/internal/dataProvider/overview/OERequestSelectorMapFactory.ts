@@ -30,33 +30,34 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import { Query } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import { QueryBuilder, QueryIntrospection } from "@com.mgmtp.a12.querymodel/querymodel-core";
 import {
 	type RequestSelectorMap as OERequestSelectorMap,
 	DefaultRequestSelectorMap as DefaultOERequestSelectorMap
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { QueryBuilder } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
-import { sourceDocRefVariableKey } from "../queryVariables.js";
-import { ModelSelectors, ChangelogSelectors, RelationshipEngineDataHolder } from "../../../../store/index.js";
 import {
-	type RequestSelectorMap as RERequestSelectorMap,
-	DefaultRequestSelectorMap as REDefaultRequestSelectorMap
+	ModelSelectors,
+	DocumentSelectors,
+	ChangelogSelectors,
+	RelationshipEngineDataHolder
+} from "../../../../store/index.js";
+import {
+	type RequestSelectorMapNG as RERequestSelectorMap,
+	DefaultRequestSelectorMapNG as REDefaultRequestSelectorMap
 } from "../../requestSelectorMap.js";
+import { resolveConstraintAndLinks } from "../resolveConstraintAndLinks.js";
+
+import { findMatchingDataHolder } from "./findMatchingDataHolder.js";
+import type { LoadListDocumentsConfigWithDescriptor } from "./types.js";
 
 /**
- * Creates an Overview Engine RequestSelectorMap customized for Relationship Engine.
- *
- * This factory creates a RequestSelectorMap that overrides `loadListDocuments` to:
- * 1. Delegate base request building to the RE-level {@link RERequestSelectorMap}
- * 2. Replace placeholders in constraints (e.g., `${context.sourceDocRef}`)
- * 3. Add selectingItems for link queries (OR them into the constraint)
- *
- * User customizations on the RE RSM are applied first (in the base request),
- * then RE-specific processing augments the result.
+ * Overrides `loadListDocuments`: delegates request building to the RE RSM, then substitutes
+ * `${context.*}` placeholders and ORs in pending selectingItems. User customizations on the RE
+ * RSM are applied first (in the base request), then this RE-specific processing augments the result.
  */
 export function createOERelationshipRequestSelectorMap(
 	reRequestSelectorMap?: RERequestSelectorMap
@@ -65,13 +66,13 @@ export function createOERelationshipRequestSelectorMap(
 
 	return {
 		...DefaultOERequestSelectorMap,
-		loadListDocuments: (config) => (state) => {
-			const { activityId, query, documentModel, overviewModel } = config;
+		loadListDocuments: (config: LoadListDocumentsConfigWithDescriptor) => (state) => {
+			const { activityId, query, documentModel, overviewModel, dataHolderDescriptor } = config;
 
 			const activity = ActivitySelectors.activityById(activityId)(state);
 			const dataHolders = activity?.dataHolders ?? [];
 
-			const dataHolder = findMatchingDataHolder(dataHolders, overviewModel.header.id);
+			const dataHolder = findMatchingDataHolder(dataHolders, overviewModel.header.id, dataHolderDescriptor);
 
 			if (!dataHolder || !RelationshipEngineDataHolder.Slices.isInstance(dataHolder.slices)) {
 				return DefaultOERequestSelectorMap.loadListDocuments(config)(state);
@@ -83,8 +84,6 @@ export function createOERelationshipRequestSelectorMap(
 			const isSelectedQuery = RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance(dataHolder);
 			const isAvailableQuery = RelationshipEngineDataHolder.AvailableItemsDataHolder.isInstance(dataHolder);
 
-			// Use the RE RSM to build a base request, then extract and process its constraint.
-			// This ensures user customizations on the RE RSM are applied first.
 			const targetDocumentModel = query.targetDocumentModel ?? documentModel.header.id;
 			const excludeMode =
 				isAvailableQuery && !!relationshipName && ModelSelectors.isExcludeMode(activityId, relationshipName)(state);
@@ -109,20 +108,25 @@ export function createOERelationshipRequestSelectorMap(
 				? reRsm.queryCandidates(baseRequestConfig)(state)
 				: reRsm.queryLinks({ ...baseRequestConfig, context: "dualPane" })(state);
 
-			const sourceDM = ModelSelectors.sourceDocumentModelName(
-				uiConfiguration.relationshipName,
-				sourceEntity.role
-			)(state);
-			const variables = sourceDM && sourceDocRef ? { [sourceDocRefVariableKey(sourceDM)]: sourceDocRef } : {};
-			const replaced = QueryIntrospection.replaceVariables(baseRequest.params.query, variables);
-			let processedConstraint = replaced.constraint;
-			const processedLinks = replaced.links;
+			// `sourceDocRef` scopes pending selections to this holder and must stay empty when the holder names no source.
+			const variableDocRef = sourceEntity.docRef ?? DocumentSelectors.rootDocRef(activityId)(state);
+			const { constraint, links: processedLinks } = resolveConstraintAndLinks({
+				sourceDM: ModelSelectors.sourceDocumentModelName(relationshipName, sourceEntity.role)(state),
+				sourceDocRef: variableDocRef,
+				parentDocument: variableDocRef ? DocumentSelectors.document(activityId, variableDocRef)(state) : undefined,
+				parentDocumentModel: ModelSelectors.sourceDocumentModel(activityId, dataHolder.descriptor)(state),
+				baseRequestQuery: baseRequest.params.query
+			});
+			let processedConstraint = constraint;
 
 			if (isSelectedQuery && relationshipName) {
-				const selectingEntries = ChangelogSelectors.selectingDocs(activityId, {
-					relationshipModel: relationshipName,
+				// source-filtered: scopes pending-selection entries to this holder, not other instances under repeats
+				const selectingEntries = ChangelogSelectors.selectingDocs(
+					activityId,
+					sourceDocRef || undefined,
+					relationshipName,
 					targetRole
-				})(state);
+				)(state);
 
 				if (selectingEntries && selectingEntries.length > 0) {
 					processedConstraint = addSelectingEntriesToConstraint(processedConstraint, selectingEntries);
@@ -173,40 +177,6 @@ function buildProjectedQueryConfig(params: ProjectedQueryConfigParams): Projecte
 	const strippedFields = excludeMode ? undefined : fields;
 
 	return { links: strippedLinks, fields: strippedFields };
-}
-
-function findMatchingDataHolder(
-	dataHolders: Activity.DataHolder[],
-	overviewModelId: string
-): Activity.DataHolder | undefined {
-	return dataHolders.find((dh) => {
-		if (!RelationshipEngineDataHolder.Slices.isInstance(dh.slices)) {
-			return false;
-		}
-
-		const { uiConfiguration } = dh.slices;
-		const component = uiConfiguration.component;
-
-		if (!component) {
-			return false;
-		}
-
-		if (RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance(dh)) {
-			const linkModel = component.selectedItemsOverviewModel;
-			const editLinkModel = component.editConfiguration?.selectedItemsOverviewModel;
-
-			return linkModel === overviewModelId || editLinkModel === overviewModelId;
-		}
-
-		if (RelationshipEngineDataHolder.AvailableItemsDataHolder.isInstance(dh)) {
-			const availableModel =
-				component.availableItemsOverviewModel ?? component.editConfiguration?.availableItemsOverviewModel;
-
-			return availableModel === overviewModelId;
-		}
-
-		return false;
-	});
 }
 
 /**

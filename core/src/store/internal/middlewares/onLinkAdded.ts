@@ -34,9 +34,10 @@ import type { Middleware } from "redux";
 
 import { Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
+import type { GroupPathLoadPayload } from "../../../client/index.js";
 import { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
-import type { GroupPathLoadPayload } from "../../../client/index.js";
+import type { Changelog } from "../state.js";
 
 export const onLinkAddedMiddleware: Middleware = (store) => (next) => (action) => {
 	const result = next(action);
@@ -49,19 +50,16 @@ export const onLinkAddedMiddleware: Middleware = (store) => (next) => (action) =
 		action.payload;
 
 	// Turn the event into a changelog entry with incremental id
-	store.dispatch(
-		RelationshipEngineActions.Commands.addChangeLog({
-			activityId,
-			change: {
-				kind: "linkAdded",
-				linkId: linkRef.id,
-				linkRef,
-				linkDocument,
-				targetDocument,
-				targetDocumentModelName
-			}
-		})
-	);
+	const linkAdded: Changelog.LinkAdded = {
+		kind: "linkAdded",
+		linkId: linkRef.id,
+		linkRef,
+		linkDocument,
+		targetDocument,
+		targetDocumentModelName
+	};
+
+	store.dispatch(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkAdded }));
 
 	const affectedLinksDataHolders = ActivitySelectors.activityPropById(activityId, (a) =>
 		a.dataHolders

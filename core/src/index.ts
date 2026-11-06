@@ -50,12 +50,13 @@ export * from "./main/applicationFactory.js";
 export * from "./main/composable.js";
 export * from "./main/factories.js";
 
-export { ParentLinkDescriptor } from "./store/index.js";
-export type { RelationshipEngineMiddlewareOptions } from "./store/index.js";
+export * from "./store/index.js";
+// Explicit re-export resolves TS2308 ambiguity: store/internal/state.ts also exports DocumentGraph (@internal),
+// but the public DocumentGraph is the legacy type from documentGraph/core.
+export type { DocumentGraph } from "./internal/documentGraph/core/index.js";
 
-export type { RelationshipUiModel } from "./models/index.js";
-export { isRelationshipUiModel, SUPPORTED_MODEL_VERSIONS } from "./models/index.js";
+export * from "./models/index.js";
 
-export type { RelationshipEngineFormModelMap, RelationshipEngineFormModelMapOptions } from "./view/index.js";
+export * from "./view/index.js";
 
-export type { RelationshipEngineDataProviderOptions } from "./client/index.js";
+export * from "./client/index.js";

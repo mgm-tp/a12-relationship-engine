@@ -33,9 +33,17 @@
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { EntityInstancePath, FieldInstanceValue } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-/** @internal */
+/**
+ * Tracks all changes made during an activity, replacing the legacy mutation layer.
+ * @experimental
+ */
 export interface Changelog {
+	/** Ordered list of change entries recorded during the activity, oldest first. */
 	changes: Changelog.Change[];
+	/**
+	 * Rollback checkpoint stack for the changelog. Not part of the public surface.
+	 * @internal
+	 */
 	checkpoints: Changelog.Checkpoint[];
 	/**
 	 * Entries seeded or injected from a parent activity carry `inherited: true` on the individual
@@ -48,19 +56,21 @@ export interface Changelog {
 	 */
 }
 
-/** @internal */
+/** @experimental */
 export namespace Changelog {
-	export type Change =
-		| LinkAdded
-		| LinkDeleted
-		| LinkDocChanged
-		| DocAdded
-		| DocChanged
-		| CdmRootComputed
-		| SubDocumentGraphAdded;
+	/**
+	 * Base type for all changelog entries, discriminated by `kind`. Narrow to a concrete
+	 * kind using the per-kind `isInstance` guards, e.g. `Changelog.LinkAdded.isInstance(change)`.
+	 * @experimental
+	 */
+	export interface Change {
+		readonly kind: string;
+	}
 
+	/** @internal */
 	export type CheckpointScope = "detachedRepeat" | string;
 
+	/** @internal */
 	export interface Checkpoint {
 		readonly id: string;
 		readonly scope: CheckpointScope;
@@ -68,7 +78,8 @@ export namespace Changelog {
 		readonly createdAt: number;
 	}
 
-	export interface LinkAdded {
+	/** A link was added between the source entity and a target document. */
+	export interface LinkAdded extends Change {
 		readonly kind: "linkAdded";
 		readonly linkId: string;
 		readonly linkRef: Relationship.LinkRef;
@@ -77,50 +88,151 @@ export namespace Changelog {
 		readonly targetDocument?: object;
 		/** Target document model id, captured alongside targetDocument. */
 		readonly targetDocumentModelName?: string;
-		/** When true, this entry was seeded/injected from a parent activity. See {@link Changelog} for semantics. */
+		/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
 		readonly inherited?: boolean;
 	}
 
-	export interface LinkDeleted {
+	/** @experimental */
+	export namespace LinkAdded {
+		/** @experimental */
+		export function isInstance(change: Change): change is LinkAdded {
+			return change.kind === "linkAdded";
+		}
+	}
+
+	/** A link between the source entity and a target document was removed. */
+	export interface LinkDeleted extends Change {
 		readonly kind: "linkDeleted";
 		readonly linkId: string;
 		readonly linkRef: Relationship.LinkRef;
-		/** When true, this entry was seeded/injected from a parent activity. See {@link Changelog} for semantics. */
-		readonly inherited?: boolean;
-	}
-
-	export interface LinkDocChanged {
-		readonly kind: "linkDocChanged";
-		readonly linkId: string;
-		readonly linkRef: Relationship.LinkRef;
+		/**
+		 * The link's document as it stood in the Document Graph at deletion time, captured so the
+		 * deletion can be undone without needing a prior `LinkAdded` entry (e.g. for links loaded
+		 * from the server rather than created in this session).
+		 */
 		readonly linkDocument?: object;
-		readonly documentModelName?: string;
-		readonly path?: EntityInstancePath;
-		readonly value?: FieldInstanceValue;
-		/** When true, this entry was seeded/injected from a parent activity. See {@link Changelog} for semantics. */
+		/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
 		readonly inherited?: boolean;
 	}
 
-	export interface DocAdded {
+	/** @experimental */
+	export namespace LinkDeleted {
+		/** @experimental */
+		export function isInstance(change: Change): change is LinkDeleted {
+			return change.kind === "linkDeleted";
+		}
+	}
+
+	/** The link document (or a field within it) was changed. @experimental */
+	export type LinkDocChanged = LinkDocChanged.FieldPatch | LinkDocChanged.DocumentReplacement;
+
+	/** @experimental */
+	export namespace LinkDocChanged {
+		export function isInstance(change: Change): change is LinkDocChanged {
+			return change.kind === "linkDocChanged";
+		}
+
+		/** Field-level patch: replaces a single field at `path` in the link document. @experimental */
+		export interface FieldPatch extends Change {
+			readonly kind: "linkDocChanged";
+			readonly linkId: string;
+			readonly linkRef: Relationship.LinkRef;
+			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			readonly inherited?: boolean;
+			readonly documentModelName: string;
+			readonly path: EntityInstancePath;
+			readonly value: FieldInstanceValue;
+			readonly linkDocument?: never;
+		}
+
+		export namespace FieldPatch {
+			export function isInstance(change: LinkDocChanged): change is FieldPatch {
+				return change.linkDocument === undefined;
+			}
+		}
+
+		/** Full link-document replacement: overwrites the entire link document. @experimental */
+		export interface DocumentReplacement extends Change {
+			readonly kind: "linkDocChanged";
+			readonly linkId: string;
+			readonly linkRef: Relationship.LinkRef;
+			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			readonly inherited?: boolean;
+			readonly linkDocument: object;
+			readonly documentModelName: string;
+			readonly path?: never;
+			readonly value?: never;
+		}
+
+		export namespace DocumentReplacement {
+			export function isInstance(change: LinkDocChanged): change is DocumentReplacement {
+				return change.linkDocument !== undefined;
+			}
+		}
+	}
+
+	/** A new document was added to the document graph. */
+	export interface DocAdded extends Change {
 		readonly kind: "docAdded";
 		readonly docRef: string;
 		readonly document: object;
 		readonly documentModelName: string;
-		/** When true, this entry was seeded/injected from a parent activity. See {@link Changelog} for semantics. */
+		/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
 		readonly inherited?: boolean;
 	}
-	export interface DocChanged {
-		readonly kind: "docChanged";
-		readonly documentModelName: string;
-		readonly docRef: string;
-		/** Full document replacement. When set, `path`/`value` are absent. */
-		readonly document?: object;
-		/** Field-level patch target path. Required when `document` is absent. */
-		readonly path?: EntityInstancePath;
-		/** Field-level patch value. Required when `document` is absent. */
-		readonly value?: FieldInstanceValue;
-		/** When true, this entry was seeded/injected from a parent activity. See {@link Changelog} for semantics. */
-		readonly inherited?: boolean;
+
+	/** @experimental */
+	export namespace DocAdded {
+		/** @experimental */
+		export function isInstance(change: Change): change is DocAdded {
+			return change.kind === "docAdded";
+		}
+	}
+
+	/** An existing document (or a field within it) was changed. @experimental */
+	export type DocChanged = DocChanged.FieldPatch | DocChanged.DocumentReplacement;
+
+	/** @experimental */
+	export namespace DocChanged {
+		export function isInstance(change: Change): change is DocChanged {
+			return change.kind === "docChanged";
+		}
+
+		/** Field-level patch: replaces a single field at `path` with `value`. @experimental */
+		export interface FieldPatch extends Change {
+			readonly kind: "docChanged";
+			readonly documentModelName: string;
+			readonly docRef: string;
+			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			readonly inherited?: boolean;
+			readonly path: EntityInstancePath;
+			readonly value: FieldInstanceValue;
+			readonly document?: never;
+		}
+
+		export namespace FieldPatch {
+			export function isInstance(change: DocChanged): change is FieldPatch {
+				return change.document === undefined;
+			}
+		}
+
+		/** Full document replacement: overwrites the entire document body. @experimental */
+		export interface DocumentReplacement extends Change {
+			readonly kind: "docChanged";
+			readonly documentModelName: string;
+			readonly docRef: string;
+			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			readonly inherited?: boolean;
+			readonly document: object;
+			readonly path?: never;
+			readonly value?: never;
+		}
+
+		export namespace DocumentReplacement {
+			export function isInstance(change: DocChanged): change is DocumentReplacement {
+				return change.document !== undefined;
+			}
+		}
 	}
 
 	/**
@@ -128,11 +240,20 @@ export namespace Changelog {
 	 * Always targets {@link DocumentGraph.ROOT_DOC_REF} — no explicit `docRef` needed.
 	 * Never persisted to the backend; excluded from save, merge, and seeding paths.
 	 * Does not set the dirty flag on data holders.
+	 * @internal
 	 */
-	export interface CdmRootComputed {
+	export interface CdmRootComputed extends Change {
 		readonly kind: "cdmRootComputed";
 		readonly document: object;
 		readonly documentModelName: string;
+	}
+
+	/** @internal */
+	export namespace CdmRootComputed {
+		/** @internal */
+		export function isInstance(change: Change): change is CdmRootComputed {
+			return change.kind === "cdmRootComputed";
+		}
 	}
 
 	/**
@@ -142,12 +263,21 @@ export namespace Changelog {
 	 * Stored in the changelog so that rollback and merge can replay sub-document-graph data
 	 * without re-fetching from the server. CDM only — never emitted for non-CDM activities.
 	 * Never persisted to the backend; excluded from save paths.
+	 * @internal
 	 */
-	export interface SubDocumentGraphAdded {
+	export interface SubDocumentGraphAdded extends Change {
 		readonly kind: "subDocumentGraphAdded";
 		readonly relationshipModelName: string;
 		readonly documents: Record<string, DocumentGraph.Document>;
 		readonly links: DocumentGraph.Link[];
+	}
+
+	/** @internal */
+	export namespace SubDocumentGraphAdded {
+		/** @internal */
+		export function isInstance(change: Change): change is SubDocumentGraphAdded {
+			return change.kind === "subDocumentGraphAdded";
+		}
 	}
 }
 
@@ -221,21 +351,25 @@ export namespace RelationshipEngineUiState {
 /**
  * Dialog state for the relationship engine UI.
  * Similar pattern to tree-engine's dialog handling.
- * @internal
+ * @experimental
  */
 export type Dialog = Dialog.VariantSelection | Dialog.Edit | null;
 
-/** @internal */
+/** @experimental */
 export namespace Dialog {
+	/** @experimental */
 	export enum Type {
 		VARIANT_SELECTION = "variantSelection",
 		EDIT = "edit"
 	}
 
+	/** @experimental */
 	export interface BaseDialog {
 		readonly type: Type;
 	}
+	/** @experimental */
 	export namespace BaseDialog {
+		/** @experimental */
 		export function isAssignableFrom(o: unknown): o is BaseDialog {
 			return typeof o === "object" && o !== null && "type" in o;
 		}
@@ -243,6 +377,7 @@ export namespace Dialog {
 
 	/**
 	 * Dialog state for selecting a variant/subtype when creating a new entity.
+	 * @experimental
 	 */
 	export interface VariantSelection extends BaseDialog {
 		readonly type: Type.VARIANT_SELECTION;
@@ -252,7 +387,9 @@ export namespace Dialog {
 		readonly context: VariantSelection.Context;
 	}
 
+	/** @experimental */
 	export namespace VariantSelection {
+		/** @experimental */
 		export interface Context {
 			readonly activityId: string;
 			readonly instanceId: string;
@@ -262,6 +399,7 @@ export namespace Dialog {
 			readonly sourceRole: string;
 		}
 
+		/** @experimental */
 		export function isAssignableFrom(o: unknown): o is VariantSelection {
 			return BaseDialog.isAssignableFrom(o) && o.type === Type.VARIANT_SELECTION;
 		}
@@ -269,6 +407,7 @@ export namespace Dialog {
 
 	/**
 	 * Dialog state for editing a link in a TableList component.
+	 * @experimental
 	 */
 	export interface Edit extends BaseDialog {
 		readonly type: Type.EDIT;
@@ -280,7 +419,9 @@ export namespace Dialog {
 		readonly checkpointId: string;
 	}
 
+	/** @experimental */
 	export namespace Edit {
+		/** @experimental */
 		export function isAssignableFrom(o: unknown): o is Edit {
 			return BaseDialog.isAssignableFrom(o) && o.type === Type.EDIT;
 		}

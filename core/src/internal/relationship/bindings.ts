@@ -35,8 +35,8 @@
  * @module relationship
  */
 
-import { isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import { type Selector, ModelSelectors, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import { getBindingConfiguration } from "../shared/BindingConfiguration.js";
 

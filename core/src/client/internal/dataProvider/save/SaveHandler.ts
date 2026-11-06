@@ -35,19 +35,19 @@ import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
 
-import type { SaveProviderHandler } from "../types.js";
 import { ChangelogSelectors } from "../../../../store/index.js";
 import {
-	type RequestSelectorMap as RERequestSelectorMap,
-	DefaultRequestSelectorMap as REDefaultRequestSelectorMap
+	type RequestSelectorMapNG as RERequestSelectorMap,
+	DefaultRequestSelectorMapNG as REDefaultRequestSelectorMap
 } from "../../requestSelectorMap.js";
+import type { SaveProviderHandler } from "../types.js";
 
-import type { SaveState } from "./types.js";
+import { collectMissingLinkDocuments } from "./collectMissingLinkDocuments.js";
 import { finalizeSave } from "./finalizeSave.js";
 import { handleMergeSave } from "./handleMergeSave.js";
 import { handlePersistSave } from "./handlePersistSave.js";
 import { promptLinkDocumentForm } from "./promptLinkDocumentForm.js";
-import { collectMissingLinkDocuments } from "./collectMissingLinkDocuments.js";
+import type { SaveState } from "./types.js";
 
 /**
  * Handler for save operations in the Relationship Engine.
@@ -126,7 +126,7 @@ function* resolveSaveState(activityId: string): SagaGenerator<SaveState> {
 	const changelog = yield* select(ChangelogSelectors.changelog(activityId));
 	const effectiveChanges = yield* select(ChangelogSelectors.effectiveChanges(activityId));
 
-	if (!changelog || !effectiveChanges || effectiveChanges.length === 0) {
+	if (!changelog || effectiveChanges.length === 0) {
 		return { kind: "noop", activityId };
 	}
 

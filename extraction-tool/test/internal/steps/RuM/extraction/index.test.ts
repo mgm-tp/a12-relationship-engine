@@ -34,21 +34,21 @@ import { it, vi, expect, describe } from "vitest";
 
 import type { GenericModel, MigrationStepContext } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import type { OverviewModel } from "../../../../../src/models/overview-model.js";
-import { extractionTransform } from "../../../../../src/internal/steps/RuM/extraction/index.js";
-import type { OverviewLabelMigration } from "../../../../../src/internal/steps/RuM/extraction/types.js";
 import { RUM_VERSION, OVERVIEW_MODEL_VERSION } from "../../../../../src/internal/steps/RuM/extraction/constants.js";
-import { collectExistingOverviewIdsForRemap } from "../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/overview-state-populator.js";
-import {
-	remapRowActionOverviewId,
-	remapAvailableOverviewRefs
-} from "../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/overview-migration-id-remapper.js";
+import { extractionTransform } from "../../../../../src/internal/steps/RuM/extraction/index.js";
 import {
 	resolveCloneTargetId,
 	buildOverviewLabelRegistry,
 	remapOverviewLabelOverviewId,
 	generateRegistryFallbackMigrations
 } from "../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/overview-label-remap.js";
+import {
+	remapRowActionOverviewId,
+	remapAvailableOverviewRefs
+} from "../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/overview-migration-id-remapper.js";
+import { collectExistingOverviewIdsForRemap } from "../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/overview-state-populator.js";
+import type { OverviewLabelMigration } from "../../../../../src/internal/steps/RuM/extraction/types.js";
+import type { OverviewModel } from "../../../../../src/models/overview-model.js";
 
 function createModelMap(entries: Array<{ header: { id: string } }>): Map<string, object> {
 	return new Map(entries.map((entry) => [entry.header.id, entry as object]));

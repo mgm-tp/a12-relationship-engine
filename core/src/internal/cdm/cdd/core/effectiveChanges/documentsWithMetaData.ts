@@ -36,11 +36,11 @@
  * @experimental
  */
 
+import { isDocumentRelatedChange } from "../../../../documentGraph/core/changeLog/changeLogImpl.js";
+import type { DocumentGraph } from "../../../../documentGraph/core/documentGraph.js";
 import type { DgChangeLog } from "../../../../documentGraph/core/slices.js";
 import type { DeepReadonly } from "../../../../documentGraph/core/utilityTypes.js";
-import type { DocumentGraph } from "../../../../documentGraph/core/documentGraph.js";
 import { assertObject, assertCondition, assertUnreachable } from "../../../../shared/assertion.js";
-import { isDocumentRelatedChange } from "../../../../documentGraph/core/changeLog/changeLogImpl.js";
 
 /**
  * @internal

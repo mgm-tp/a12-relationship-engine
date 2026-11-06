@@ -48,7 +48,7 @@ export const QUERY_MODEL_VERSION = "0.1.0";
 export const LEGACY_BINDING_FORM_MODEL_VERSION = "1.0.0";
 
 /** Document model version used by committed fixture JSON files. */
-export const DOCUMENT_MODEL_VERSION = "29.4.0";
+export const DOCUMENT_MODEL_VERSION = "29.8.0";
 
 /** Relationship model version used by committed fixture JSON files. */
 export const RELATIONSHIP_MODEL_VERSION = "4.0.0";

@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { fileURLToPath } from "node:url";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, dirname, extname, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { it, expect, describe } from "vitest";
 

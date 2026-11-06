@@ -30,22 +30,22 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { ModelGraph, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { DocumentUtils } from "../../shared/utils.js";
-import { findModelElementByPath } from "../commons/modelUtils.js";
-import { DOCUMENT_SERVICE } from "../cdmCommons/documentService.js";
-import { isLinkDocGroup } from "../cdmCommons/linkDocumentGroup.js";
-import { findChangeLocation } from "../cdmCommons/findChangeLocation.js";
-import { isRelationshipGroup } from "../cdmCommons/relationshipGroup.js";
 import { changeDocument, type ChangeDocumentArgs } from "../../documentGraph/core/reducers.js";
+import { DocumentUtils } from "../../shared/utils.js";
+import { DOCUMENT_SERVICE } from "../cdmCommons/documentService.js";
+import { findChangeLocation } from "../cdmCommons/findChangeLocation.js";
+import { isLinkDocGroup } from "../cdmCommons/linkDocumentGroup.js";
+import { isRelationshipGroup } from "../cdmCommons/relationshipGroup.js";
+import { findModelElementByPath } from "../commons/modelUtils.js";
 
-import { updateCdd } from "./updateCdd.js";
 import type { CdmData } from "./cdmData.js";
-import { unwrapCdmData } from "./unwrapCdmData.js";
 import { findDocumentGraphDocument } from "./findDocumentGraphDocument.js";
+import { unwrapCdmData } from "./unwrapCdmData.js";
+import { updateCdd } from "./updateCdd.js";
 
 /**
  * @experimental

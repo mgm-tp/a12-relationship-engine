@@ -36,8 +36,8 @@
  * @experimental
  */
 
-import { addLink, addDocument } from "../../../documentGraph/core/reducers.js";
 import type { DgSlice, DgChangeLogSlice } from "../../../documentGraph/core/index.js";
+import { addLink, addDocument } from "../../../documentGraph/core/reducers.js";
 
 /**
  * @internal

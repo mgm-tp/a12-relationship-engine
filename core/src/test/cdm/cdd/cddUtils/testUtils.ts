@@ -30,15 +30,15 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import { type Model, NEW_INSTANCE_IDENTIFIER } from "@com.mgmtp.a12.client/client-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { createTestModels } from "../../../mocks/ModelsUtil.js";
 import { toCdd } from "../../../../internal/cdm/cdd/core/adapter/toCdd.js";
-import * as DgOps from "../../../../internal/documentGraph/core/impl/dg.js";
-import { MOCK_MODEL_GRAPH } from "../../../mocks/relationships/ModelGraph.js";
 import { type CdmData, createEmptyCdmData } from "../../../../internal/cdm/cddUtils/cdmData.js";
+import * as DgOps from "../../../../internal/documentGraph/core/impl/dg.js";
 import type { DeepReadonly, DocumentGraph, DgLinkInternal } from "../../../../internal/documentGraph/core/index.js";
+import { createTestModels } from "../../../mocks/ModelsUtil.js";
+import { MOCK_MODEL_GRAPH } from "../../../mocks/relationships/ModelGraph.js";
 
 export function replaceLinkRanksInDg(dg: DeepReadonly<DocumentGraph>): DeepReadonly<DocumentGraph> {
 	const getNextRank = createGetNextRank();

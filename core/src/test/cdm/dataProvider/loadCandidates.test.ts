@@ -30,14 +30,11 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import * as TypeMoq from "typemoq";
 import { expectSaga } from "redux-saga-test-plan";
 import * as matchers from "redux-saga-test-plan/matchers.js";
+import * as TypeMoq from "typemoq";
 import { vi, test, describe, beforeAll, type MockInstance } from "vitest";
 
-import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import type { Content, ModelGraph, EntityCharacteristics } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	type Model,
 	StoreSagas,
@@ -45,13 +42,16 @@ import {
 	ModelSelectors,
 	ActivitySelectors
 } from "@com.mgmtp.a12.client/client-core";
+import type { Content, ModelGraph, EntityCharacteristics } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { CddActions } from "../../../internal/cdm/cdd/redux/index.js";
-import documentGraph from "../testData/dg.json" with { type: "json" };
-import type { Relationship } from "../../../internal/relationship/index.js";
 import { initAndLoadCandidates } from "../../../internal/cdm/cdd/redux/actions.js";
-import type { DeepReadonly, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
+import { CddActions } from "../../../internal/cdm/cdd/redux/index.js";
 import { createCandidateDataHoldersSaga } from "../../../internal/cdm/dataProvider/loadCandidates.js";
+import type { DeepReadonly, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
+import type { Relationship } from "../../../internal/relationship/index.js";
+import documentGraph from "../testData/dg.json" with { type: "json" };
 
 describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.loadCandidates", () => {
 	let activityByIdSelectorStub: MockInstance;

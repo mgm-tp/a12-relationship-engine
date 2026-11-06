@@ -36,26 +36,12 @@
  */
 
 import type React from "react";
-import { styled } from "styled-components";
 import { Component, useContext } from "react";
 
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { styled } from "styled-components";
+
 import { AriaLevelContext } from "@com.mgmtp.a12.formengine/formengine-core";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import { type Localizable, localizableFromModel } from "@com.mgmtp.a12.utils/utils-localization";
-import {
-	noop,
-	Icon,
-	Counter,
-	addPrefix,
-	LayoutGrid,
-	ButtonGroup,
-	InputElements,
-	type CounterProps,
-	ContentBoxElements,
-	type LayoutGridProps,
-	Button as WidgetsButton
-} from "@com.mgmtp.a12.widgets/widgets-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
 	type Footer,
 	type Heading,
@@ -69,8 +55,22 @@ import {
 	type OverviewEngineApi,
 	type OverviewEngineState
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { type Localizable, localizableFromModel } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import {
+	noop,
+	Icon,
+	Counter,
+	addPrefix,
+	LayoutGrid,
+	ButtonGroup,
+	InputElements,
+	type CounterProps,
+	ContentBoxElements,
+	type LayoutGridProps,
+	Button as WidgetsButton
+} from "@com.mgmtp.a12.widgets/widgets-core";
 
-import type { Relationship } from "../../relationship.js";
 import { assertObject } from "../../../shared/assertion.js";
 import { DocumentModelUtils } from "../../../shared/utils.js";
 import {
@@ -79,10 +79,11 @@ import {
 	descriptorLinkTableEmptyMessage,
 	descriptorCandidateTableEmptyMessage
 } from "../../localization.js";
+import type { Relationship } from "../../relationship.js";
 
+import type { MultiSelectionItem, MultiSelectionProps } from "./api.js";
 import FormEngineModal from "./FormEngineModal.js";
 import { ProgressIndicator } from "./ProgressIndicator.js";
-import type { MultiSelectionItem, MultiSelectionProps } from "./api.js";
 import { type DocumentId, normalizeCssLength, omitActionColumnWidth, type LocalizedLabelConfig } from "./util.js";
 
 const DualPaneSelectionGrid = styled(LayoutGrid.Grid)`
@@ -93,6 +94,10 @@ interface DualPaneSelectionItem extends MultiSelectionItem {
 	readonly type: Relationship.LinkMutationState | "existing" | "disabled_candidate" | "candidate";
 }
 
+/**
+ * @deprecated Use the new architecture's `DualPaneNG` instead.
+ * @legacy
+ */
 export interface DualPaneSelectionProps extends MultiSelectionProps {
 	readonly availableItemsTable?: LocalizedLabelConfig;
 	readonly selectedItemsTable?: LocalizedLabelConfig;
@@ -115,6 +120,10 @@ function toColumnHeight(height: string | undefined): LayoutGridProps.ColumnHeigh
 	return { xs: normalizedHeight, sm: normalizedHeight, md: normalizedHeight, lg: normalizedHeight };
 }
 
+/**
+ * @deprecated Use the new architecture's `DualPaneNG` instead.
+ * @legacy
+ */
 export function DualPaneSelection(props: DualPaneSelectionProps): React.ReactNode {
 	const columnHeight = toColumnHeight(props.height);
 

@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Bundle-overview",
 		"modelType": "overview",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.1.0",
 		"locales": [
 			{
 				"code": "en"
@@ -164,7 +164,11 @@
 			"enableFilter": true,
 			"showFullTextSearch": true,
 			"pagingSize": 10,
-			"initialSorting": [{ "idref": "column-3e781" }],
+			"initialSorting": [
+				{
+					"idref": "column-3e781"
+				}
+			],
 			"filterConfiguration": {
 				"showFilterButton": true,
 				"showFilterBar": true,

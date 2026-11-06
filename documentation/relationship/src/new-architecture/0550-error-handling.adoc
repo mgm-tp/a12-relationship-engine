@@ -1,0 +1,59 @@
+////
+SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+Copyright (c) 2012-2026 mgm technology partners GmbH
+Dual License
+This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
+1. Open-Source License - EUPL v1.2
+You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
+2. Commercial License
+Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
+
+Please contact a12-license@mgm-tp.com for more information.
+
+You must select and comply with exactly one of the above license options.
+
+Warranty Disclaimer (applies to either option)
+THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+////
+[#relationship-error-handling-new-arch]
+== Error Handling
+
+Errors the server reports for a relationship are shown on the element that displays that
+relationship, in the Form Engine's validation bar, next to the messages of the client-side
+validation. Exceeding the upper limit of a relationship reads like any other validation
+problem, and the validation bar's jump link leads to the component the user has to correct.
+
+Errors that cannot be placed on a relationship element - a failed load or delete, an internal
+client error - keep going to the activity's error slice and are shown by the CRUD error panel
+above the screen, as before. A link error the server returns without a request id is placed on
+the save's only relationship element, or else on the one relationship element whose link
+connects the saved document itself; anything still unattributed is shown there. See the
+<<relationship-error-handling,legacy Error Handling>> chapter for localization - that content
+is shared between both architectures and documented once, there.
+
+=== Focusing a component from the validation bar
+
+The Form Engine hands every Custom Screen Element a `uiId` and expects it on the DOM element
+the jump link should reach. `DualPaneNG`, `TableListNG` and `DropDownNG` render it on their
+root element already.
+
+A custom component replacing one of them through `RelationshipEngineFactories.createFormModelMap({ componentMap })`
+has to do the same, or the message will be shown without the bar being able to jump to it:
+
+[source,tsx]
+----
+export function MyDualPane({ uiId, uiModel, activityId }: DualPaneNG.Props) {
+    return <div id={uiId}>{/* ... */}</div>;
+}
+----
+
+The `uiId` already contains the configured `uiIdPrefix`, so several engines on one page keep
+distinct HTML ids. Rendering the model element's own id instead leaves the component
+unreachable from the validation bar.
+
+=== Lifetime of a message
+
+The Form Engine does not clear these messages on its own - it cannot know whether a
+server-side condition still holds. The Relationship Engine clears them for the affected
+relationship whenever a link is added or removed. They are also dropped by a full validation,
+like all custom validation entries.

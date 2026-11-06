@@ -32,16 +32,16 @@
 
 import type { Middleware } from "redux";
 
-import { Events, FormActivity, DocumentPath, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 import { Model, ActivitySelectors, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
+import { Events, FormActivity, DocumentPath, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { LinkSelectors } from "../selectors/link.js";
 import { RelationshipEngineActions } from "../actions.js";
-import { DocumentUtils } from "../utils/documentUtils.js";
 import { ChangelogSelectors } from "../selectors/changelog.js";
-import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
-
-import { dispatchScdmIfCdm } from "./changeHelpers.js";
+import { DocumentSelectors } from "../selectors/document.js";
+import { LinkSelectors } from "../selectors/link.js";
+import type { Changelog } from "../state.js";
+import { DocumentUtils } from "../utils/documentUtils.js";
+import { dispatchScdmComputation } from "../utils/scdmComputation.js";
 
 /** @internal Middleware that records multi-select value changes into the changelog as whole-document replacements. */
 export const onMultiSelectValueChangedMiddleware: Middleware = (store) => (next) => (action) => {
@@ -60,7 +60,7 @@ export const onMultiSelectValueChangedMiddleware: Middleware = (store) => (next)
 
 	const { path, value } = engineEvent.payload;
 
-	const docRefResult = DocumentGraphSelectors.docRef(activityId, path)(state);
+	const docRefResult = DocumentSelectors.docRef(activityId, path)(state);
 
 	if (!docRefResult || !docRefResult.docRef) {
 		return result;
@@ -82,47 +82,41 @@ export const onMultiSelectValueChangedMiddleware: Middleware = (store) => (next)
 	}
 
 	const updatedDoc = DocumentUtils.setGroupInstances(currentDoc, targetPath, value, documentModel);
-	const linkContext = LinkSelectors.findByDocRef(activityId, docRef)(state);
+	const linkRef = LinkSelectors.linkByLinkDocRef(activityId, docRef)(state);
 
-	if (linkContext) {
-		store.dispatch(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: {
-					kind: "linkDocChanged",
-					linkId: linkContext.linkId,
-					linkRef: linkContext.linkRef,
-					documentModelName,
-					linkDocument: updatedDoc
-				}
-			})
-		);
+	if (linkRef) {
+		const linkDocChanged: Changelog.LinkDocChanged = {
+			kind: "linkDocChanged",
+			linkId: linkRef.id,
+			linkRef,
+			documentModelName,
+			linkDocument: updatedDoc
+		};
+
+		store.dispatch(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkDocChanged }));
 	} else {
-		store.dispatch(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: {
-					kind: "docChanged",
-					docRef,
-					documentModelName,
-					document: updatedDoc
-				}
-			})
-		);
+		const docChanged: Changelog.DocChanged = {
+			kind: "docChanged",
+			docRef,
+			documentModelName,
+			document: updatedDoc
+		};
+
+		store.dispatch(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: docChanged }));
 	}
 
-	dispatchScdmIfCdm(activityId, state, store);
+	dispatchScdmComputation(activityId, state, store);
 
 	return result;
 };
 
 /**
- * `DocumentGraphSelectors.documentByRef` only resolves documents backed by a DocumentGraph data
+ * `DocumentSelectors.document` only resolves documents backed by a DocumentGraph data
  * holder (CDM activities); standalone (non-CDM) document activities keep their current document
  * on the default data holder instead.
  */
 function resolveCurrentDocument(activityId: string, docRef: string, state: object): object | undefined {
-	const documentFromGraph = DocumentGraphSelectors.documentByRef(activityId, docRef)(state);
+	const documentFromGraph = DocumentSelectors.document(activityId, docRef)(state);
 
 	if (documentFromGraph) {
 		return documentFromGraph;

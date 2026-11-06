@@ -39,3 +39,9 @@ export * from "./internal/DetachRepeat.js";
 export * from "./internal/FormModelMap.js";
 export * from "./internal/shared.js";
 export * from "./internal/components/dialog/utils.js";
+export * from "./internal/useRelationshipEngineFormEngineEnablements.js";
+
+// NG view components (new architecture)
+export * from "./internal/components/tableList/TableList.js";
+export * from "./internal/components/dualPane/DualPane.js";
+export * from "./internal/components/dropdown/DropDown.js";

@@ -37,6 +37,14 @@
 					"value": "${Category-document, [/__meta/docRef]}"
 				}
 			}
-		]
+		],
+		"constraint": {
+			"operator": "not",
+			"operand": {
+				"operator": "exact_match",
+				"field": "/__meta/docRef",
+				"value": "${Category-document, [/__meta/docRef]}"
+			}
+		}
 	}
 }

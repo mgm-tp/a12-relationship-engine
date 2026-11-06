@@ -36,16 +36,16 @@
  */
 import { put, call, select, takeLatest, type SagaGenerator } from "typed-redux-saga";
 
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import {
 	type Activity,
 	ModelSelectors,
 	ActivityActions,
 	NEW_INSTANCE_IDENTIFIER
 } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { Relationship } from "../relationship.js";
 import { RelationshipActions } from "../actions.js";
+import { Relationship } from "../relationship.js";
 import { RelationshipSelectors } from "../selectors.js";
 import type { RelationshipDocument } from "../ui/components/api.js";
 

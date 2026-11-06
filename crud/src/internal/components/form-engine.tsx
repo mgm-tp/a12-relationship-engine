@@ -32,33 +32,27 @@
 
 /**
  * This is a customized Form Engine view with support for Relationships.
- *
- * The customization is necessary because there is no out-of-the-box solution
- * for the display of error messages yet.
  */
 
 import React, { useContext } from "react";
 
 import { type View, ViewViews } from "@com.mgmtp.a12.client/client-core";
-import { RelationshipEngineFactories } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
 import {
 	type FormModel,
 	FormEngineViews,
 	type FormModelMap,
 	DefaultFormModelMap
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import { RelationshipEngineFactories } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
 
 import { ErrorPanel } from "./error-panel.js";
-
-const ANNOTATION = "ErrorPanel";
 
 const RelationshipFormModelMap = RelationshipEngineFactories.createFormModelMap();
 
 const CustomFormModelMap: FormModelMap = {
 	...DefaultFormModelMap,
 	...RelationshipFormModelMap,
-	Screen: { component: CustomScreen },
-	CustomScreenElement: { component: CustomScreenElement }
+	Screen: { component: CustomScreen }
 };
 
 export namespace CRUDFormEngineView {
@@ -67,38 +61,18 @@ export namespace CRUDFormEngineView {
 
 /** @internal */
 export function CRUDFormEngineView(props: CRUDFormEngineView.Props): React.ReactNode {
-	return <FormEngineViews.FormEngine {...props} formModelMap={CustomFormModelMap} />;
+	const enablements = RelationshipEngineFactories.useFormEngineEnablements(props.activityId, props.enablements);
+
+	return <FormEngineViews.FormEngine {...props} formModelMap={CustomFormModelMap} enablements={enablements} />;
 }
 
 function CustomScreen(props: FormModelMap.FormModelComponentProps<FormModel.Screen>): React.ReactNode {
-	const screenWithErrorPanel = {
-		...props.modelElement,
-		screenElements: [
-			{
-				type: "CustomScreenElement",
-				id: props.modelElement.id + "-ErrorPanel",
-				name: "ErrorPanel",
-				annotations: [{ name: ANNOTATION }]
-			},
-			...props.modelElement.screenElements
-		] as ReadonlyArray<FormModel.ScreenElement>
-	};
-
-	return <RelationshipFormModelMap.Screen.component {...props} modelElement={screenWithErrorPanel} />;
-}
-
-function customScreenElementIsErrorPanel(customScreenElement: FormModel.CustomScreenElement): boolean {
-	return !!customScreenElement.annotations?.some(({ name }) => name === ANNOTATION);
-}
-
-function CustomScreenElement(
-	props: FormModelMap.FormModelComponentProps<FormModel.CustomScreenElement>
-): React.ReactNode {
 	const { activityId } = useContext(ViewViews.ActivityContext) ?? {};
 
-	if (activityId && customScreenElementIsErrorPanel(props.modelElement)) {
-		return <ErrorPanel activityId={activityId} />;
-	} else {
-		return <RelationshipFormModelMap.CustomScreenElement.component {...props} />;
-	}
+	return (
+		<>
+			{activityId && <ErrorPanel activityId={activityId} />}
+			<RelationshipFormModelMap.Screen.component {...props} />
+		</>
+	);
 }

@@ -37,8 +37,8 @@ import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-co
 import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
 import { loadFixtureModel, createFixtureContext } from "../internal/test-support/fixture-context-factory.js";
 
-import { isRecord } from "./fixture-utils.js";
 import { minimalDocumentModel, minimalAvailableOverview } from "./category-category-fixture.js";
+import { isRecord } from "./fixture-utils.js";
 
 /** Minimal screen-element shape used by annotation consistency assertions. */
 export interface ScreenElement {

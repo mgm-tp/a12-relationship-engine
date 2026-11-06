@@ -35,9 +35,9 @@ import { call, type SagaGenerator } from "typed-redux-saga";
 
 import type { View } from "@com.mgmtp.a12.client/client-core";
 
+import { CRUDOverviewView as OverviewCRUD } from "./components/overview-engine.js";
 import { crudMiddlewareWithoutValidation } from "./middlewares.js";
 import { deleteRowSaga, selectRowSaga, createNewDocumentSaga } from "./sagas.js";
-import { CRUDOverviewView as OverviewCRUD } from "./components/overview-engine.js";
 
 export namespace CRUDFactories {
 	/**

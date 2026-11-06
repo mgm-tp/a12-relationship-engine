@@ -31,18 +31,18 @@
  */
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
-import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	Model,
 	type ReferencedModel,
 	isActivityActionWithModelsInScenePayload
 } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
+import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { toCdd } from "../utils/toCdd.js";
-import { applyChange } from "../documentGraph/applyChange.js";
 import type { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { applyChange } from "../documentGraph/applyChange.js";
+import { toCdd } from "../utils/toCdd.js";
 
 /** @internal */
 export function handleAddChangelog(
@@ -125,8 +125,9 @@ function applyChanges(
 
 		const cdmName = documentGraphDataHolder.slices.cdmName;
 		const cdmModel = modelsInScene.find((r) => r.loadingState === "loaded" && r.model.header.id === cdmName);
+		const rootDocRef = defaultDataHolder.descriptor.instance;
 
-		if (cdmModel?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModel?.model)) {
+		if (cdmModel?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModel?.model) || !rootDocRef) {
 			return updatedDataHolders;
 		}
 
@@ -134,7 +135,7 @@ function applyChanges(
 
 		return updatedDataHolders.map((dataHolder) => {
 			if (dataHolder.descriptor === defaultDescriptor) {
-				const document = toCdd(documentGraphDataHolder.data, documentGraphDataHolder.slices.rootDocRef, rootGroup);
+				const document = toCdd(documentGraphDataHolder.data, rootDocRef, rootGroup);
 
 				return { ...dataHolder, data: { ...dataHolder.data, document } };
 			}

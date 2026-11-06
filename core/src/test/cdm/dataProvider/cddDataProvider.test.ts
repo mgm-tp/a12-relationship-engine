@@ -30,16 +30,13 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import * as TypeMoq from "typemoq";
 import type { Action } from "redux";
-import { fork, select } from "typed-redux-saga";
 import { expectSaga } from "redux-saga-test-plan";
 import * as matchers from "redux-saga-test-plan/matchers.js";
+import { fork, select } from "typed-redux-saga";
+import * as TypeMoq from "typemoq";
 import { vi, test, expect, describe, afterAll, beforeAll, type Mock, type MockInstance } from "vitest";
 
-import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { ModelGraph, JsonRpc2Request } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import { ConnectorLocator, RestServerConnector, type RestRequestPayload } from "@com.mgmtp.a12.utils/utils-connector";
 import {
 	type Model,
 	type Activity,
@@ -50,34 +47,32 @@ import {
 	type DataProvider,
 	NEW_INSTANCE_IDENTIFIER
 } from "@com.mgmtp.a12.client/client-core";
+import type { ModelGraph, JsonRpc2Request } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import { ConnectorLocator, RestServerConnector, type RestRequestPayload } from "@com.mgmtp.a12.utils/utils-connector";
 
-import { US_LOCALE } from "../../utils/localization.js";
-import { createActivity } from "../../utils/activity.js";
-import { createTestModels } from "../../mocks/ModelsUtil.js";
-import { createGeneralStore } from "../../mocks/store/store.js";
-import documentGraph from "../testData/dg.json" with { type: "json" };
-import Contract24Cdd from "../cdd/Contract24Cdd.json" with { type: "json" };
-import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
-import { CDD_DOC_REF } from "../../../internal/cdm/cdmCommons/cddTechnical.js";
+import type { DocumentGraphReferences } from "../../../internal/cdm/cdd/core/adapter/fromCdd.js";
+import type { EffectiveChangeList } from "../../../internal/cdm/cdd/core/effectiveChanges/toEffectiveChanges.js";
+import type { ScdmDataHolderShape } from "../../../internal/cdm/cdd/redux/dhReducersImpl.js";
 import { CddActions, CddSelectors } from "../../../internal/cdm/cdd/redux/index.js";
 import * as CreateInitial from "../../../internal/cdm/cddUtils/createInitialDgCl.js";
-import { loadDG, type CDDQuery } from "../../../internal/cdm/dataProvider/loadDG.js";
-import { createLinkRef, createModelsMock } from "../../mocks/relationships/mocks.js";
+import { CDD_DOC_REF } from "../../../internal/cdm/cdmCommons/cddTechnical.js";
 import { deserializeDocumentModel } from "../../../internal/cdm/commons/modelUtils.js";
-import { RequestBuilder } from "../../../internal/server-connectors/requestBuilder.js";
-import type { ScdmDataHolderShape } from "../../../internal/cdm/cdd/redux/dhReducersImpl.js";
-import { toCddChanges } from "../../../internal/cdm/dataProvider/StandaloneActivityHandler.js";
-import type { DocumentGraphReferences } from "../../../internal/cdm/cdd/core/adapter/fromCdd.js";
 import { resolveModels, cddDataProvider } from "../../../internal/cdm/dataProvider/cddDataProvider.js";
-import type { EffectiveChangeList } from "../../../internal/cdm/cdd/core/effectiveChanges/toEffectiveChanges.js";
 import { convertToInternalRepresentation } from "../../../internal/cdm/dataProvider/convertToInternalRepresentation.js";
-import {
-	type DgChange,
-	type DgChangeLog,
-	type DeepReadonly,
-	type DocumentGraph,
-	generateLinkDocDocRef
-} from "../../../internal/documentGraph/core/index.js";
+import { loadDG, type CDDQuery } from "../../../internal/cdm/dataProvider/loadDG.js";
+import { toCddChanges } from "../../../internal/cdm/dataProvider/StandaloneActivityHandler.js";
+import type { DgChange, DgChangeLog, DeepReadonly, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
+import { RequestBuilder } from "../../../internal/server-connectors/requestBuilder.js";
+import { generateLinkDocDocRef } from "../../../store/internal/utils/linkDocRef.js";
+import { createTestModels } from "../../mocks/ModelsUtil.js";
+import { createLinkRef, createModelsMock } from "../../mocks/relationships/mocks.js";
+import { createGeneralStore } from "../../mocks/store/store.js";
+import { createActivity } from "../../utils/activity.js";
+import { US_LOCALE } from "../../utils/localization.js";
+import Contract24Cdd from "../cdd/Contract24Cdd.json" with { type: "json" };
+import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
+import documentGraph from "../testData/dg.json" with { type: "json" };
 
 import { createLinkMutation } from "./testSetup.js";
 
@@ -553,6 +548,11 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 							case "ADD_DOCUMENT":
 								return { jsonrpc: "2.0", id: request.id, result: { docRef: "foo" } };
 							case "MODIFY_DOCUMENT":
+								return {
+									jsonrpc: "2.0",
+									id: request.id,
+									result: { validationResults: [] }
+								};
 							case "DELETE_LINK":
 								return { jsonrpc: "2.0", id: request.id, result: {} };
 							default:

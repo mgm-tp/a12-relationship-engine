@@ -37,8 +37,8 @@
  */
 import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { CddState } from "../cddState.js";
 import { LINK_ID, T_DOC_REF } from "../../../cdmCommons/cddTechnical.js";
+import type { CddState } from "../cddState.js";
 
 /**
  * @internal

@@ -31,19 +31,23 @@
  */
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
+import { ReferencedModel, isActivityActionWithModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { isOverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { ReferencedModel, isActivityActionWithModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
 
-import type { Changelog } from "../state.js";
-import { serializeInstanceId } from "../utils/instanceId.js";
-import { applyChange } from "../documentGraph/applyChange.js";
 import type { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { applyChange } from "../documentGraph/applyChange.js";
+import { ParentLinkDescriptor } from "../parentLinkDescriptor.js";
+import type { Changelog } from "../state.js";
+import { serializeInstanceId } from "../utils/instanceId.js";
 import { nextDraftingLinkId } from "../utils/linkIdAndDocRef.js";
-import { ParentLinkDescriptor } from "../parent-link-descriptor.js";
 
-/** @internal */
+/**
+ * Knowingly impure: allocating an inherited-link id via `nextDraftingLinkId` advances a
+ * module-level counter as a side effect of this "pure-looking" reducer handler.
+ * @internal
+ */
 export function handleInitDataHolders(
 	dataHolders: Activity.DataHolder[],
 	action: Action<RelationshipEngineActions.Commands.InitDataHoldersPayload>,
@@ -54,7 +58,7 @@ export function handleInitDataHolders(
 	}
 
 	const result: Activity.DataHolder[] = [...(dataHolders ?? [])];
-	const { instances, isCdd, modelsInScene, modelGraph } = action.payload;
+	const { instances, modelsInScene, modelGraph } = action.payload;
 	const changelogDataHolder: RelationshipEngineDataHolder.ChangelogDataHolder = {
 		descriptor: { feature: "relationship", type: "changelog" },
 		data: { changes: [], checkpoints: [] },
@@ -76,7 +80,7 @@ export function handleInitDataHolders(
 		)?.role;
 
 		if (relationshipModel && targetRole) {
-			const linkId = nextDraftingLinkId(parentRelationshipName, changelogDataHolder.data);
+			const linkId = nextDraftingLinkId(parentRelationshipName);
 			const linkAdded: Changelog.LinkAdded = {
 				kind: "linkAdded",
 				linkId,
@@ -102,31 +106,29 @@ export function handleInitDataHolders(
 
 	result.push(changelogDataHolder);
 
-	if (isCdd) {
-		const initialDg: RelationshipEngineDataHolder.DocumentGraphDataHolder["data"] = {
-			documents: { byDocRef: {} },
-			links: { byId: {}, linkIdsByDocId: {} },
-			changelogIndex: 0
-		};
-		const dg =
-			changelogDataHolder.data.changes.length > 0
-				? changelogDataHolder.data.changes.reduce(
-						(acc, change) => applyChange(acc, change, modelsInScene, modelGraph),
-						initialDg
-					)
-				: initialDg;
+	const initialDg: RelationshipEngineDataHolder.DocumentGraphDataHolder["data"] = {
+		documents: { byDocRef: {} },
+		links: { byId: {}, linkIdsByDocId: {} },
+		changelogIndex: 0
+	};
+	const dg =
+		changelogDataHolder.data.changes.length > 0
+			? changelogDataHolder.data.changes.reduce(
+					(acc, change) => applyChange(acc, change, modelsInScene, modelGraph),
+					initialDg
+				)
+			: initialDg;
 
-		const documentGraphDataHolder: RelationshipEngineDataHolder.DocumentGraphDataHolder = {
-			descriptor: { feature: "relationship", type: "document_graph" },
-			data: dg,
-			loadingState: "missing",
-			dirty: false,
-			savingState: "not_saved",
-			// This property will directly be set after CDD is loaded, so it is safe to have a hard type casting here.
-			slices: { preProcessed: false } as RelationshipEngineDataHolder.DocumentGraphDataHolder["slices"]
-		};
-		result.push(documentGraphDataHolder);
-	}
+	const documentGraphDataHolder: RelationshipEngineDataHolder.DocumentGraphDataHolder = {
+		descriptor: { feature: "relationship", type: "document_graph" },
+		data: dg,
+		loadingState: "missing",
+		dirty: false,
+		savingState: "not_saved",
+		// This property will directly be set after the document is loaded, so it is safe to have a hard type casting here.
+		slices: { preProcessed: false } as RelationshipEngineDataHolder.DocumentGraphDataHolder["slices"]
+	};
+	result.push(documentGraphDataHolder);
 
 	return [...result, ...instances.flatMap((instance) => convertToDataHolders(instance, modelsInScene))];
 }

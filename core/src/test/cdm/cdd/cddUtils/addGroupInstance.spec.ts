@@ -34,8 +34,8 @@ import { test, expect, describe, beforeEach } from "vitest";
 
 import type { GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { addGroupInstance } from "../../../../internal/cdm/cddUtils/addGroupInstance.js";
 import { resetDocRefCounterForTesting } from "../../../../internal/cdm/cdd/redux/newDocRef.js";
+import { addGroupInstance } from "../../../../internal/cdm/cddUtils/addGroupInstance.js";
 import {
 	type DgChangeLog,
 	type DocumentGraph,

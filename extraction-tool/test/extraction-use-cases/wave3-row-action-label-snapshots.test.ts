@@ -40,9 +40,6 @@
 
 import { it, expect, describe } from "vitest";
 
-import { array, record, optionalRecord } from "./fixture-utils.js";
-import { extractCoInsurerDualPane } from "./co-insurer-dualpane-fixture.js";
-import { requireModel, runLocationExtraction, LOCATION_EDIT_OVERVIEW_ID } from "./location-dualpane-fixture.js";
 import {
 	CLONE_ALIAS_ID,
 	getHeaderLabels,
@@ -50,6 +47,9 @@ import {
 	getSortedModelReferences,
 	runMultiRelCandidateExtraction
 } from "./category-candidate-fixture.js";
+import { extractCoInsurerDualPane } from "./co-insurer-dualpane-fixture.js";
+import { array, record, optionalRecord } from "./fixture-utils.js";
+import { requireModel, runLocationExtraction, LOCATION_EDIT_OVERVIEW_ID } from "./location-dualpane-fixture.js";
 
 // ---------------------------------------------------------------------------
 // Task 3.2 — Row-action array snapshots

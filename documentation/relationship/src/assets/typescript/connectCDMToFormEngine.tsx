@@ -35,16 +35,16 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { type View, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import {
-	cddActivityStateAdapter,
-	RelationshipFormModelMap
-} from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
-import {
 	FormEngineViews,
 	FormEngineActions,
 	type FormModelMap,
 	DefaultFormModelMap,
 	FormEngineStateAdapter
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import {
+	cddActivityStateAdapter,
+	RelationshipFormModelMap
+} from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
 
 // tag::main[]
 

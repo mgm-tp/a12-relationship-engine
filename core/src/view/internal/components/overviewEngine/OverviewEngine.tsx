@@ -48,6 +48,7 @@ import {
 	ChangelogSelectors,
 	DocumentGraphSelectors
 } from "../../../../store/index.js";
+import { useRelationshipEngineComponentSelector } from "../../context/ComponentContext.js";
 
 import { RelationshipEngineTable } from "./RelationshipEngineTable.js";
 
@@ -70,6 +71,9 @@ export namespace OverviewEngine {
  *
  * Override this slot to wrap/intercept OE rendering (e.g., add context providers,
  * inject toolbars, or apply conditional rendering based on `paneType`).
+ *
+ * Reads `sourceDocRef` from `RelationshipEngineComponentContext`; must render inside
+ * `RelationshipEngineComponentContextProvider`.
  */
 export function OverviewEngine(props: OverviewEngine.Props): React.ReactNode {
 	const { paneType, uiModel, activityId, ...oeProps } = props;
@@ -90,6 +94,8 @@ export function OverviewEngine(props: OverviewEngine.Props): React.ReactNode {
 	}, [activityId, findDataHolder]);
 	const dataHolderData = useSelector(dataHolderDataSelector);
 
+	const sourceDocRef = useRelationshipEngineComponentSelector((ctx) => ctx.sourceDocRef);
+
 	const documentListData: OverviewActivity.Data.DocumentListData | undefined = React.useMemo(() => {
 		return OverviewActivity.Data.DocumentListData.isInstance(dataHolderData) ? dataHolderData : undefined;
 	}, [dataHolderData]);
@@ -104,7 +110,7 @@ export function OverviewEngine(props: OverviewEngine.Props): React.ReactNode {
 
 		return { documents, links };
 	}, [documentListData?.documents, documentListData?.links, oeProps.data, oeProps.links]);
-	const patchedDataGraph = usePatchedOEDataGraph(paneType, uiModel, activityId, oeDataGraph);
+	const patchedDataGraph = usePatchedOEDataGraph(paneType, uiModel, activityId, oeDataGraph, sourceDocRef);
 
 	// Inject RelationshipEngineTable for all pane types when a widgetMap exists.
 	// Link panes get drafting rows + DG patching via context; candidate panes get DG patching only.
@@ -138,7 +144,8 @@ function usePatchedOEDataGraph(
 	paneType: OverviewEngine.Props["paneType"],
 	uiModel: RelationshipUiModel,
 	activityId: string,
-	oeDataGraph: OEDataGraph | undefined
+	oeDataGraph: OEDataGraph | undefined,
+	sourceDocRef: string | undefined
 ): OEDataGraph | undefined {
 	const isLinkPane = paneType === "link" || paneType === "tableList";
 	const relationshipModelName = uiModel.content.relationshipName;
@@ -156,8 +163,8 @@ function usePatchedOEDataGraph(
 				return () => [];
 			}
 
-			return ChangelogSelectors.addedLinks(activityId, relationshipModelName);
-		}, [activityId, relationshipModelName, isLinkPane])
+			return ChangelogSelectors.addedLinks(activityId, sourceDocRef, relationshipModelName, targetRole);
+		}, [activityId, relationshipModelName, targetRole, isLinkPane, sourceDocRef])
 	);
 
 	const documentGraph = useSelector(

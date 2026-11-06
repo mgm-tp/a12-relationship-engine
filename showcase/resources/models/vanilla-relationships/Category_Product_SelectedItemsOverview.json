@@ -1,0 +1,77 @@
+{
+	"header": {
+		"id": "Category_Product_SelectedItemsOverview",
+		"modelType": "overview",
+		"modelVersion": "39.1.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"labels": [
+			{
+				"locale": "en",
+				"text": "Selected categories"
+			},
+			{
+				"locale": "de",
+				"text": "Ausgewählte Kategorien"
+			}
+		],
+		"annotations": [],
+		"modelReferences": [
+			{
+				"purpose": "query-model-for-overview",
+				"modelType": "query",
+				"reference": "Category_Product_SelectedItemsOverview-query"
+			}
+		]
+	},
+	"content": {
+		"columns": [
+			{
+				"id": "column-sel-cat-name",
+				"elementRef": "F1",
+				"sortable": false,
+				"width": 1,
+				"linkReferences": [
+					{
+						"relationship": "ProductCategory",
+						"targetRole": "Category",
+						"type": "CHILD"
+					}
+				]
+			}
+		],
+		"rowActionGroup": {
+			"actions": [
+				{
+					"event": "event_delete_link",
+					"icon": {
+						"name": "delete"
+					}
+				}
+			]
+		},
+		"subHeaderBox": {
+			"leftSlot": [],
+			"rightSlot": [
+				{
+					"type": "search"
+				}
+			]
+		},
+		"footerBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"configuration": {
+			"pagingSize": 10,
+			"showFullTextSearch": true,
+			"enableFilter": false
+		}
+	}
+}

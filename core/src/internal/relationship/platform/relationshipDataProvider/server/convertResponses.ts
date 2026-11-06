@@ -38,7 +38,6 @@
 import { call, select, type SagaGenerator } from "typed-redux-saga";
 
 import { LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
-import type { Document as KernelDocument } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
 	Query,
 	Dispatcher,
@@ -47,19 +46,20 @@ import {
 	LoadThumbnailUrlsJsonRpc2,
 	type QueryJsonRpc2Response
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { Document as KernelDocument } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { PaginationUtils } from "../../../paginationUtils.js";
+import { RequestBuilder } from "../../../../server-connectors/requestBuilder.js";
+import { DocumentUtils, partitionList } from "../../../../shared/utils.js";
 import type { RelationshipActions } from "../../../actions.js";
+import { PaginationUtils } from "../../../paginationUtils.js";
+import type { Relationship as RelationshipClientApi } from "../../../relationship.js";
 import { removeModelNameFromEntities } from "../../../shared.js";
+import type { RelationshipDocument } from "../../../ui/components/api.js";
 import { DocumentProcessors } from "../../document-processor.js";
 import { RelationshipDataProviderSelectors } from "../selectors.js";
-import type { RelationshipDocument } from "../../../ui/components/api.js";
-import { DocumentUtils, partitionList } from "../../../../shared/utils.js";
-import { RequestBuilder } from "../../../../server-connectors/requestBuilder.js";
-import type { Relationship as RelationshipClientApi } from "../../../relationship.js";
 
-import { getLink, isValidLink, getModelName } from "./utils.js";
 import type { RequestConfig, ResultPayloads, LoadResponseResult } from "./types.js";
+import { getLink, isValidLink, getModelName } from "./utils.js";
 
 /* @internal */
 export function* convertResponses(params: LoadResponseResult): SagaGenerator<ResultPayloads> {

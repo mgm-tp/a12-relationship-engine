@@ -34,11 +34,12 @@ import type { Middleware } from "redux";
 
 import { Events, DocumentPath, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { LinkSelectors } from "../selectors/link.js";
-import { ModelSelectors } from "../selectors/model.js";
 import { RelationshipEngineActions } from "../actions.js";
 import { ChangelogSelectors } from "../selectors/changelog.js";
-import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
+import { DocumentSelectors } from "../selectors/document.js";
+import { LinkSelectors } from "../selectors/link.js";
+import type { Changelog } from "../state.js";
+import { dispatchScdmComputation } from "../utils/scdmComputation.js";
 
 export const onFieldValueChangedMiddleware: Middleware = (store) => (next) => (action) => {
 	const result = next(action);
@@ -56,7 +57,7 @@ export const onFieldValueChangedMiddleware: Middleware = (store) => (next) => (a
 
 	const { path, value } = engineEvent.payload;
 
-	const docRefResult = DocumentGraphSelectors.docRef(activityId, path)(state);
+	const docRefResult = DocumentSelectors.docRef(activityId, path)(state);
 
 	if (!docRefResult) {
 		return result;
@@ -64,46 +65,34 @@ export const onFieldValueChangedMiddleware: Middleware = (store) => (next) => (a
 
 	const { docRef, documentModelName, targetInstancePath } = docRefResult;
 	const targetPath = DocumentPath.fromString(targetInstancePath);
-	const linkContext = docRef ? LinkSelectors.findByDocRef(activityId, docRef)(state) : undefined;
+	const linkRef = docRef ? LinkSelectors.linkByLinkDocRef(activityId, docRef)(state) : undefined;
 
-	if (linkContext) {
-		store.dispatch(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: {
-					kind: "linkDocChanged",
-					linkId: linkContext.linkId,
-					linkRef: linkContext.linkRef,
-					documentModelName,
-					path: targetPath,
-					value
-				}
-			})
-		);
+	if (linkRef) {
+		const linkDocChanged: Changelog.LinkDocChanged = {
+			kind: "linkDocChanged",
+			linkId: linkRef.id,
+			linkRef,
+			documentModelName,
+			path: targetPath,
+			value
+		};
 
-		if (ModelSelectors.isCdmActivity(activityId)(state)) {
-			store.dispatch(RelationshipEngineActions.Events.scdmComputation.started({ activityId }));
-		}
+		store.dispatch(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkDocChanged }));
+		dispatchScdmComputation(activityId, state, store);
 
 		return result;
 	}
 
-	store.dispatch(
-		RelationshipEngineActions.Commands.addChangeLog({
-			activityId,
-			change: {
-				kind: "docChanged",
-				docRef,
-				documentModelName,
-				path: targetPath,
-				value
-			}
-		})
-	);
+	const docChanged: Changelog.DocChanged = {
+		kind: "docChanged",
+		docRef,
+		documentModelName,
+		path: targetPath,
+		value
+	};
 
-	if (ModelSelectors.isCdmActivity(activityId)(state)) {
-		store.dispatch(RelationshipEngineActions.Events.scdmComputation.started({ activityId }));
-	}
+	store.dispatch(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: docChanged }));
+	dispatchScdmComputation(activityId, state, store);
 
 	return result;
 };

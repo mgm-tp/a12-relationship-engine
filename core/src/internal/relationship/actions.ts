@@ -37,20 +37,22 @@
 
 import type { UnknownAction } from "redux";
 
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import { type Activity, ActivityActions } from "@com.mgmtp.a12.client/client-core";
 import { type Action, actionCreatorFactory } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
-import type { OverviewModel, OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import type {
 	RelationshipModel,
 	Relationship as RelationshipServerApi
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { OverviewModel, OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
 import type { Relationship } from "./relationship.js";
 
 /**
  * These actions are objects that send data about the relationship events and
  * commands to the Redux store.
+ * @deprecated Use the new architecture's `RelationshipEngineActions` instead.
+ * @legacy
  */
 export namespace RelationshipActions {
 	/**
@@ -192,22 +194,36 @@ export namespace RelationshipActions {
 
 		/**
 		 * Command to set candidates of a given activity and instance.
+		 * @deprecated Use the new architecture's `RelationshipEngineActions` instead.
+		 * @legacy
 		 */
 		export const setCandidates = actionCreator<SetCandidatesPayload>("SET_CANDIDATES");
+		/**
+		 * @deprecated Use the new architecture's `RelationshipEngineActions` instead.
+		 * @legacy
+		 */
 		export interface SetCandidatesPayload extends SetPayloadBase {
 			readonly candidates: RelationshipServerApi.Candidate[];
 		}
 
 		/**
 		 * Command to set links of a given activity and instance.
+		 * @deprecated Use the new architecture's `RelationshipEngineActions` instead.
+		 * @legacy
 		 */
 		export const setLinks = actionCreator<SetLinksPayload>("SET_LINKS");
+		/**
+		 * @deprecated Use the new architecture's `RelationshipEngineActions` instead.
+		 * @legacy
+		 */
 		export interface SetLinksPayload extends SetPayloadBase {
 			readonly links: Relationship.LinkWithDocument[];
 		}
 
 		/**
 		 * Shared interface payload for set candidates/links actions
+		 * @deprecated Use the new architecture's `RelationshipEngineActions` instead.
+		 * @legacy
 		 */
 		export interface SetPayloadBase {
 			readonly activityId: string;

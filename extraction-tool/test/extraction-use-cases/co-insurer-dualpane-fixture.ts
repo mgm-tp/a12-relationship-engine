@@ -34,11 +34,11 @@ import { vi, expect } from "vitest";
 
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
-import { buildModelIndex, type IndexedModel } from "../internal/test-support/model-index.js";
 import { DOCUMENT_MODEL_VERSION } from "../../src/internal/steps/RuM/extraction/constants.js";
-import { assertOverviewTopology } from "../internal/test-support/overview-topology-validator.js";
+import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
 import { loadFixtureModels, createFixtureContext } from "../internal/test-support/fixture-context-factory.js";
+import { buildModelIndex, type IndexedModel } from "../internal/test-support/model-index.js";
+import { assertOverviewTopology } from "../internal/test-support/overview-topology-validator.js";
 
 import { must, array, record, single, string, optionalRecord } from "./fixture-utils.js";
 

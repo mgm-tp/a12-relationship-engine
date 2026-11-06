@@ -38,25 +38,13 @@
 
 import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
-import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { Model, type Activity, ModelSelectors, type DataProvider } from "@com.mgmtp.a12.client/client-core";
 import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import { Model, type Activity, ModelSelectors, type DataProvider } from "@com.mgmtp.a12.client/client-core";
+import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { load } from "../StandaloneActivityHandler.js";
-import type { CdmData } from "../../cddUtils/cdmData.js";
-import { queryRootName } from "../../commons/modelUtils.js";
-import { CDD_DOC_REF } from "../../cdmCommons/cddTechnical.js";
-import { DgReducers } from "../../../documentGraph/redux/index.js";
-import { CddActions, CddSelectors } from "../../cdd/redux/index.js";
-import { createInitialDgCl } from "../../cddUtils/createInitialDgCl.js";
-import { assertObject, assertCondition } from "../../../shared/assertion.js";
-import type { Models, LoadType, CddDataHandler } from "../CddDataHandler.js";
 import { applyChanges } from "../../../documentGraph/core/changeLog/changeLogImpl.js";
-import { isScdmDataHolder, isScdmDataHolderShape } from "../../cdd/redux/dhReducersImpl.js";
-import type { RequestSelectorMap } from "../../../server-connectors/request-selector-map.js";
-import { filterCdmDataByRelevance } from "../../cddUtils/notRelevant/filterCdmDataByRelevance.js";
 import type {
 	Change,
 	DgDocument,
@@ -64,6 +52,18 @@ import type {
 	DeepReadonly,
 	DocumentGraph
 } from "../../../documentGraph/core/index.js";
+import { DgReducers } from "../../../documentGraph/redux/index.js";
+import type { RequestSelectorMap } from "../../../server-connectors/request-selector-map.js";
+import { assertObject, assertCondition } from "../../../shared/assertion.js";
+import { isScdmDataHolder, isScdmDataHolderShape } from "../../cdd/redux/dhReducersImpl.js";
+import { CddActions, CddSelectors } from "../../cdd/redux/index.js";
+import type { CdmData } from "../../cddUtils/cdmData.js";
+import { createInitialDgCl } from "../../cddUtils/createInitialDgCl.js";
+import { filterCdmDataByRelevance } from "../../cddUtils/notRelevant/filterCdmDataByRelevance.js";
+import { CDD_DOC_REF } from "../../cdmCommons/cddTechnical.js";
+import { queryRootName } from "../../commons/modelUtils.js";
+import type { Models, LoadType, CddDataHandler } from "../CddDataHandler.js";
+import { load } from "../StandaloneActivityHandler.js";
 
 /**
  * @internal

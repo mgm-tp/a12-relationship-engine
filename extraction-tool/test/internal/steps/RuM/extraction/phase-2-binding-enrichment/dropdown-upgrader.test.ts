@@ -33,13 +33,13 @@
 import { it, expect, describe } from "vitest";
 
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import { createDropDownBindingResult } from "../../../../../internal/test-support/binding-result-factory.js";
-import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 import { upgradeDropdownBindings } from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/dropdown-upgrader.js";
 import type {
 	BindingResult,
 	EnrichmentContext
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/types.js";
+import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
+import { createDropDownBindingResult } from "../../../../../internal/test-support/binding-result-factory.js";
 
 function createOverviewModel(options?: {
 	documentModelId?: string;

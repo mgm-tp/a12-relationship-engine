@@ -32,9 +32,9 @@
 
 import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { assertCondition } from "../../shared/assertion.js";
-import type { DeepReadonly } from "../../documentGraph/core/utilityTypes.js";
 import type { DocumentGraph } from "../../documentGraph/core/documentGraph.js";
+import type { DeepReadonly } from "../../documentGraph/core/utilityTypes.js";
+import { assertCondition } from "../../shared/assertion.js";
 
 /** @internal */
 export function findDocumentGraphDocument(

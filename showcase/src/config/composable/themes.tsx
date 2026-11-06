@@ -31,6 +31,7 @@
  */
 
 import React from "react";
+
 import { ThemeProvider, StyleSheetManager } from "styled-components";
 
 import { addWrapper, type A12ApplicationConfig } from "@com.mgmtp.a12.client/client-core";
@@ -57,9 +58,9 @@ export const ThemeContextProvider: React.FC<Container> = ({ children }) => {
  * Wraps the application with the ShowcaseContextProvider (outer) for theme state management
  */
 export const withShowcaseContext = <T extends A12ApplicationConfig>(cfg: T) =>
-	addWrapper<T>(ShowcaseContextProvider, "outer")(cfg);
+	addWrapper(ShowcaseContextProvider, "outer")(cfg);
 
 /**
  * Wraps the application with the ThemeContextProvider for styled-components theming
  */
-export const withTheme = <T extends A12ApplicationConfig>(cfg: T) => addWrapper<T>(ThemeContextProvider)(cfg);
+export const withTheme = <T extends A12ApplicationConfig>(cfg: T) => addWrapper(ThemeContextProvider)(cfg);

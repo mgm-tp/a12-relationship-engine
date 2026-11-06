@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Product-form-binding-Relations-section-eb522_RuM",
 		"modelType": "relationship-ui",
-		"modelVersion": "2.0.0",
+		"modelVersion": "2.1.0",
 		"modelReferences": [
 			{
 				"purpose": "selectedItems",

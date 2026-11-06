@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { FormEngineViews } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { DynamicConfiguration } from "@com.mgmtp.a12.client/client-core";
 import { NullRegionLayoutNG, ModuleRegistryProvider } from "@com.mgmtp.a12.client/client-core";
+import { FormEngineViews } from "@com.mgmtp.a12.formengine/formengine-core";
 
 type Params = {
 	linkFormModel: string;

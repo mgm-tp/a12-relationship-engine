@@ -39,10 +39,10 @@
  * Usage: node --experimental-strip-types tools/copy-models.ts
  */
 
-import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { join, dirname, resolve, relative } from "node:path";
 import { mkdirSync, existsSync, readdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { join, dirname, resolve, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import semver from "semver";
 
@@ -311,7 +311,20 @@ function resolveReexportFile(filePath: string): string {
 
 function copyFile(srcFile: string, destFile: string): void {
 	mkdirSync(dirname(destFile), { recursive: true });
+
+	if (hasSameContent(destFile, readFileSync(srcFile, "utf-8"))) {
+		return;
+	}
+
 	copyFileSync(srcFile, destFile);
+}
+
+/**
+ * Keeps generated sources byte-stable across runs: rewriting an unchanged file would touch its
+ * mtime and invalidate the Gradle `compile` task on the next invocation.
+ */
+function hasSameContent(filePath: string, content: string): boolean {
+	return existsSync(filePath) && readFileSync(filePath, "utf-8") === content;
 }
 
 function runCommand(command: string, args: string[], options: { cwd: string }): void {
@@ -335,8 +348,8 @@ function formatCopiedFiles(
 	const uniqueDestinationFiles = [...new Set(destinationFiles)].map(function toRelativePath(filePath) {
 		return relative(workspaceRootDir, filePath);
 	});
-	log(`Formatting copied files with Prettier: ${uniqueDestinationFiles.join(", ")}\n`);
-	commandRunner("pnpm", ["prettier", "--write", ...uniqueDestinationFiles], { cwd: workspaceRootDir });
+	log(`Formatting copied files with oxfmt: ${uniqueDestinationFiles.join(", ")}\n`);
+	commandRunner("pnpm", ["oxfmt", ...uniqueDestinationFiles], { cwd: workspaceRootDir });
 }
 
 function copyModels(config: Config, options: CopyModelsOptions = {}): CopyResult[] {
@@ -458,7 +471,10 @@ export const OVERVIEW_MODEL_VERSION = RESOLVED_MODEL_VERSIONS.overview.version;
 `;
 
 	mkdirSync(destDir, { recursive: true });
-	writeFileSync(generatedFile, content);
+
+	if (!hasSameContent(generatedFile, content)) {
+		writeFileSync(generatedFile, content);
+	}
 
 	return generatedFile;
 }

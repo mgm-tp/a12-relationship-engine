@@ -30,11 +30,11 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
+import { globSync, statSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve, dirname, basename } from "node:path";
-import { globSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const docRoot = resolve(__dirname, "..");
@@ -70,6 +70,12 @@ const mmdFiles = globSync(resolve(diagramDir, "*.mmd"));
 for (const input of mmdFiles) {
 	const name = basename(input, ".mmd");
 	const output = resolve(outputDir, `${name}.png`);
+
+	if (isUpToDate(input, output)) {
+		console.log(`Skipping ${name} (up to date)`);
+		continue;
+	}
+
 	console.log(`Rendering ${name}...`);
 	execSync(`mmdc -i "${input}" -o "${output}" -t default -w 1200 -b transparent -p "${puppeteerConfig}"`, {
 		stdio: "inherit",
@@ -78,3 +84,7 @@ for (const input of mmdFiles) {
 }
 
 console.log("Done.");
+
+function isUpToDate(input, output) {
+	return existsSync(output) && statSync(output).mtimeMs >= statSync(input).mtimeMs;
+}

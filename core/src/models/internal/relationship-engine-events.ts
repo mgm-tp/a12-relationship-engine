@@ -37,6 +37,7 @@
  *
  * RE middleware observes these events from the Overview Engine and translates them
  * into the corresponding RE actions.
+ * @internal
  */
 export enum RelationshipEngineEvents {
 	/** Row action on the Available Items pane: adds the selected candidate as a link. */

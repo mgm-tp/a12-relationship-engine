@@ -37,8 +37,8 @@
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import type { Relationship } from "../relationship.js";
 import type { RelationshipActions } from "../actions.js";
+import type { Relationship } from "../relationship.js";
 
 /** @internal */
 export function handleSetSort(

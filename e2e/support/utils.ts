@@ -30,7 +30,7 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export namespace Selector {
 	export const BUTTON = dataRole("button");
@@ -47,6 +47,8 @@ export namespace Selector {
 	export const AUTOCOMPLETE_INPUT = `[data-role='autocomplete'] input`;
 	export const DROPDOWN_ITEM = `[data-role='dropdown-item']`;
 	export const CLEAR_BUTTON = `[data-role='autocomplete'] button[aria-label='Clear text']`;
+
+	export const LABEL = dataRole("label");
 
 	export const FILTER_BAR = dataRole("filterbar");
 	export const FILTER_CONTENT = dataRole("filter-content");
@@ -96,7 +98,8 @@ export enum Showcase {
 	BUSINESS_PARTNER = "#section:Relationships,model:BusinessPartner-document,module:BusinessPartner",
 	BUSINESS_PARTNER_CDM = "#section:Relationships,model:BusinessPartnerCDM,module:BusinessPartnerCDM",
 	CONTRACT_CUSTOM_SORTING = "#section:Relationships,model:Contract-document,module:Contract",
-	STANDALONE_RELATIONSHIP = "#section:Relationships,feature:Standalone,model:Product"
+	STANDALONE_RELATIONSHIP = "#section:Relationships,feature:Standalone,model:Product",
+	CUSTOMIZATION_PARENT_FIELD = "#section:CustomizationExamples,model:Product,module:CustomizationParentField"
 }
 
 export function assertCondition(condition: boolean, message?: string): asserts condition {
@@ -113,4 +116,38 @@ export namespace PWUtils {
 	export function selectTextFieldByLabel(page: Page, label: string) {
 		return page.locator(Selector.TEXT_FIELD_CONTROL).locator("label").getByText(label).locator("..");
 	}
+}
+
+/** Locates a DualPane by section label, since a positional `.last()` silently targets the wrong pane on multi-DualPane forms. */
+export function dualPaneSectionByLabel(page: Page, sectionLabel: string) {
+	return page
+		.locator(Selector.LABEL, { hasText: sectionLabel })
+		.locator(`xpath=following-sibling::*[@data-role="layout-grid"][1]`);
+}
+
+// The overview is paginated/sorted, so a fresh document isn't necessarily on the visible page.
+export async function searchOverview(page: Page, name: string) {
+	const searchBar = page.locator('[role="search"]').filter({ has: page.locator("#Category-overview-search-bar") });
+	await searchBar.locator("#Category-overview-search-bar").fill(name);
+	await searchBar.getByRole("button", { name: "Search", exact: true }).click();
+}
+
+export async function createCategory(page: Page, name: string) {
+	await page.getByRole("button", { name: "Add", exact: true }).click();
+	await expect(page.getByRole("form")).toBeVisible();
+	await page.locator("#a12-name-F1").fill(name);
+	await page.getByRole("button", { name: "Commit" }).click();
+	await expect(page.getByRole("form")).not.toBeVisible();
+	await searchOverview(page, name);
+	await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+}
+
+export async function openCategory(page: Page, name: string) {
+	await searchOverview(page, name);
+	await page.getByText(name, { exact: true }).first().click();
+	await expect(page.getByText("Category", { exact: true })).toBeVisible();
+}
+
+export function paneOf(section: Locator, label: "Available Items" | "Selected Items") {
+	return section.locator(Selector.CONTENT_BOX).filter({ hasText: label });
 }

@@ -35,18 +35,18 @@
  * @experimental
  */
 
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import type { Change, ChangeLog } from "./changeLog/changeLog.js";
+import { trim, findMarker, clearMarker, applyChanges, newChangeLog } from "./changeLog/changeLogImpl.js";
+import type { DocumentGraph } from "./documentGraph.js";
 import * as DgOps from "./impl/dg.js";
 import * as DocOps from "./impl/docs.js";
 import * as LinkOps from "./impl/links.js";
 import type { DgChange } from "./index.js";
-import type { DocumentGraph } from "./documentGraph.js";
 import type { DgSlice, DgChangeLogSlice } from "./slices.js";
-import type { Change, ChangeLog } from "./changeLog/changeLog.js";
 import type { ElementRef, DeepReadonly } from "./utilityTypes.js";
-import { trim, findMarker, clearMarker, applyChanges, newChangeLog } from "./changeLog/changeLogImpl.js";
 
 export function initialize(
 	documentGraph: DeepReadonly<DocumentGraph>,

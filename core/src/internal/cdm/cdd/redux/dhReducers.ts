@@ -38,7 +38,6 @@
 
 import type { ActivityReducers } from "@com.mgmtp.a12.client/client-core";
 
-import { handleChangeCddDocument } from "./changeCdd/changeCddImpl.js";
 import {
 	merge,
 	addCddLink,
@@ -49,6 +48,7 @@ import {
 	setSubActivityData,
 	initAndLoadCandidates
 } from "./actions.js";
+import { handleChangeCddDocument } from "./changeCdd/changeCddImpl.js";
 import {
 	handleMergeDg,
 	handleCddAddLinks,
@@ -66,6 +66,8 @@ import {
  *
  * Note: **Do not** register DocumentGraph dataReducers together with these as this here is supposed to be a override.
  * This override adds CDD support, like triggering loadData with pending subCdds, Cdd document caching etc.
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export const dhReducers: ActivityReducers.DataReducer[] = [
 	{

@@ -36,7 +36,6 @@
  */
 import { put, call, select, takeEvery, type SagaGenerator } from "typed-redux-saga";
 
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import {
 	StoreSagas,
 	ModelSelectors,
@@ -44,12 +43,13 @@ import {
 	ActivitySelectors,
 	type ApplicationSaga
 } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { Relationship } from "../relationship.js";
-import { RelationshipActions } from "../actions.js";
-import { RelationshipSelectors } from "../selectors.js";
 import { CddSelectors } from "../../cdm/cdd/redux/index.js";
 import { InternalModelSelectors } from "../../shared/selectors.js";
+import { RelationshipActions } from "../actions.js";
+import { Relationship } from "../relationship.js";
+import { RelationshipSelectors } from "../selectors.js";
 
 /** @internal */
 export function* initializeDataHoldersSaga(config: ApplicationSaga.Configuration): SagaGenerator<void> {

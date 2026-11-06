@@ -35,9 +35,8 @@ import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access
 import { type FormModel, createEmptyDocument } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
-import * as DgOps from "../../documentGraph/core/impl/dg.js";
 import { applyChanges } from "../../documentGraph/core/changeLog/changeLogImpl.js";
+import * as DgOps from "../../documentGraph/core/impl/dg.js";
 import type {
 	DgSlice,
 	DgChangeLog,
@@ -45,6 +44,7 @@ import type {
 	DocumentGraph,
 	DgChangeLogSlice
 } from "../../documentGraph/core/index.js";
+import { CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
 
 import { type CdmData, createEmptyCdmData } from "./cdmData.js";
 import { setValuesOfGroupInstance } from "./setValuesOfGroupInstance.js";

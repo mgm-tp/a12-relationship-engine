@@ -154,6 +154,24 @@ const SCDM_ENTRIES: readonly LeafEntry[] = [
 
 const STANDALONE_DESCRIPTOR = { section: "Relationships", feature: "Standalone", model: "Product" };
 
+const CUSTOMIZATION_ENTRIES: readonly LeafEntry[] = [
+	{
+		id: "menu.relationships.customization.cdm",
+		labelKey: "application.menu.customization.cdm",
+		descriptor: { section: "CustomizationExamples", model: "BusinessPartnerCDM", module: "CustomizationCDM" }
+	},
+	{
+		id: "menu.relationships.customization.ncdm",
+		labelKey: "application.menu.customization.ncdm",
+		descriptor: { section: "CustomizationExamples", model: "BusinessPartner-document", module: "CustomizationNonCDM" }
+	},
+	{
+		id: "menu.relationships.customization.parentField",
+		labelKey: "application.menu.customization.parentField",
+		descriptor: { section: "CustomizationExamples", model: "Product", module: "CustomizationParentField" }
+	}
+];
+
 export const MainMenuModule: DynamicConfiguration = {
 	id: "MainMenu",
 	menus: (state) => [
@@ -187,6 +205,11 @@ export const MainMenuModule: DynamicConfiguration = {
 					id: "menu.relationships.scdm",
 					label: { key: "application.menu.scdm.label" },
 					children: SCDM_ENTRIES.map((entry) => leaf(state, entry))
+				},
+				{
+					id: "menu.relationships.customization",
+					label: { key: "application.menu.customization.label" },
+					children: CUSTOMIZATION_ENTRIES.map((entry) => leaf(state, entry))
 				}
 			]
 		}

@@ -17,7 +17,7 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 = State Management
 
-The runtime state of the Relationship Engine is split across a small number of data holders. For the current stage, most of them are internal, only a few extension points are allowed. However, it is expected that more will be opened up in the official release.
+The runtime state of the Relationship Engine is split across a small number of data holders. Most of the underlying data holder shapes remain internal, but a set of selector namespaces (`ChangelogSelectors`, `LinkSelectors`, `UiStateSelectors`, `DocumentSelectors`, `DropdownSelectors`, `ModelSelectors`) and the `Changelog.Change` base interface are published as extension points; see <<_public_selectors,Public selectors>> below. It is expected that more will be opened up in the official release.
 
 == Data holders
 
@@ -26,8 +26,8 @@ Per activity the Relationship Engine creates the following data holders:
 Changelog data holder::
 Append-only log of changes the activity has accumulated since it was opened, plus a checkpoint stack used by detached repeat groups and similar transactional flows. This is the single source of truth for "what has changed".
 
-Document Graph data holder (Composed Document Model only)::
-Immutable snapshot of the Composed Document Model tree, that is the documents and links reachable from the Composed Document Model root, plus link documents. Each new changelog entry is folded into a new Document Graph instance via a pure transformation. Activities outside Composed Document Model do not have a Document Graph.
+Document Graph data holder::
+Immutable snapshot of the documents and links reachable from the activity root. Each new changelog entry is folded into a new Document Graph instance via a pure transformation. Composed Document Model activities carry the full CDM tree including child documents and link documents; non-CDM activities carry a simplified graph of the root document and its direct links.
 
 Selected items instance and available items instance data holders::
 One per Relationship UI Model. They hold the Overview Engine shaped data the panes render. The Relationship Engine owns their loading; Overview Engine renders from them.
@@ -36,6 +36,46 @@ Dropdown selection data holder::
 One per Dropdown Relationship UI Model. Holds candidate sets and the current selection.
 
 Selectors expose this state to the view layer. The important ones to know about by name are the *effective changes* selector (deduplicated changes used by the save path), the *drafting document* and *drafting link* selectors (see below), the *link target lifecycle* selector (drives badges and the inherited-row enforcement), and the *selecting document entries* selector (drives the runtime extension of the selected items pane query).
+
+[#_public_selectors]
+== Public selectors
+
+Most of the selectors described in this chapter are read through six published namespaces. Each is `@experimental`: the shape may still change, but the namespaces themselves are part of the public surface and safe to build on.
+
+ChangelogSelectors::
+Reads the changelog data holder. Essentials: `ChangelogSelectors.changes(activityId)` for the raw entries, and `ChangelogSelectors.effectiveChanges(activityId)` for the deduplicated view used at save time. For restore-recovery, `ChangelogSelectors.deletedLink(activityId, linkId)` and `deletedLinkByParticipants(activityId, params)` inspect a deleted link's changelog history and report whether the link is recoverable (with its last-known `linkRef`/`linkDocument`) or currently existing; they return `undefined` when nothing is restorable -- no matching lifecycle entry, or a deletion whose last-known document predates this activity's changelog.
+
+LinkSelectors::
+Resolves links from the Document Graph. Essentials: `LinkSelectors.link(activityId, linkId)` for a by-id lookup and `LinkSelectors.linkByParticipants(activityId, params)` to resolve a link between two known entity participants; both return a `[linkRef, linkDocument]` tuple. `LinkSelectors.links(activityId, sourceDocRef?, relationshipName?, targetRole?)` is the enumeration counterpart: each filter is independent and optional, omitting all of them enumerates every link of the activity, and it returns an array of the same `[linkRef, linkDocument]` tuple in unnormalized entity order.
+
+UiStateSelectors::
+Reads the Relationship Engine UI state slice. Essential: `UiStateSelectors.dialog(activityId)`, which exposes the currently open dialog.
+
+DocumentSelectors::
+Resolves documents from the Document Graph. Essential: `DocumentSelectors.document(activityId, docRef)`, which returns the live document object for a given docRef. `DocumentSelectors.documents(activityId, sourceDocRef, relationshipName?, targetRole?)` is the optionally-filtered neighbour read: it returns the deduplicated documents on the other end of the anchor document's links (one anchor document per call, `sourceDocRef` required, the anchor itself never included), narrowable by relationship and/or target role.
+
+`LinkSelectors` and `DocumentSelectors` reads answer from the Document Graph only -- they never consult the changelog. A consumer that also needs changelog-tracked data, such as a deleted link's recovery outcome, calls `ChangelogSelectors` separately and joins the two results itself.
+
+DropdownSelectors::
+Resolves the candidate and selected items of a `DropDownSelection` UI component. Essential: `DropdownSelectors.availableItems(activityId, sourceDocRef, relationshipName, targetRole)`, which resolves the candidate set.
++
+[NOTE]
+====
+This selector resolves the dropdown instance by the `(sourceDocRef, relationshipName, targetRole)` triple. If an activity's form defines two `DropDownSelection` UI models that share the same relationship, role and source document -- for example, two separate dropdowns bound to the same relationship under the same nested-repeat instance -- the triple does not disambiguate between them, and the selector matches the first one found. This is a known, accepted limitation, not a bug to be fixed here: the Dual Pane and Table List selector paths carry the identical structural limitation, and modelling two UI models against the same relationship and role is itself discouraged.
+====
+
+QueryVariableSelectors::
+Read resolved query variable values resolved by the runtime, only resolved to the root document model.
+
+ModelSelectors::
+Resolves model-derived facts about an activity: form, document, query, relationship and UI models from its static model configuration -- the deployed model graph and the models it references -- rather than the content of any change made to a document during this session. Essentials: `ModelSelectors.isCdmActivity(activityId)` reports whether an activity uses a Composed Document Model; `ModelSelectors.relationshipModel(relationshipName)` resolves a relationship model by name; `ModelSelectors.uiModels(activityId)` resolves the relationship UI models referenced from an activity's form model. `ModelSelectors.linkDocumentModelName(relationshipModelId)` resolves the link document model declared by a relationship model in the static model configuration; it does not reflect the model name of an already-loaded link document, so it should not be read as describing a specific loaded document.
+
+QueryVariableSelectors::
+Resolves the `${DocumentModelName, [/field/path]}` placeholders a Query Model carries. `QueryVariableSelectors.values(activityId, descriptor)` reports what a data holder's own placeholders resolve to right now, so an application can compare it against the values it loaded a list with. This read joins model state with document state, which is why it sits outside `ModelSelectors`. See <<_query_variables,Query Variables>>.
+
+`Changelog.Change` is published as a base interface rather than a union of the concrete change kinds; narrowing to a specific kind is done through a per-kind `isInstance` type guard namespace.
+
+For the full method list, parameter types, and return shapes of each namespace, see the generated API reference: link:../assets/generated/typedoc/index.html[TypeDoc reference].
 
 == The changelog as a single source of truth
 
@@ -47,10 +87,8 @@ Every change starts as a changelog entry. The change kinds are:
 * *Link added* and *link deleted*, the structural relationship changes. Available both in Composed Document Model activities and outside them.
 * *Link document changed*, a field-level update or a wholesale replacement of a link document.
 * *Document added* and *document changed*, that is drafting a new child document and editing a field on an existing Composed Document Model document. Available in Composed Document Model activities only.
-* *CDM root computed*, a transient cache of the most recent SCDM computation result.
-* *Sub-document-graph added*, a transient cache of a sub-document-graph slice fetched for a freshly-added link.
 
-The two transient kinds are excluded from the deduplicated effective-changes view used at save time, but they participate in changelog seeding so that downstream replays remain synchronous.
+Beyond these five public kinds, the engine also records a small number of internal, transient entries used to cache intermediate computation results. They are excluded from the deduplicated effective-changes view used at save time, but they participate in changelog seeding so that downstream replays remain synchronous.
 
 Each entry carries an optional `inherited` flag. Inherited entries appear in a child activity that was seeded from a parent, or via the Parent Link Descriptor protocol described below; they apply to the Document Graph normally so the child sees the link or document, but they are filtered out of the merge path back into the parent. The single exception is the Parent Link Descriptor's injected `linkAdded`, which is kept because it represents the child's own parent-facing relationship and must be persisted.
 
@@ -59,6 +97,26 @@ Each entry carries an optional `inherited` flag. Inherited entries appear in a c
 The Document Graph is an immutable structure: documents indexed by their document reference, links indexed by their link id, and a per-document index of which links touch each document. A monotonically increasing index records how many changelog entries have been applied to produce the current snapshot.
 
 Each application of a changelog entry returns a fresh Document Graph instance. This is what makes selectors cheap: structural sharing keeps unchanged sub-trees identical by reference, so React re-renders are scoped to what actually changed.
+
+[#_source_document_identity]
+== Source document identity
+
+Selected items and available items data holders, and the dropdown selection data holder, each carry a `sourceEntity` slice: the docRef of the document that "owns" this holder's relationship instance -- the document whose `linkAdded`/`linkDeleted` entries and candidate query this holder's data is scoped to. Outside Composed Document Model repeats there is exactly one candidate (the activity root or, for a child activity, the document the Relationship UI Model is embedded in), so resolution is trivial. Under nested Composed Document Model repeats -- for example a repeated "contract" document that itself contains a repeated "address" sub-document, each with its own relationship instance -- more than one document can structurally qualify, and the engine must pick the one that actually corresponds to the row the user is interacting with.
+
+The engine resolves this with three strategies, tried in order, each falling through to the next when it cannot produce a single unambiguous answer:
+
+. *Nested-repeat chain anchoring*: each ancestor level of the data holder's own position in the form, outermost to innermost, must resolve to exactly one document; the innermost resolution wins. Any ambiguous level aborts the strategy entirely -- an ambiguous inner repeat does not fall back to a unique outer ancestor.
+. *Composed Document Model hierarchy walk*: when the chain walk alone cannot disambiguate, resolves via the CDM document hierarchy, following the chain of `groupRef` values through multiple levels of nesting to find the structurally correct ancestor document.
+. *Global link scan*: a final, more permissive scan of every link in the Document Graph matching the relationship and source role, preferring a candidate anchored by one of the ancestor `groupRef`s over any other reachable-from-root candidate; if none of the reachable candidates match an ancestor `groupRef`, it retains a legacy first-reachable tier, and, failing that, an even older first-match-regardless-of-reachability tier kept for backward compatibility.
+
+The fixed inner lookups no longer guess: given a single `groupRef`, they either resolve to exactly one document or report ambiguity, they never arbitrary-pick among ties. But the *overall* resolver is not a hard undefined-on-failure contract -- when all three strategies fail to produce a candidate, it falls back to the caller-supplied `fallbackDocRef` (in practice the previously-resolved source, or ultimately the activity root), and Strategy 3 itself retains the legacy first-match tier described above as its last resort before that fallback. The source is only genuinely unresolved (`null`/`undefined` observable to consumers) when no anchor exists at all yet, for example before the form model has finished loading. Callers should still treat that genuinely-unresolved case as "not yet known" and widen or defer their own logic accordingly (see the `lifecycleStatesByDoc` contract below for the concrete caller-facing pattern). This is conceptual documentation; for the algorithms themselves see `store/internal/selectors/sourceEntity/` in the package source (`resolvedDocRef.ts`, `formModelLookup.ts`, `cdmHierarchy.ts`, `groupRefLookup.ts`, `linkScan.ts`).
+
+Two public shapes surface this resolved source to consumers:
+
+* `DropDownItem.sourceDocRef` (optional, `@experimental`) -- on each candidate item returned by the dropdown selectors, this is the source document the item's relationship was resolved against. It is always the holder's own resolved source, because the dropdown selectors resolve no holder at all while its source is unresolved.
+* `DropDownNG.Props.sourceDocRef` (required) -- a custom replacement for the default `DropDownNG` component must supply the source docRef its instance is anchored to; the component uses it to scope both the candidate query and the lifecycle/inherited-row filtering described below. This is a required-shape addition to an `@experimental` prop interface, permitted under the `@experimental` breaking-change policy (see `0450-breaking-change-management.adoc`).
+
+The *link target lifecycle* selector (`ChangelogSelectors.lifecycleStatesByDoc` / `lifecycleStatesByLink`) and `addedLinks` follow the same `sourceDocRef` contract: `sourceDocRef` is the second positional parameter of these selectors, and passing `undefined` deliberately widens matching to every link of the given relationship and role across the whole activity -- a legitimate, activity-wide aggregation available at the selector level. All new-architecture pane components (`DualPaneNG`, `TableListNG`, and the Overview Engine wrapper used by the link pane, including its badge counter) resolve and pass their own holder's source when calling these selectors, so in practice the activity-wide form is a selector-level contract with no remaining new-architecture view consumer that omits it; a custom view component is expected to do the same (see the Inherited links section of <<_view_customization,View Customization>>). The already-linked-candidates lookup used by the available items pane (`useAlreadyLinkedDocRefs`) resolves its own holder source the same way, but does *not* follow the widen-on-`undefined` contract above: when the source is unresolved it fails safe with an empty set rather than scanning activity-wide, because under sibling Composed Document Model repeats an unresolved pane must never inherit a resolved sibling's already-linked targets and grey out otherwise-valid candidates. The set self-heals to the correctly-scoped result once the source resolves.
 
 == Reflecting the changelog in the selected items pane
 

@@ -1,6 +1,6 @@
 {
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-core",
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"type": "module",
 	"sideEffects": false,
 	"description": "Relationship Engine & CDM",
@@ -28,12 +28,14 @@
 		"THIRD_PARTY_NOTICES"
 	],
 	"scripts": {
-		"test": "pnpm --sequential \"/test:/\"",
+		"test": "pnpm --sequential \"/^test:(api|unit)$/\"",
 		"test:api": "api-extractor run",
-		"test:unit": "vitest --run",
+		"test:unit": "pnpm --sequential \"/^test:unit:/\"",
+		"test:unit:legacy": "vitest --run --config vitest.config.legacy.js",
+		"test:unit:new": "vitest --run --config vitest.config.newarch.js",
 		"update": "pnpm \"/update:/\"",
 		"update:api": "pnpm test:api --local",
-		"update:unit": "pnpm test:unit --update"
+		"update:unit": "vitest --run --update"
 	},
 	"dependencies": {
 		"fast-deep-equal": "^3.1.3",
@@ -106,11 +108,5 @@
 		"typescript": "catalog:libs",
 		"vite": "catalog:devLibs",
 		"vitest": "catalog:devLibs"
-	},
-	"lint-staged": {
-		"*.{ts,tsx}": [
-			"prettier --write",
-			"eslint --fix"
-		]
 	}
 }

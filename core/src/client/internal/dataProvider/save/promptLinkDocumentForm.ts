@@ -34,7 +34,7 @@ import { put, race, take, select, type SagaGenerator } from "typed-redux-saga";
 
 import { ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import type { Changelog } from "../../../../store/index.js";
+import { Changelog } from "../../../../store/index.js";
 import { ModelSelectors } from "../../../../store/index.js";
 import { ThumbnailSelectors } from "../../../../store/index.js";
 import { buildOpenLinkFormAction } from "../../../../store/index.js";
@@ -96,14 +96,14 @@ function* promptSingleLinkDocument(
 		return "confirmed";
 	}
 
-	const linkFormModels = yield* select(ModelSelectors.linkFormModels(activityId, dataHolder.descriptor));
+	const linkFormModel = yield* select(ModelSelectors.linkFormModel(activityId, dataHolder.descriptor));
 
-	if (!linkFormModels) {
+	if (!linkFormModel) {
 		// No link form configured for this relationship — skip.
 		return "confirmed";
 	}
 
-	const { formModel, documentModel } = linkFormModels;
+	const { formModel, documentModel } = linkFormModel;
 
 	const sourceRole = dataHolder.slices.sourceEntity.role;
 	const sourceEntity = entry.linkRef.linkDescriptor.entities.find((e) => e.role === sourceRole);
@@ -157,7 +157,7 @@ function* promptSingleLinkDocument(
 			(a: unknown) =>
 				RelationshipEngineActions.Commands.addChangeLog.match(a) &&
 				a.payload.activityId === activityId &&
-				a.payload.change.kind === "linkDocChanged" &&
+				Changelog.LinkDocChanged.isInstance(a.payload.change) &&
 				a.payload.change.linkId === entry.linkId
 		),
 		cancelled: take((a: unknown) => ActivityActions.cancel.match(a) && a.payload.activityId === childActivityId)

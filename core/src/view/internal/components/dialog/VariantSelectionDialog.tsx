@@ -31,12 +31,12 @@
  */
 
 import * as React from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useMemo, useContext, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import { ModelSelectors } from "@com.mgmtp.a12.client/client-core";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import { VariantSelection, defaultVariantSelectionMapper } from "@com.mgmtp.a12.client/client-core/heterogeneity";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	Icon,
 	ModalOverlay,

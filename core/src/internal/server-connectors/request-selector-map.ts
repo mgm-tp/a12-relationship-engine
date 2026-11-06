@@ -47,10 +47,10 @@ import type {
 import { RequestBuilder } from "./requestBuilder.js";
 
 /**
- * @experimental Be aware that the API might be changed even in a minor release.
- *
  * Map of request selector factories that can be customized.
  * When customizing, always spread the default factories.
+ * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+ * @legacy
  */
 export interface RequestSelectorMap {
 	/** Build a request to load relationship candidates. */
@@ -76,12 +76,24 @@ export interface RequestSelectorMap {
 	) => Selector<RelationshipJsonRpc2request.DeleteLinkJsonRpc2request>;
 }
 
+/**
+ * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+ * @legacy
+ */
 export namespace RequestSelectorMap {
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface BaseConfig {
 		id: string;
 		activityId: string;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface LoadCandidatesConfig extends BaseConfig {
 		targetDocumentModel: string;
 		paging: Query.Paging;
@@ -92,6 +104,10 @@ export namespace RequestSelectorMap {
 		exclude?: boolean;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface LoadLinksConfig extends BaseConfig {
 		targetDocumentModel: string;
 		paging: Query.Paging;
@@ -102,6 +118,10 @@ export namespace RequestSelectorMap {
 		exclude?: boolean;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface LoadDocumentGraphConfig extends BaseConfig {
 		targetDocumentModel: string;
 		fields?: string[];
@@ -109,35 +129,63 @@ export namespace RequestSelectorMap {
 		paging: Query.Paging;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface AddDocumentConfig extends BaseConfig {
 		modelId: string;
 		document: object;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface ModifyDocumentConfig extends BaseConfig {
 		docRef: string;
 		document: object;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface DeleteDocumentConfig extends BaseConfig {
 		docRef: string;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface AddLinkConfig extends BaseConfig {
 		linkRef: Relationship.LinkRef;
 		linkDocument?: object;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface ModifyLinkConfig extends BaseConfig {
 		linkRef: Relationship.LinkRef;
 		linkDocument?: object;
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+	 * @legacy
+	 */
 	export interface DeleteLinkConfig extends BaseConfig {
 		linkRef: Relationship.LinkRef;
 	}
 }
 
+/**
+ * @deprecated Use the new architecture's `RequestSelectorMapNG` instead.
+ * @legacy
+ */
 export const DefaultRequestSelectorMap: RequestSelectorMap = {
 	loadCandidates: (config) => () => {
 		const { id, targetDocumentModel, paging, constraint, sort, links, fields, exclude } = config;

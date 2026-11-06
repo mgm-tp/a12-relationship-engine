@@ -30,16 +30,22 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { call, select, type SagaGenerator } from "typed-redux-saga";
+import { call, put, select, type SagaGenerator } from "typed-redux-saga";
 
-import { LocaleSelectors, type DataProvider } from "@com.mgmtp.a12.client/client-core";
+import { ActivitySelectors, LocaleSelectors, type DataProvider } from "@com.mgmtp.a12.client/client-core";
 
-import type { RequestSelectorMap as RERequestSelectorMap } from "../../requestSelectorMap.js";
+import { reportRelationshipServerErrors } from "../../../../store/internal/sagas/helpers/reportRelationshipServerErrors.js";
+import {
+	correlateLinkRequests,
+	toRelationshipServerErrors
+} from "../../../../store/internal/utils/toRelationshipServerErrors.js";
+import type { RequestSelectorMapNG as RERequestSelectorMap } from "../../requestSelectorMap.js";
 
-import type { SaveState } from "./types.js";
+import { resolveSavedRootDocRef } from "./documentResolvers.js";
 import { finalizeSave } from "./finalizeSave.js";
-import { extractDocRef } from "./documentResolvers.js";
 import { buildLinkRequests, dispatchSaveRequests, buildDocumentRequests } from "./saveRequestBuilders.js";
+import type { SaveState } from "./types.js";
+import { wrapIfServerError } from "./wrapIfServerError.js";
 
 export function* handlePersistSave(
 	params: DataProvider.SaveConfig,
@@ -61,16 +67,40 @@ export function* handlePersistSave(
 		docRefPlaceholders,
 		requestSelectorMap
 	);
-	// Order is load-bearing: child documents must be created in DS before the link that references
-	// them. When a parent engine opens a child RE activity, the parent row already exists;
-	// the constraint here is that a newly-created child document (docAdded) must arrive before
-	// its linkAdded request so DataServices can resolve the link entity references.
+	// Order is load-bearing: a newly-created child document's docAdded must precede its linkAdded
+	// so DataServices can resolve the link's entity references.
 	const requests = [...documentRequests, ...linkRequests];
+	const activityDescriptor = yield* select(
+		ActivitySelectors.activityPropById(saveState.activityId, (a) => a.descriptor)
+	);
 	let instance: string | undefined;
 
 	if (requests.length > 0) {
-		const responses = yield* call(dispatchSaveRequests, locale.language, requests);
-		instance = extractDocRef(requests, responses);
+		let responses: unknown[];
+
+		try {
+			responses = yield* call(dispatchSaveRequests, locale.language, requests);
+		} catch (error) {
+			const shown = yield* call(
+				reportRelationshipServerErrors,
+				saveState.activityId,
+				toRelationshipServerErrors(
+					error,
+					correlateLinkRequests(requests, activityDescriptor?.instance),
+					locale.language
+				)
+			);
+
+			if (shown) {
+				yield* put(params.details.saving.failed({}));
+			} else {
+				yield* put(params.details.saving.failed(wrapIfServerError(error) as object));
+			}
+
+			return;
+		}
+
+		instance = resolveSavedRootDocRef(docRefPlaceholders, responses, activityDescriptor?.instance);
 	}
 
 	yield* call(finalizeSave, params, saveState.activityId, {

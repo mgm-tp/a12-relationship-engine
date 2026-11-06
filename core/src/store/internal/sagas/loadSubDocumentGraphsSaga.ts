@@ -35,9 +35,9 @@ import { put, takeEvery, type SagaGenerator } from "typed-redux-saga";
 import { ActivityActions } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { RelationshipEngineActions } from "../actions.js";
 // eslint-disable-next-line no-restricted-imports
 import type { LoadSubDocumentGraphPayload } from "../../../client/internal/dataProvider/load/LoadSubDocumentGraphHandler.js";
+import { RelationshipEngineActions } from "../actions.js";
 
 export function* loadSubDocumentGraphsSaga(): SagaGenerator<void> {
 	yield* takeEvery(

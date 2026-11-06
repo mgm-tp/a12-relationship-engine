@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Category-form",
 		"modelType": "form",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.3.0",
 		"locales": [
 			{
 				"code": "en"
@@ -24,7 +24,7 @@
 		"annotations": [
 			{
 				"name": "bindingConfiguration",
-				"value": "[{\"type\":\"relationship\",\"details\":{\"name\":\"CategoryCategory-UiConfig-1\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"CategoryCategory\",\"targetRole\":\"ParentCategory\",\"components\":[{\"name\":\"DropDownSelection\",\"models\":[{\"name\":\"Category_Category_AvailableItemsOverview\",\"use\":\"candidate\"},{\"name\":\"Category_Parent_Category_SelectedItemsOverview\",\"use\":\"link\"}]}]},\"elementId\":\"customscreenelement_7b217\"},{\"type\":\"relationship\",\"details\":{\"name\":\"Sub Categories\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"CategoryCategory\",\"targetRole\":\"ChildCategory\",\"components\":[{\"id\":\"98af43\",\"name\":\"DualPaneSelection\",\"candidatePageSize\":20,\"models\":[{\"name\":\"Category_Child_Category_SelectedItemsOverview\",\"use\":\"link\"},{\"name\":\"Category_Category_AvailableItemsOverview\",\"use\":\"candidate\"}]}]},\"elementId\":\"section-d67f6\"}]"
+				"value": "[{\"type\":\"relationship\",\"details\":{\"name\":\"Sub Categories\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"CategoryCategory\",\"targetRole\":\"ChildCategory\",\"components\":[{\"id\":\"98af43\",\"name\":\"DualPaneSelection\",\"candidatePageSize\":20,\"models\":[{\"name\":\"Category_Child_Category_SelectedItemsOverview\",\"use\":\"link\"},{\"name\":\"Category_Category_AvailableItemsOverview\",\"use\":\"candidate\"}]}]},\"elementId\":\"section-d67f6\"},{\"type\":\"relationship\",\"details\":{\"name\":\"Parent Categories\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"CategoryCategory\",\"targetRole\":\"ParentCategory\",\"components\":[{\"id\":\"c48e21\",\"name\":\"DualPaneSelection\",\"candidatePageSize\":20,\"models\":[{\"name\":\"Category_Parent_Category_SelectedItemsOverview\",\"use\":\"link\"},{\"name\":\"Category_Category_AvailableItemsOverview\",\"use\":\"candidate\"}]}]},\"elementId\":\"section-b91a4\"}]"
 			}
 		],
 		"modelReferences": [
@@ -52,12 +52,12 @@
 			{
 				"purpose": "relationship-ui",
 				"modelType": "relationship-ui",
-				"reference": "Category-form-binding-CategoryCategory-UiConfig-1_RuM"
+				"reference": "Category-form-binding-Sub-Categories_RuM"
 			},
 			{
 				"purpose": "relationship-ui",
 				"modelType": "relationship-ui",
-				"reference": "Category-form-binding-Sub-Categories_RuM"
+				"reference": "Category-form-binding-Parent-Categories_RuM"
 			}
 		]
 	},
@@ -176,7 +176,7 @@
 						"id": "controlgrid-1ad37",
 						"name": "cg-1",
 						"layout": {
-							"lg": "12"
+							"lg": "6-6"
 						},
 						"row": [
 							{
@@ -188,31 +188,26 @@
 										"type": "Control",
 										"id": "control-d161c",
 										"elementRef": "F1"
-									}
-								]
-							}
-						],
-						"verticalAlignment": "BOTTOM"
-					},
-					{
-						"type": "CustomScreenElement",
-						"id": "customscreenelement_7b217",
-						"name": "CategoryCategory-UiConfig-1",
-						"reference": "Category-form-binding-CategoryCategory-UiConfig-1_RuM"
-					},
-					{
-						"type": "ControlGrid",
-						"id": "controlgrid_fbe6c",
-						"name": "cg-2",
-						"row": [
-							{
-								"type": "Row",
-								"id": "row-a6d65",
-								"cell": [
+									},
 									{
 										"type": "Control",
-										"id": "control-a3d5e",
-										"elementRef": "F1"
+										"id": "control-cat-types",
+										"label": {
+											"type": "Multilingual",
+											"multilingualText": {
+												"text": [
+													{
+														"locale": "de",
+														"text": "Akzeptierte Produktarten"
+													},
+													{
+														"locale": "en",
+														"text": "Accepted Product Types"
+													}
+												]
+											}
+										},
+										"elementRef": "group_ctypes1"
 									}
 								]
 							}
@@ -224,11 +219,28 @@
 						"id": "section-d67f6",
 						"name": "Sub Categories",
 						"reference": "Category-form-binding-Sub-Categories_RuM"
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-b91a4",
+						"name": "Parent Categories",
+						"reference": "Category-form-binding-Parent-Categories_RuM"
 					}
 				]
 			}
 		],
-		"fieldConfiguration": {},
+		"fieldConfiguration": {
+			"field": [
+				{
+					"initialValue": "Initial Category Name",
+					"elementRef": "F1"
+				},
+				{
+					"exposition": "FULL",
+					"elementRef": "group_ctypes1"
+				}
+			]
+		},
 		"groupConfiguration": {},
 		"defaults": {}
 	}

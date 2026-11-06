@@ -36,24 +36,24 @@
  * @experimental
  */
 
-import { Model } from "@com.mgmtp.a12.client/client-core";
 import type { Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
-import type { DocumentModel, Document as KernelDocument } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { Model } from "@com.mgmtp.a12.client/client-core";
 import type {
 	ModelGraph,
 	DocumentJsonRpc2Request,
 	RelationshipJsonRpc2request,
 	Relationship as RelationshipServerApi
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { DocumentModel, Document as KernelDocument } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import type { Relationship } from "../../relationship/index.js";
-import { A12InternalConstants } from "../../shared/constants.js";
-import { assertObject, assertUnreachable } from "../../shared/assertion.js";
 import { DocumentProcessors } from "../../relationship/platform/document-processor.js";
-import type { RequestSelectorMap } from "../../server-connectors/request-selector-map.js";
-import type { EffectiveChangeList } from "../cdd/core/effectiveChanges/toEffectiveChanges.js";
 import { getDocumentModelOfSuperType } from "../../relationship/platform/getDocumentModelOfSuperType.js";
+import type { RequestSelectorMap } from "../../server-connectors/request-selector-map.js";
+import { assertObject, assertUnreachable } from "../../shared/assertion.js";
+import { A12InternalConstants } from "../../shared/constants.js";
 import type { DocumentWithMutationMetadata } from "../cdd/core/effectiveChanges/documentsWithMetaData.js";
+import type { EffectiveChangeList } from "../cdd/core/effectiveChanges/toEffectiveChanges.js";
 
 const UNDERSCORE_REGEX = new RegExp("_", "g");
 const HYPHEN_REGEX = new RegExp("-", "g");

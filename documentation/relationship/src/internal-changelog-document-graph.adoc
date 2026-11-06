@@ -29,13 +29,13 @@ This document is the long-form companion to the State Management chapter. It enu
 The change kinds carried by the changelog are:
 
 `linkAdded`::
-A new relationship link. Carries the link id, the link reference (relationship model + entities), and optionally an embedded link document. When the affected SelectedItemsOverview uses `exclude: true` (i.e. the relationship has `duplicatesAllowed: true`), the entry additionally captures a snapshot of the target document and its model name; this snapshot powers the drafting-link row, since the standard query-extension path is voided in exclude mode.
+A new relationship link. Carries the link id, the link reference (relationship model + entities), and optionally an embedded link document. The entry can additionally carry a snapshot of the target document and its model name, which powers the drafting-link row: captured directly when the affected SelectedItemsOverview uses `exclude: true` (i.e. the relationship has `duplicatesAllowed: true`), since the standard query-extension path is voided in exclude mode; for an inherited parent link in exclude mode where no snapshot was captured, the `draftingLinks` selector instead falls back at read time to the `"loaded"` Document Graph node for the target so its Selected-Items row can still render, without mutating the changelog entry itself.
 
 `linkDeleted`::
-Removal of an existing link. Carries the link id and link reference.
+Removal of an existing link. Carries the link id, the link reference, and optionally the link's document as captured from the Document Graph at deletion time so the deletion can be undone.
 
 `linkDocChanged`::
-A field-level update or wholesale replacement of a link document. Carries the link id, link reference, and either a path / value pair for a field update or a complete `linkDocument` for a replacement.
+A field-level update or wholesale replacement of a link document. Carries the link id, link reference, a required `documentModelName`, and either a path / value pair for a field update or a complete `linkDocument` for a replacement. For a replacement, the change's `documentModelName` is authoritative for the resulting Document Graph node's model identity — it overrides whatever model name the previously loaded node carried.
 
 `docAdded`::
 A drafting child document created locally. CDM only. Carries the document reference, the document body, and the document model name.
@@ -71,8 +71,16 @@ The save path does not use the raw changelog. The `effectiveChanges` selector co
 * a `docAdded` overrides any subsequent `docChanged` for the same document — at save time the document is read in full from the live Document Graph;
 * a `linkAdded` followed by `linkDocChanged` entries for the same link collapses into a single `linkAdded` carrying the final link document;
 * a `linkAdded` followed by `linkDeleted` for the same link is neutralised and removed from the result;
-* a `linkDeleted` followed by a fresh `linkAdded` for the same link is preserved as both — a delete-then-add rather than a no-op;
-* the resulting list is ordered deletions, modifications, additions per source document.
+* a `linkDeleted` followed by a fresh `linkAdded` for the same link is preserved as both — a delete-then-add rather than a no-op; if that `linkAdded` is followed by one or more further `linkAdded` entries for the same link, only the final addition survives and the captured deletion is not resurrected;
+* the resulting list is ordered globally: all deletions, then all modifications, then all
+  additions, tie-broken deterministically by a per-link entity group key (the lexicographic-minimum
+  entity docRef of the link) and then by original changelog index; this in particular guarantees the
+  deletions-before-additions ordering
+  for any set of changes sharing a source document. The sort key is priority-primary rather than
+  source-group-primary because no persisted link request depends on another link request's result,
+  and all document requests are already emitted before all link requests at save time
+  (`handlePersistSave.ts`), so hoisting every deletion ahead of every addition globally is safe and
+  strictly stronger than a per-source-only guarantee.
 
 The transient `cdmRootComputed` and `subDocumentGraphAdded` entries fall through the `default` case and are silently dropped.
 
@@ -82,7 +90,21 @@ A checkpoint stack supports transactional scopes — most importantly Form Engin
 
 * `pushChangelogCheckpoint` records the current change count under a scope id.
 * `resolveChangelogCheckpoint` with `outcome: "commit"` pops the checkpoint without changing the changelog body.
-* `resolveChangelogCheckpoint` with `outcome: "rollback"` trims `changes` back to the recorded count, then replays the trimmed list through `applyChange` starting from the pristine baseline `initialDocumentGraph` captured at load time. The replay is purely synchronous, so any sub-document-graph slices needed during the replay must already be cached in the trimmed changelog as `subDocumentGraphAdded` entries.
+* `resolveChangelogCheckpoint` with `outcome: "rollback"` trims `changes` back to the recorded count. `changeCount` is a raw index into the same array `subDocumentGraphAdded` fragments are appended to (see below), so a fragment fetched while a checkpoint is open would otherwise sit above the boundary and be dropped even though the `linkAdded` that triggered it survives the trim — the fix is that `subDocumentGraphAdded` entries are trim-immune: any such entry above the boundary is re-appended after the trimmed list before replay. A fragment is a self-contained additive merge (it needs neither `modelsInScene` nor `modelGraph` to replay), so trim-immunity itself is safe. The resulting sequence — trimmed changes followed by any re-appended fragments — then replays through `applyChange` starting from the pristine baseline `initialDocumentGraph` captured at load time, which itself is never touched by this mechanism.
++
+When the `linkAdded` that connected a fragment's anchor document to the rest of the graph is itself trimmed away, the fragment's document/link content becomes an orphan. It stays present in `documents.byDocRef` / `links.byId`, but is no longer reachable from the root.
++
+That orphan is genuinely invisible to the CDD projection: legacy `toCdd` traverses only via `links.linkIdsByDocId` starting at the root. The one non-traversal read, `getCddDoc`'s fixed `CDD_DOC_REF` key, cannot be polluted, because `mergeDocumentsExcludingRoot` skips that exact key. It is likewise invisible to every root-anchored selector (`isReachableFromRoot`'s three call sites: `parent.ts`, `groupRefLookup.ts`, `linkScan.ts`).
++
+It is *not* invisible everywhere. `alreadyLinkedDocRefs()`, `links()`, `linkByLinkDocRef()`, `linkByParticipants()`, and `OEDataGraphUtils.patchLinkDocuments()` all scan the raw maps with no reachability filter.
++
+Of these, `alreadyLinkedDocRefs()`'s unresolved-`sourceDocRef` scan is the only user-visible exposure today. An open edit modal or detached repeat row that links an existing (non-drafting) CDM entity, then gets cancelled, can leave that entity's orphaned sub-graph greying out a valid dropdown candidate elsewhere on the activity.
++
+This exposure is not closed by the trim-immunity mechanism itself. It is addressed by `alreadyLinkedDocRefs.ts`'s own fail-safe: when `sourceDocRef` is unresolved, the scan returns an empty set instead of widening activity-wide, so an unresolved pane never inherits a resolved sibling's already-linked targets.
++
+A second caveat: `applySubDocumentGraphAdded` merges a fragment's documents/links by overwrite, not by union, so a fragment re-appended after the trim can re-add a link that a *below-boundary* `linkDeleted` removed in the same rollback. Relative ordering among retained changes is otherwise preserved exactly; this is a semantic interaction between overwrite-merge and trim, not an ordering bug.
++
+CAUTION: Any prose describing this mechanism (PR descriptions, review replies, further documentation) must carry the same qualification — do not shorten it back to an unqualified "orphans are harmless".
 
 Both `mergeChangelog` and `resolveChangelogCheckpoint` follow the typescript-fsa async action pattern — the saga performs the work and dispatches `.done` with the pre-computed result; the reducer applies that result atomically without doing any computation of its own.
 
@@ -95,6 +117,7 @@ The flow for an interactive link add:
 . The link-lifecycle saga detects a `groupPath` on the new `linkAdded`.
 . It dispatches a `loadSubDocumentGraphs.started` action and triggers `ActivityActions.loadData` carrying a `LoadSubDocumentGraphPayload`.
 . The data provider routes the request to `LoadSubDocumentGraphHandler` ahead of any normal data-holder loading. The handler batches all required subtree fetches into one `Dispatcher.rpc` call, resolves each projection into a `SubDocumentGraphAdded` fragment, and dispatches `loadSubDocumentGraphs.done`.
+. For each subtree the handler uses a `document-graph` projection when the target document model resolves to a Composed Document Model (matching either its `modelId` or its `rootDocumentModelId`, which is then normalized to the CDM id) and a flat `document` projection otherwise; the presence of a `groupPath` does not influence this choice.
 . The reducer appends the fragments to the changelog and folds them into the Document Graph. SCDM computation and source-entity propagation then run.
 
 For child-to-parent merges and for rollbacks the cached `subDocumentGraphAdded` entries replay synchronously through `applyChange`; no RPC is issued.
@@ -104,13 +127,15 @@ For child-to-parent merges and for rollbacks the cached `subDocumentGraphAdded` 
 A CDM child activity opened from a parent activity is seeded from the parent's changelog so the child immediately sees its inherited context.
 
 . `resolveSeedFromParent` walks the activity ancestor chain to find the nearest RE ancestor.
-. It copies the parent's `changes` into the child, marking each with `inherited: true`. Any entity reference that pointed at the parent's real root is rewritten to the child's virtual `ROOT_DOC_REF` so source-entity resolution stays inside the child's slice. The reverse remap happens during merge.
+. It copies the parent's `changes` into the child, marking each with `inherited: true`. Any entity reference that pointed at the parent's real root is rewritten to the child's virtual `ROOT_DOC_REF` so source-entity resolution stays inside the child's slice. On merge, `mergeableChanges` filtering covers root-document changes and inherited entries, but a non-inherited change authored in the child against a seeded link still carries the rewritten `ROOT_DOC_REF`. `buildMergeChanges` (`handleMergeSave.ts`) closes that gap by remapping a link's entity docRefs back to the parent's real root docRef, but only for link ids the parent seed actually rewrote — proven either by a matching entity in the parent's Document Graph (`parentContext.documentGraph.links.byId[linkId]`) that references the parent's root docRef, or by an inherited sentinel changelog entry for that link id; other link ids are left untouched.
 . For CDM, the seed walks outward (BFS) from the child's target document reference to build a pruned `DocumentGraph` slice. The walk stops at links anchored on the parent root so the parent's full graph never leaks into the child.
 . The result is fed into `seedChangelog`, which replaces the child's changelog wholesale; for CDM the pruned Document Graph is installed as the initial baseline.
 
 On save, `resolveSaveState` decides between:
 
-* *merge* — the parent has an RE changelog. `mergeableChanges` filters the child's changelog: drops `cdmRootComputed`, `subDocumentGraphAdded`, root-document changes, and inherited entries (except the Parent Link Descriptor's `linkAdded`); strips the `inherited` flag from the surviving entries. `mergeChangelogSaga` appends them to the parent's changelog and replays the parent's changelog from its baseline through `applyChange` to recompute the parent's Document Graph and SCDM result.
+* *merge* — the parent has an RE changelog. `mergeableChanges` filters the child's changelog: drops `cdmRootComputed`, `subDocumentGraphAdded`, root-document changes, and inherited entries (except the Parent Link Descriptor's `linkAdded`); strips the `inherited` flag from the surviving entries. `buildMergeChanges` then applies its union discriminator to reverse-remap any seeded `ROOT_DOC_REF` sentinel back to the parent's real root docRef (see above). The `mergeChangelog.ts` data reducer (`handleMergeChangelog`) appends them to the parent's changelog, folds them into the parent's Document Graph through `applyChange`, and recomputes the parent's SCDM result.
++
+Separately, the parent-side drafting docRef for a given child is minted only once. On any later merge of that same child, `resolvePreviouslyMergedDocRef` (`handleMergeSave.ts`) recovers the previously-minted docRef from the parent's Document Graph, keyed by the child's stable `linkId`, instead of letting a fresh one be minted. It walks the parent link identified by that `linkId` to a candidate child-entity docRef, then accepts the candidate only if it is a drafting docRef, is not the shared `NEW_INSTANCE_IDENTIFIER` sentinel, and is not the parent activity's own root docRef; otherwise the caller falls back to minting a new one. This docRef-reuse mechanism is distinct from the `ROOT_DOC_REF` seed-sentinel remap described above: that remap restores a *seeded reference to the parent's root* inside a single merge's changes, while this one preserves the *identity of the child's own document* across repeated merges of the same child.
 * *persist* — the parent is non-RE (Tree Engine, master) or absent. `effectiveChanges` includes inherited entries so a Parent-Link-Descriptor-injected `linkAdded` is persisted along with the new document and its links in a single batched DataServices RPC.
 * *noop* — no effective changes.
 
@@ -121,5 +146,6 @@ If any pending `linkAdded` requires a link document but does not yet have one, `
 . *T1 — parent drafts a child.* The "Add" action emits a `docAdded` for the new child, followed by a `linkAdded` from the parent root to the new child. `applyChange` updates the parent Document Graph; the drafting-document selector emits a row.
 . *T2 — user clicks the drafting row.* The link-row middleware opens a child activity. `resolveSeedFromParent` returns the parent's reachable slice; `seedChangelog` marks every entry inherited and rewrites root references. The child Document Graph is built; the child is not dirty.
 . *T3 — user edits fields.* Each field change appends a non-inherited `docChanged` to the child's changelog. The child Document Graph is updated through `applyChange`.
-. *T4 — child saves.* `resolveSaveState` returns "merge". `mergeableChanges` strips inherited entries and emits the local `docChanged` entries with `inherited` cleared. `mergeChangelogSaga` appends them to the parent's changelog; the parent's Document Graph is recomputed by replaying its changelog from baseline.
+. *T4 — child saves.* `resolveSaveState` returns "merge". `mergeableChanges` strips inherited entries and emits the local `docChanged` entries with `inherited` cleared. The `mergeChangelog.ts` data reducer appends them to the parent's changelog and recomputes the parent's Document Graph.
 . *T5 — parent saves.* `effectiveChanges` collapses the parent's `docAdded` + the merged `docChanged` entries into one `addDocument` RPC; the document body sent to DataServices is read from the live Document Graph rather than from any individual changelog entry. `linkAdded` produces an `addLink` RPC, with the child's drafting document reference replaced by a SpEL placeholder so the server resolves it from the immediately preceding `addDocument` response. Everything is batched into a single DataServices RPC.
+. *T6 — user re-opens and re-edits the same drafting child before parent save.* Merge #1 (T4) mints docRef `R` for the child and links it under link id `L`, and the child activity ends with that merge. The next row click therefore spawns a *new* child activity carrying `instance = R` and `selectedLinkId = L`, seeded from the parent's Document Graph as in T2, so the re-opened editor shows the `R` body last merged rather than a blank form. On the next save, merge #2 recovers `R` from `L` via `resolvePreviouslyMergedDocRef` and reconciles the new edit onto the same `addDocument` for `R` instead of minting a second, orphaned drafting document.

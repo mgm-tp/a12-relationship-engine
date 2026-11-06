@@ -34,24 +34,28 @@ import { call, select, type SagaGenerator } from "typed-redux-saga";
 
 import { LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
-import { Dispatcher } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { type Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import { convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
 import { Model, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
+import { convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
+import { Dispatcher, type Query, type QueryJsonRpc2Response } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { RequestBuilder } from "../../requestBuilder.js";
-import { toDocumentGraph } from "../../toDocumentGraph.js";
-import { DocumentProcessors } from "../../documentProcessor.js";
+import { ChangelogSelectors } from "../../../../store/index.js";
+import { toCdd, ModelSelectors } from "../../../../store/index.js";
 import type { RelationshipEngineActions } from "../../../../store/index.js";
 import type { RelationshipEngineDataHolder } from "../../../../store/index.js";
-import { toCdd, ModelSelectors, ChangelogSelectors } from "../../../../store/index.js";
 import { DocumentGraph, type Changelog, isDraftingDocRef } from "../../../../store/index.js";
+import { DocumentProcessors } from "../../documentProcessor.js";
+import { RequestBuilder } from "../../requestBuilder.js";
 import {
-	type RequestSelectorMap as RERequestSelectorMap,
-	DefaultRequestSelectorMap as REDefaultRequestSelectorMap
+	type RequestSelectorMapNG as RERequestSelectorMap,
+	DefaultRequestSelectorMapNG as REDefaultRequestSelectorMap
 } from "../../requestSelectorMap.js";
+import { toDocumentGraph } from "../../toDocumentGraph.js";
+import { selectUiModelInstances } from "../utils.js";
 
-import { resolveSeedFromParent, resolveSeedChangesFromParent } from "./resolveSeedFromParent.js";
+import { buildNonCdmDocumentGraph } from "./buildNonCdmDocumentGraph.js";
+import { createInitializedDocument } from "./createInitializedDocument.js";
+import { resolveSeedFromParent } from "./resolveSeedFromParent.js";
 
 type QueryRequest = ReturnType<typeof RequestBuilder.query>;
 type ThumbnailResponse = Parameters<typeof convertThumbnailResponse>[0];
@@ -64,70 +68,6 @@ type DocumentGraphProjection = Parameters<typeof toDocumentGraph>[1];
 export interface DocumentLoadResult {
 	readonly updates: RelationshipEngineActions.Commands.UpdatedDataHolder[];
 	readonly thumbnails: Record<string, string>;
-}
-
-export function* loadDocument(
-	params: DataProvider.ProvideDataConfig,
-	defaultDataHolder: Activity.DataHolder,
-	requestSelectorMap: RERequestSelectorMap = REDefaultRequestSelectorMap
-): SagaGenerator<DocumentLoadResult> {
-	const docRef = ensureDescriptorValue(
-		defaultDataHolder.descriptor.instance,
-		"Default data holder requires an instance docRef"
-	);
-	const modelName = ensureDescriptorValue(
-		defaultDataHolder.descriptor.model,
-		"Default data holder requires a model name"
-	);
-	const documentModel = yield* select(ClientModelSelectors.modelByName(modelName, Model.isDocumentModel));
-
-	if (!documentModel) {
-		throw new Error(`Document model ${modelName} not found.`);
-	}
-
-	const initializedChangelog = yield* select(ChangelogSelectors.changelog(params.activityId));
-	const seedChanges = yield* resolveSeedChangesFromParent(
-		params.activityId,
-		docRef,
-		defaultDataHolder.descriptor.selectedLinkId
-	);
-
-	if (isDraftingDocRef(docRef)) {
-		return {
-			updates: [
-				createDefaultDataHolderUpdate(defaultDataHolder, {
-					...DocumentProcessors.postLoad({}, documentModel),
-					id: docRef,
-					modelId: modelName
-				}),
-				...(seedChanges ? [createChangelogDataHolder(initializedChangelog?.changes, seedChanges)] : [])
-			],
-			thumbnails: {}
-		};
-	}
-
-	const request = yield* select(
-		requestSelectorMap.queryDocument({
-			activityId: params.activityId,
-			id: "document",
-			targetDocumentModel: modelName,
-			constraint: { operator: "exact_match", field: "/__meta/docRef", value: docRef }
-		})
-	);
-	const { documentResponse, thumbnailResponse } = yield* fetchDocumentArtifacts(request);
-	const entry = pickFirstEntry(documentResponse, docRef, modelName);
-
-	return {
-		updates: [
-			createDefaultDataHolderUpdate(defaultDataHolder, {
-				...DocumentProcessors.postLoad(entry.document, documentModel),
-				id: docRef,
-				modelId: modelName
-			}),
-			...(seedChanges ? [createChangelogDataHolder(initializedChangelog?.changes, seedChanges)] : [])
-		],
-		thumbnails: convertThumbnailResponse(thumbnailResponse)
-	};
 }
 
 export function* loadDocumentGraph(
@@ -147,12 +87,12 @@ export function* loadDocumentGraph(
 
 	const initializedChangelog = yield* select(ChangelogSelectors.changelog(params.activityId));
 
-	const seed = yield* resolveSeedFromParent(
-		params.activityId,
-		docRef,
+	const seed = yield* resolveSeedFromParent({
+		activityId: params.activityId,
+		targetDocRef: docRef,
 		cdmName,
-		defaultDataHolder.descriptor.selectedLinkId
-	);
+		duplicateLinkId: defaultDataHolder.descriptor.selectedLinkId
+	});
 
 	if (seed?.documentGraph) {
 		const cdmModel = yield* select(ClientModelSelectors.modelByName(cdmName, Model.isDocumentModel));
@@ -166,7 +106,7 @@ export function* loadDocumentGraph(
 		return {
 			updates: [
 				createDefaultDataHolderUpdate(defaultDataHolder, toCdd(documentGraph, docRef, cdmModel.content.modelRoot)),
-				createDocumentGraphDataHolder(docRef, cdmName, documentGraph),
+				createDocumentGraphDataHolder(cdmName, documentGraph),
 				createChangelogDataHolder(initializedChangelog?.changes, seed.changes)
 			],
 			thumbnails: {}
@@ -189,12 +129,21 @@ export function* loadDocumentGraph(
 			throw new Error(`Root document model not found for activity ${params.activityId}.`);
 		}
 
-		const documentGraph = createEmptyDocumentGraph(cdmName, rootDocumentModelName, docRef);
+		const initializedDoc = yield* createInitializedDocument({
+			activityId: params.activityId,
+			docRef,
+			targetModelId: rootDocumentModelName
+		});
+		const documentGraph = createEmptyDocumentGraph(cdmName, rootDocumentModelName, docRef, initializedDoc);
 
 		return {
 			updates: [
 				createDefaultDataHolderUpdate(defaultDataHolder, toCdd(documentGraph, docRef, cdmModel.content.modelRoot)),
-				createDocumentGraphDataHolder(docRef, cdmName, documentGraph)
+				createDocumentGraphDataHolder(cdmName, documentGraph),
+				// A seeded changelog can exist even without a seeded document-graph slice (see
+				// resolveSeedFromParent's `!parentDocumentGraph` early return) — seed.changes must
+				// still be merged here, or the parent-inherited link tracking is silently dropped.
+				...(seed ? [createChangelogDataHolder(initializedChangelog?.changes, seed.changes)] : [])
 			],
 			thumbnails: {}
 		};
@@ -225,9 +174,124 @@ export function* loadDocumentGraph(
 	return {
 		updates: [
 			createDefaultDataHolderUpdate(defaultDataHolder, toCdd(documentGraph, docRef, cdmModel.content.modelRoot)),
-			createDocumentGraphDataHolder(docRef, cdmName, documentGraph)
+			createDocumentGraphDataHolder(cdmName, documentGraph),
+			...(seed ? [createChangelogDataHolder(initializedChangelog?.changes, seed.changes)] : [])
 		],
 		thumbnails: convertThumbnailResponse(thumbnailResponse)
+	};
+}
+
+export function* loadNonCdmDocumentGraph(
+	params: DataProvider.ProvideDataConfig,
+	defaultDataHolder: Activity.DataHolder,
+	requestSelectorMap: RERequestSelectorMap = REDefaultRequestSelectorMap
+): SagaGenerator<DocumentLoadResult> {
+	const docRef = ensureDescriptorValue(
+		defaultDataHolder.descriptor.instance,
+		"Default data holder requires an instance docRef"
+	);
+	const modelName = ensureDescriptorValue(
+		defaultDataHolder.descriptor.model,
+		"Default data holder requires a model name"
+	);
+	const documentModel = yield* select(ClientModelSelectors.modelByName(modelName, Model.isDocumentModel));
+
+	if (!documentModel) {
+		throw new Error(`Document model ${modelName} not found.`);
+	}
+
+	const initializedChangelog = yield* select(ChangelogSelectors.changelog(params.activityId));
+
+	const seed = yield* resolveSeedFromParent({
+		activityId: params.activityId,
+		targetDocRef: docRef,
+		duplicateLinkId: defaultDataHolder.descriptor.selectedLinkId
+	});
+
+	if (seed?.documentGraph) {
+		const seededEntry = seed.documentGraph.documents.byDocRef[docRef];
+		const seededDoc = seededEntry?.loadingState === "loaded" ? seededEntry.document : {};
+
+		return {
+			updates: [
+				createDefaultDataHolderUpdate(defaultDataHolder, { ...seededDoc, id: docRef, modelId: modelName }),
+				createDocumentGraphDataHolder(undefined, seed.documentGraph),
+				createChangelogDataHolder(initializedChangelog?.changes, seed.changes)
+			],
+			thumbnails: {}
+		};
+	}
+
+	if (isDraftingDocRef(docRef)) {
+		const initializedDoc = yield* createInitializedDocument({
+			activityId: params.activityId,
+			docRef,
+			targetModelId: modelName
+		});
+
+		return {
+			updates: [
+				createDefaultDataHolderUpdate(defaultDataHolder, {
+					...DocumentProcessors.postLoad(initializedDoc, documentModel),
+					id: docRef,
+					modelId: modelName
+				}),
+				createDocumentGraphDataHolder(undefined, {
+					documents: {
+						byDocRef: {
+							[docRef]: { docRef, document: initializedDoc, documentModelName: modelName, loadingState: "loaded" }
+						}
+					},
+					links: { byId: {}, linkIdsByDocId: {} },
+					changelogIndex: 0
+				}),
+				// See loadDocumentGraph's equivalent guard above (and resolveSeedFromParent).
+				...(seed ? [createChangelogDataHolder(initializedChangelog?.changes, seed.changes)] : [])
+			],
+			thumbnails: {}
+		};
+	}
+
+	const { language } = yield* select(LocaleSelectors.locale());
+	const uiModelInstances = yield* call(selectUiModelInstances, params.activityId);
+
+	const links: Query.QueryLink[] = uiModelInstances.map((uiRelModel) =>
+		buildQueryLinkWithDirectionConstraint(uiRelModel, docRef, params.activityId)
+	);
+
+	const request = yield* select(
+		requestSelectorMap.queryDocument({
+			activityId: params.activityId,
+			id: "document",
+			targetDocumentModel: modelName,
+			constraint: { operator: "exact_match", field: "/__meta/docRef", value: docRef },
+			links
+		})
+	);
+	const [documentResponse, thumbnailResponse] = yield* call(() =>
+		Dispatcher.rpc(language, [request, RequestBuilder.loadAllThumbnailURLs()])
+	);
+	const linkResponse = documentResponse as QueryJsonRpc2Response;
+	const rootEntries = linkResponse.result?.entries as QueryJsonRpc2Response.DocumentEntry[] | undefined;
+	const rootEntry = rootEntries?.[0];
+
+	if (!rootEntry) {
+		throw new Error(`No document found for docRef ${docRef} and model ${modelName}`);
+	}
+
+	const documentGraph = yield* call(buildNonCdmDocumentGraph, docRef, rootEntry.document, modelName, [linkResponse]);
+
+	return {
+		updates: [
+			createDefaultDataHolderUpdate(defaultDataHolder, {
+				...DocumentProcessors.postLoad(rootEntry.document, documentModel),
+				id: docRef,
+				modelId: modelName
+			}),
+			createDocumentGraphDataHolder(undefined, documentGraph),
+			...(seed ? [createChangelogDataHolder(initializedChangelog?.changes, seed.changes)] : [])
+		],
+		thumbnails: convertThumbnailResponse(thumbnailResponse as ThumbnailResponse)
 	};
 }
 
@@ -251,18 +315,12 @@ function* fetchDocumentArtifacts(request: QueryRequest): SagaGenerator<{
 	return { documentResponse, thumbnailResponse: thumbnailResponse as ThumbnailResponse };
 }
 
-function pickFirstEntry(documentResponse: unknown, docRef: string, modelName: string) {
-	const entries = (documentResponse as { result?: { entries?: unknown[] } }).result?.entries ?? [];
-	const [entry] = entries as Array<{ document: object }>;
-
-	if (!entry) {
-		throw new Error(`No document found for docRef ${docRef} and model ${modelName}`);
-	}
-
-	return entry;
-}
-
-function createEmptyDocumentGraph(cdmName: string, rootDocumentModelName: string, rootDocRef: string): DocumentGraph {
+function createEmptyDocumentGraph(
+	cdmName: string,
+	rootDocumentModelName: string,
+	rootDocRef: string,
+	rootDocument: object
+): DocumentGraph {
 	return {
 		documents: {
 			byDocRef: {
@@ -274,7 +332,7 @@ function createEmptyDocumentGraph(cdmName: string, rootDocumentModelName: string
 				},
 				[rootDocRef]: {
 					docRef: rootDocRef,
-					document: {},
+					document: rootDocument,
 					documentModelName: rootDocumentModelName,
 					loadingState: "loaded"
 				}
@@ -296,8 +354,7 @@ function createDefaultDataHolderUpdate(
 }
 
 function createDocumentGraphDataHolder(
-	rootDocRef: string,
-	cdmName: string,
+	cdmName: string | undefined,
 	documentGraph: DocumentGraph
 ): RelationshipEngineActions.Commands.UpdatedDataHolder {
 	return {
@@ -305,7 +362,6 @@ function createDocumentGraphDataHolder(
 		loadingState: "loaded",
 		data: documentGraph,
 		slices: {
-			rootDocRef,
 			cdmName,
 			preProcessed: false
 		} satisfies RelationshipEngineDataHolder.DocumentGraphDataHolder.Slices
@@ -330,4 +386,37 @@ function* resolveDocumentGraph(params: {
 	const { cdmName, documentResponse } = params;
 
 	return yield* toDocumentGraph(cdmName, documentResponse);
+}
+
+function buildQueryLinkWithDirectionConstraint(
+	uiRelModel: RelationshipEngineActions.Commands.UiModelInstance,
+	docRef: string,
+	activityId: string
+): Query.QueryLink {
+	const { relationshipName, targetRole } = uiRelModel.configuration;
+	const relationshipModel = uiRelModel.relationshipModel;
+	const sourceRole = relationshipModel?.content.entityCharacteristics.find((ec) => ec.role !== targetRole)?.role;
+
+	if (!sourceRole) {
+		throw new Error(
+			`"sourceRole" could not be derived for activity "${activityId}", relationship "${relationshipName}".`
+		);
+	}
+
+	return {
+		relationshipModel: relationshipName,
+		targetRole,
+		maxDepth: 1,
+		constraint: {
+			operator: "has",
+			relationshipModel: relationshipName,
+			targetRole: sourceRole,
+			constraint: {
+				operator: "exact_match",
+				field: "/__meta/docRef",
+				value: docRef
+			},
+			maxDepth: 1
+		}
+	};
 }

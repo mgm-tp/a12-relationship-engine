@@ -34,8 +34,8 @@ import type { ModelReference } from "@com.mgmtp.a12.base/base-model-api";
 
 import type { OverviewModel } from "../../../../../models/overview-model.js";
 
-import type { ColumnClassification } from "./types.js";
 import { classifyColumn } from "./column-classifier.js";
+import type { ColumnClassification } from "./types.js";
 
 /**
  * Remaps a column's elementRef based on its classification.

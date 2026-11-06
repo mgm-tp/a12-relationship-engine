@@ -30,16 +30,16 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { Autocomplete } from "@com.mgmtp.a12.widgets/widgets-core";
 import { DefaultWidgetMap as OEDefaultWidgetMap } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { Autocomplete } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import type { WidgetMap } from "./widgetMap.js";
 import type { ComponentMap } from "./componentMap.js";
-import { Button as DefaultButton } from "./components/shared/Button.js";
+import { DropDownNG as DefaultDropDown } from "./components/dropdown/DropDown.js";
+import { DualPaneNG as DefaultDualPane } from "./components/dualPane/DualPane.js";
 import { OverviewEngine } from "./components/overviewEngine/OverviewEngine.js";
-import { DualPane as DefaultDualPane } from "./components/dualPane/DualPane.js";
-import { DropDown as DefaultDropDown } from "./components/dropdown/DropDown.js";
-import { TableList as DefaultTableList } from "./components/tableList/TableList.js";
+import { Button as DefaultButton } from "./components/shared/Button.js";
+import { TableListNG as DefaultTableList } from "./components/tableList/TableList.js";
+import type { WidgetMap } from "./widgetMap.js";
 
 /**
  * @internal

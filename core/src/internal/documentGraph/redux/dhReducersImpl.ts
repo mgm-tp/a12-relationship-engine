@@ -39,10 +39,10 @@ import type { UnknownAction } from "redux";
 import { Activity } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import * as DataReducers from "../core/reducers.js";
-import type { DgSlice, DgChangeLogSlice } from "../core/index.js";
-import { isRecord, experimentalWarning } from "../../shared/utils.js";
 import { assertObject, assertCondition } from "../../shared/assertion.js";
+import { isRecord, experimentalWarning } from "../../shared/utils.js";
+import type { DgSlice, DgChangeLogSlice } from "../core/index.js";
+import * as DataReducers from "../core/reducers.js";
 
 import type {
 	SetDGPayload,
@@ -56,12 +56,24 @@ import type {
 	BeginTransactionPayload
 } from "./actions.js";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export type DgClDataHolderShape = Activity.DataHolder<DgSlice & DgChangeLogSlice>;
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function isSetDgCl(data: unknown): data is DgSlice & DgChangeLogSlice {
 	return isRecord(data) && data.documentGraph !== undefined && data.changeLog !== undefined;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function getDgAndClData(activity: Activity): DgSlice & DgChangeLogSlice {
 	const defaultDataHolder = Activity.findDefaultDataHolder(activity);
 	assertObject(defaultDataHolder, `Expected default dataholder for activity ${activity.id} to exist`);
@@ -72,19 +84,35 @@ export function getDgAndClData(activity: Activity): DgSlice & DgChangeLogSlice {
 	return dgClData;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export type ReducerSignature<T> = (dataHolder: DgClDataHolderShape, action: Action<T>) => DgClDataHolderShape;
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface DataHolderTuple {
 	prev: DgClDataHolderShape;
 	next: DgClDataHolderShape;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface DataHolderReducerExtension {
 	(dhs: DataHolderTuple, action: UnknownAction): DgClDataHolderShape;
 }
 
 //#region ==== Reducer functions ====
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleSetDg(observer: DataHolderReducerExtension = nopObserver): ReducerSignature<SetDGPayload> {
 	return (dataHolder: DgClDataHolderShape, action: Action<SetDGPayload>) => {
 		const newDH: DgClDataHolderShape = {
@@ -98,6 +126,10 @@ export function handleSetDg(observer: DataHolderReducerExtension = nopObserver):
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleMergeDg(observer: DataHolderReducerExtension = nopObserver): ReducerSignature<MergeDGPayload> {
 	return (dataHolder: DgClDataHolderShape, action: Action<MergeDGPayload>) => {
 		if (!isSetDgCl(dataHolder.data)) {
@@ -110,6 +142,10 @@ export function handleMergeDg(observer: DataHolderReducerExtension = nopObserver
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleAddLink(observer: DataHolderReducerExtension = nopObserver): ReducerSignature<AddLinkPayload> {
 	return (dataHolder: DgClDataHolderShape, action: Action<AddLinkPayload>) => {
 		if (!isSetDgCl(dataHolder.data)) {
@@ -122,6 +158,10 @@ export function handleAddLink(observer: DataHolderReducerExtension = nopObserver
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleRemoveLink(
 	observer: DataHolderReducerExtension = nopObserver
 ): ReducerSignature<RemoveLinkPayload> {
@@ -136,6 +176,10 @@ export function handleRemoveLink(
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleChangeDocument(
 	observer: DataHolderReducerExtension = nopObserver
 ): ReducerSignature<ChangeDocumentPayload> {
@@ -150,6 +194,10 @@ export function handleChangeDocument(
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleAddDocument(
 	observer: DataHolderReducerExtension = nopObserver
 ): ReducerSignature<AddDocumentPayload> {
@@ -164,6 +212,10 @@ export function handleAddDocument(
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleChangeLinkDoc(
 	observer: DataHolderReducerExtension = nopObserver
 ): ReducerSignature<ChangeLinkDocPayload> {
@@ -174,6 +226,10 @@ export function handleChangeLinkDoc(
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleBeginTransaction(
 	observer: DataHolderReducerExtension = nopObserver
 ): ReducerSignature<BeginTransactionPayload> {
@@ -190,6 +246,10 @@ export function handleBeginTransaction(
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function handleEndTransaction(
 	observer: DataHolderReducerExtension = nopObserver
 ): ReducerSignature<EndTransactionPayload> {
@@ -211,7 +271,11 @@ export function handleEndTransaction(
 
 //#region ==== Helper functions ====
 
-export function nopObserver(dhs: DataHolderTuple, action: UnknownAction): DgClDataHolderShape {
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
+export function nopObserver(dhs: DataHolderTuple, _action: UnknownAction): DgClDataHolderShape {
 	return dhs.next;
 }
 

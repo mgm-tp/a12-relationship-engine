@@ -32,18 +32,18 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import type {
-	OverviewContext,
-	OverviewStructureFinalRuM
-} from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
 import {
 	resolveCloneId,
 	createCleanClones,
 	handleCandidateClones,
 	resolveSingleContextCloneId
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/overview-cloner.js";
+import type {
+	OverviewContext,
+	OverviewStructureFinalRuM
+} from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

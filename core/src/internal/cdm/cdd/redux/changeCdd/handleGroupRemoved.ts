@@ -36,8 +36,8 @@
  * @experimental
  */
 
-import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
 import { assertCondition } from "../../../../shared/assertion.js";
+import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
 
 import type { HandleArgs } from "./handleArgs.js";
 import { handleValueChanged } from "./handleValueChanged.js";

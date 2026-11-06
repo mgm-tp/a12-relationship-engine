@@ -32,8 +32,8 @@
 
 import "@testing-library/jest-dom/vitest";
 
-import { vi, afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { vi, afterEach } from "vitest";
 
 const ResizeObserverMock = vi.fn(() => ({
 	observe: vi.fn(),

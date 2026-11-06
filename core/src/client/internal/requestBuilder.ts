@@ -35,7 +35,6 @@
  * @module client
  */
 
-import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
 import type {
 	Query,
 	Relationship,
@@ -44,6 +43,7 @@ import type {
 	LoadThumbnailUrlsJsonRpc2,
 	RelationshipJsonRpc2request
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
 
 const JSON_RPC_VERSION = "2.0";
 let requestCounter = 0;

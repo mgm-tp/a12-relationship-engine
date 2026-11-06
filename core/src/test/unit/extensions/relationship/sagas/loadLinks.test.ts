@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { Mock, type IMock } from "typemoq";
 import { expectSaga } from "redux-saga-test-plan";
 import * as matchers from "redux-saga-test-plan/matchers.js";
+import { Mock, type IMock } from "typemoq";
 import { vi, test, expect, describe, beforeAll } from "vitest";
 
 import {
@@ -45,8 +45,8 @@ import {
 } from "@com.mgmtp.a12.client/client-core";
 
 import { CddSelectors } from "../../../../../internal/cdm/cdd/redux/index.js";
-import { RelationshipSelectors } from "../../../../../internal/relationship/selectors.js";
 import { initializeDataHoldersSaga } from "../../../../../internal/relationship/sagas/initializeDataHolders.js";
+import { RelationshipSelectors } from "../../../../../internal/relationship/selectors.js";
 
 describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.sagas", () => {
 	describe("loadLinks", () => {

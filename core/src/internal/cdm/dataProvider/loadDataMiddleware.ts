@@ -37,9 +37,9 @@
  */
 import { StoreFactories, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
+import { addCddLink, replacedCddLink } from "../cdd/redux/actions.js";
 import { CddSelectors } from "../cdd/redux/selectors.js";
 import type { QueryPath } from "../cdmCommons/queryPath.js";
-import { addCddLink, replacedCddLink } from "../cdd/redux/actions.js";
 
 /**
  * Trigger reloading of missing paths in CDD after a link has been added.

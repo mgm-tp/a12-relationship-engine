@@ -31,11 +31,8 @@
  */
 
 /**
- * Utility helpers to serialize and deserialize relationship instance identifiers.
- *
- * Current convention (as used in initDataHolders): `${uiModelName}_${componentName}`.
- * We encapsulate it here to avoid scattering string concatenation logic so we can
- * evolve the format later (e.g. add versioning or change delimiter) in one place.
+ * Utility helpers to serialize and deserialize relationship instance identifiers, formatted as
+ * `${uiModelName}_${componentName}` (the format produced by `initDataHolders`).
  * @internal
  */
 export interface ParsedInstanceId {

@@ -33,9 +33,9 @@
 import type { ModelReference } from "@com.mgmtp.a12.base/base-model-api";
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import type { FinalRuM, BindingResult } from "../types.js";
-import { isFormModel } from "../model-accessors/type-guards.js";
 import { getHeader, getAnnotations, getModelReferences } from "../model-accessors/header-accessors.js";
+import { isFormModel } from "../model-accessors/type-guards.js";
+import type { FinalRuM, BindingResult } from "../types.js";
 
 import type { UpdateFormModelOptions } from "./types.js";
 

@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Mutable } from "../types.js";
-import { EventName, DEFAULT_DROPDOWN_EDIT_LABEL } from "../constants.js";
 import type { OverviewModel } from "../../../../../models/overview-model.js";
+import { EventName, DEFAULT_DROPDOWN_EDIT_LABEL } from "../constants.js";
+import type { Mutable } from "../types.js";
 
 import type { RowActionMigration, OverviewDecorationState, OverviewDecorationContext } from "./types.js";
 

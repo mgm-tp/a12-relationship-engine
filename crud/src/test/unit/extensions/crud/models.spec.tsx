@@ -31,19 +31,20 @@
  */
 
 import { Provider } from "react-redux";
-import { test, expect, describe } from "vitest";
+
 import { render, screen } from "@testing-library/react";
 import { type MockStore, legacy_configureStore as configureStore } from "redux-mock-store";
+import { test, expect, describe } from "vitest";
 
 import type { Model } from "@com.mgmtp.a12.base/base-model-api";
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import type { OverviewEngineFactories } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
 import { CRUDViews } from "../../../../internal/views.js";
-import { TestWrapper } from "../../../utils/testWrapper.js";
 import { createTestModels } from "../../../mocks/ModelsUtil.js";
 import { createGeneralStore } from "../../../mocks/store/store.js";
 import { createActivity, type DocumentListData } from "../../../utils/activity.js";
+import { TestWrapper } from "../../../utils/testWrapper.js";
 
 import { applicationModules } from "./mocks/ApplicationModel.js";
 

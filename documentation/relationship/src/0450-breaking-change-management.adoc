@@ -31,6 +31,9 @@ Additions to the public API are *non-breaking*.
 Exports annotated `@experimental` may change in minor releases without being considered breaking.
 Exports annotated `@internal` are not part of the public API and carry no stability guarantee.
 
+Exports annotated `@deprecated @legacy` form the legacy architecture's public API and are in maintenance mode: bug fixes only; no breaking changes to them are planned.
+Should one be removed, that removal is a *breaking change*; none is currently scheduled.
+
 == Resource Keys
 
 Adding new entries to `RELATIONSHIP_RESOURCE_KEYS` or `CDM_RESOURCE_KEYS` is *non-breaking*:

@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import NestedDM from "../../../../../__fixtures__/shared/document-models/NestedDM.json" with { type: "json" };
-import AddressDM from "../../../../../__fixtures__/shared/document-models/AddressDM.json" with { type: "json" };
 import {
 	formatFieldPath,
 	buildFieldPathFromDocumentModel
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/field-path-resolver.js";
+import AddressDM from "../../../../../__fixtures__/shared/document-models/AddressDM.json" with { type: "json" };
+import NestedDM from "../../../../../__fixtures__/shared/document-models/NestedDM.json" with { type: "json" };
 
 /** No-op resolveModel for models that have no external TDM references. */
 const noOpResolveModel = (_id: string): unknown => undefined;

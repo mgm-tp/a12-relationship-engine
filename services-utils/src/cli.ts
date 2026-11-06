@@ -33,11 +33,11 @@
 import Yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 
-import { seedCommand } from "./commands/seed.js";
 import { cleanCommand } from "./commands/clean.js";
-import { waitOnCommand } from "./commands/wait-on.js";
-import { uploadModelsCommand } from "./commands/upload-models.js";
 import { prettyBindingCommand } from "./commands/pretty-binding.js";
+import { seedCommand } from "./commands/seed.js";
+import { uploadModelsCommand } from "./commands/upload-models.js";
+import { waitOnCommand } from "./commands/wait-on.js";
 
 Yargs(hideBin(process.argv))
 	.usage("$0 <command> [options...] [--help]")

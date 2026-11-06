@@ -35,8 +35,8 @@ import { it, expect, describe } from "vitest";
 
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
 import { DOCUMENT_MODEL_VERSION } from "../../src/internal/steps/RuM/extraction/constants.js";
+import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
 import { loadFixtureModel, createFixtureContext } from "../internal/test-support/fixture-context-factory.js";
 
 import {

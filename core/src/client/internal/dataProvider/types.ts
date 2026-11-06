@@ -47,9 +47,6 @@ import type { RelationshipEngineActions } from "../../../store/index.js";
  * a single batched `setDataHolders` action.
  */
 export interface DataProviderHandler {
-	/**
-	 * Name of the handler for debugging and logging purposes.
-	 */
 	readonly name: string;
 
 	/**
@@ -102,9 +99,6 @@ export namespace DataProviderHandler {
  * Similar to DataProviderHandler but specialized for save operations.
  */
 export interface SaveProviderHandler {
-	/**
-	 * Name of the handler for debugging and logging purposes.
-	 */
 	readonly name: string;
 
 	/**

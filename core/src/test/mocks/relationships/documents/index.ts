@@ -30,12 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
+import * as AddressMocks from "./AddressMocks.js";
 import * as BrandMocks from "./BrandMocks.js";
 import * as BundleMocks from "./BundleMocks.js";
-import * as AddressMocks from "./AddressMocks.js";
-import * as ProductMocks from "./ProductMocks.js";
-import * as CategoryMocks from "./CategoryMocks.js";
 import * as BusinessPartnerMocks from "./BusinessPartnerMocks.js";
+import * as CategoryMocks from "./CategoryMocks.js";
+import * as ProductMocks from "./ProductMocks.js";
 
 export const documentByType: {
 	[key: string]:

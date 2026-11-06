@@ -39,31 +39,31 @@
 import type { UnknownAction } from "redux";
 
 import type { Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
+import { Model, type Activity, ReferencedModel, type ModelTypeGuard } from "@com.mgmtp.a12.client/client-core";
 import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
-import { isOverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { Model, type Activity, ReferencedModel, type ModelTypeGuard } from "@com.mgmtp.a12.client/client-core";
 import type {
 	ModelGraph,
 	Relationship as RelationshipServerApi
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { isOverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import { toCdd } from "../core/adapter/toCdd.js";
-import { isRecord } from "../../../shared/utils.js";
-import { assertObject } from "../../../shared/assertion.js";
-import { extractRelshNameFromRelshPath } from "../core/index.js";
-import { anyPending, updatePending } from "../core/impl/pending.js";
-import { Relationship } from "../../../relationship/relationship.js";
-import type { CddState, PartialCddState } from "../core/cddState.js";
-import { otherEntity } from "../../commons/relationshipModelUtils.js";
-import { removeLinkFromCdd } from "../../cddUtils/removeLinkFromCdd.js";
-import { newCddState, reduceCddState } from "../core/impl/cddStateImpl.js";
-import { getInitialCandidateSorts } from "../../../relationship/reducers.js";
+import type { DgSlice, DgChangeLogSlice } from "../../../documentGraph/core/index.js";
+import { isSetDgCl, type DataHolderTuple } from "../../../documentGraph/redux/dhReducersImpl.js";
 import { DgActions, DgReducers } from "../../../documentGraph/redux/index.js";
 import { TABLE_LIST, DEFAULT_PAGE_SIZE } from "../../../relationship/constants.js";
-import type { DgSlice, DgChangeLogSlice } from "../../../documentGraph/core/index.js";
+import { getInitialCandidateSorts } from "../../../relationship/reducers.js";
+import { Relationship } from "../../../relationship/relationship.js";
+import { assertObject } from "../../../shared/assertion.js";
+import { isRecord } from "../../../shared/utils.js";
 import { addLinksToCdd, type AddLinksToCddArgs } from "../../cddUtils/addLinksToCdd.js";
-import { isSetDgCl, type DataHolderTuple } from "../../../documentGraph/redux/dhReducersImpl.js";
+import { removeLinkFromCdd } from "../../cddUtils/removeLinkFromCdd.js";
+import { otherEntity } from "../../commons/relationshipModelUtils.js";
+import { toCdd } from "../core/adapter/toCdd.js";
+import type { CddState, PartialCddState } from "../core/cddState.js";
+import { newCddState, reduceCddState } from "../core/impl/cddStateImpl.js";
+import { anyPending, updatePending } from "../core/impl/pending.js";
+import { extractRelshNameFromRelshPath } from "../core/index.js";
 
 import type {
 	MergePayload,

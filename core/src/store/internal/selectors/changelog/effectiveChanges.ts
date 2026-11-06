@@ -33,60 +33,55 @@
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { createSelector } from "../selector.js";
-import { DocumentGraph, type Changelog } from "../../state.js";
-import { documentGraphReselect } from "../documentGraph/base.js";
+import { Changelog, DocumentGraph } from "../../state.js";
 import { isDraftingDocRef } from "../../utils/linkIdAndDocRef.js";
-import { ParentLinkDescriptor } from "../../parent-link-descriptor.js";
+import { DocumentGraphSelectors } from "../documentGraph.js";
+import { createSelector } from "../selector.js";
 
-import { changelogReselect } from "./changelog.js";
+import { changelog } from "./changelog.js";
+import type { OrderedChangeEntry } from "./effectiveChangesOrdering.js";
+import { sortEffectiveChangesForPersist } from "./effectiveChangesOrdering.js";
 
 /**
  * Computes the net effective changes for the activity's changelog, collapsing redundant entries.
- *
- * NOTE: Does not filter by `inherited`; inherited entries are intentionally included so the
- * persist path can send injected links to DataServices.
- * NOTE: Memoization may not fire when link modifications are present, because
- * `foldModificationIntoAddition` spreads a new object even when values are unchanged.
+ * Excludes the 2 internal-only kinds (`CdmRootComputed`, `SubDocumentGraphAdded`). Inherited
+ * entries are intentionally included so the persist path can send injected links to DataServices.
+ * @experimental
  */
-export function effectiveChanges(activityId: string): Selector<Changelog.Change[] | undefined> {
+export function effectiveChanges(activityId: string): Selector<readonly Changelog.Change[]> {
 	return (state) => effectiveChangesReselect(state, activityId);
 }
 
 const effectiveChangesReselect = createSelector(
 	[
-		(state: object, activityId: string) => changelogReselect(state, activityId),
-		(state: object, activityId: string) => documentGraphReselect(state, activityId),
+		(state: object, activityId: string) => changelog(activityId)(state),
+		(state: object, activityId: string) => DocumentGraphSelectors.documentGraph(activityId)(state),
 		(state: object, activityId: string) => ActivitySelectors.activityPropById(activityId, (a) => a?.descriptor)(state)
 	],
-	(changelog, documentGraph, descriptor): Changelog.Change[] | undefined => {
-		if (!changelog || !descriptor) {
-			return undefined;
+	(changelogEntry, documentGraph, descriptor): readonly Changelog.Change[] => {
+		if (!changelogEntry || !descriptor) {
+			return [];
 		}
 
 		const documentAdditionByReferenceMap = new Map<string, DocumentAdditionEntry>();
 		const documentUpdateByReferenceMap = new Map<string, DocumentUpdateEntry>();
 		const linkAccumulatorByIdentifierMap = new Map<string, LinkChangeAccumulator>();
 
-		changelog.changes.forEach((change, changeIndex) => {
+		changelogEntry.changes.forEach((change, changeIndex) => {
 			if (isRootDocumentChange(change)) {
 				return;
 			}
 
-			switch (change.kind) {
-				case "docAdded":
-					recordDocumentAddition(change, changeIndex, documentAdditionByReferenceMap, documentUpdateByReferenceMap);
-					break;
-				case "docChanged":
-					recordDocumentUpdate(change, changeIndex, documentAdditionByReferenceMap, documentUpdateByReferenceMap);
-					break;
-				case "linkAdded":
-				case "linkDeleted":
-				case "linkDocChanged":
-					recordLinkChange(change, changeIndex, linkAccumulatorByIdentifierMap);
-					break;
-				default:
-					break;
+			if (Changelog.DocAdded.isInstance(change)) {
+				recordDocumentAddition(change, changeIndex, documentAdditionByReferenceMap, documentUpdateByReferenceMap);
+			} else if (Changelog.DocChanged.isInstance(change)) {
+				recordDocumentUpdate(change, changeIndex, documentAdditionByReferenceMap, documentUpdateByReferenceMap);
+			} else if (
+				Changelog.LinkAdded.isInstance(change) ||
+				Changelog.LinkDeleted.isInstance(change) ||
+				Changelog.LinkDocChanged.isInstance(change)
+			) {
+				recordLinkChange(change, changeIndex, linkAccumulatorByIdentifierMap);
 			}
 		});
 
@@ -97,22 +92,7 @@ const effectiveChangesReselect = createSelector(
 
 		appendFallbackChanges(orderedChangeEntries, documentGraph, descriptor);
 
-		orderedChangeEntries.sort((left, right) => {
-			const leftSourceDocRef = sourceDocRefOf(left.change);
-			const rightSourceDocRef = sourceDocRefOf(right.change);
-
-			if (leftSourceDocRef && rightSourceDocRef && leftSourceDocRef === rightSourceDocRef) {
-				const priorityDiff = linkChangeSortPriority(left.change) - linkChangeSortPriority(right.change);
-
-				if (priorityDiff !== 0) {
-					return priorityDiff;
-				}
-			}
-
-			return left.index - right.index;
-		});
-
-		return orderedChangeEntries.map((entry) => entry.change);
+		return sortEffectiveChangesForPersist(orderedChangeEntries).map((entry) => entry.change);
 	}
 );
 
@@ -133,46 +113,17 @@ interface LinkChangeAccumulator {
 	}>;
 }
 
-interface OrderedChangeEntry {
-	readonly index: number;
-	readonly change: Changelog.Change;
-}
-
-function isRootDocumentChange(change: Changelog.Change): boolean {
-	if (change.kind === "cdmRootComputed") {
+/** @internal */
+export function isRootDocumentChange(change: Changelog.Change): boolean {
+	if (Changelog.CdmRootComputed.isInstance(change)) {
 		return true;
 	}
 
-	if (change.kind === "docAdded" || change.kind === "docChanged") {
+	if (Changelog.DocAdded.isInstance(change) || Changelog.DocChanged.isInstance(change)) {
 		return change.docRef === DocumentGraph.ROOT_DOC_REF;
 	}
 
 	return false;
-}
-
-/** Returns the source docRef for link changes, or undefined for non-link changes. */
-function sourceDocRefOf(change: Changelog.Change): string | undefined {
-	if (change.kind === "linkAdded" || change.kind === "linkDeleted" || change.kind === "linkDocChanged") {
-		return change.linkRef.linkDescriptor.entities[0]?.docRef;
-	}
-
-	return undefined;
-}
-
-/**
- * Returns sort priority for link changes sharing the same source docRef.
- * Deletions (0) before modifications (1) before additions (2).
- */
-function linkChangeSortPriority(change: Changelog.Change): number {
-	if (change.kind === "linkDeleted") {
-		return 0;
-	}
-
-	if (change.kind === "linkAdded") {
-		return 2;
-	}
-
-	return 1;
 }
 
 function recordDocumentAddition(
@@ -275,19 +226,23 @@ function appendFallbackChanges(
 
 	if (documentGraph) {
 		const byDocRef = documentGraph.documents.byDocRef ?? {};
+		const ownLinkDocumentDocRefs = linkOwnDocumentDocRefs(documentGraph);
 		let index = 0;
 
 		for (const [docRef, node] of Object.entries(byDocRef)) {
+			if (ownLinkDocumentDocRefs.has(docRef)) {
+				continue;
+			}
+
 			if (isDraftingDocRef(docRef) && node.loadingState === "loaded") {
-				entries.push({
-					index: index++,
-					change: {
-						kind: "docAdded",
-						docRef,
-						document: node.document,
-						documentModelName: node.documentModelName
-					}
-				});
+				const fallbackDocAdded: Changelog.DocAdded = {
+					kind: "docAdded",
+					docRef,
+					document: node.document,
+					documentModelName: node.documentModelName
+				};
+
+				entries.push({ index: index++, change: fallbackDocAdded });
 			}
 		}
 
@@ -297,164 +252,121 @@ function appendFallbackChanges(
 	const { instance, model } = descriptor;
 
 	if (instance && model && isDraftingDocRef(instance)) {
-		entries.push({
-			index: 0,
-			change: {
-				kind: "docChanged",
-				docRef: instance,
-				document: {},
-				documentModelName: model
-			}
-		});
+		const fallbackDocChanged: Changelog.DocChanged = {
+			kind: "docChanged",
+			docRef: instance,
+			document: {},
+			documentModelName: model
+		};
+
+		entries.push({ index: 0, change: fallbackDocChanged });
 	}
 }
 
+function linkOwnDocumentDocRefs(documentGraph: DocumentGraph): ReadonlySet<string> {
+	const docRefs = new Set<string>();
+
+	for (const { linkDocRef } of Object.values(documentGraph.links.byId)) {
+		if (linkDocRef) {
+			docRefs.add(linkDocRef);
+		}
+	}
+
+	return docRefs;
+}
+
+interface IndexedChange<C> {
+	readonly change: C;
+	readonly index: number;
+}
+
+/**
+ * Net effective state of a single link's accumulated changelog entries, folded one entry at a time by
+ * {@link stepLinkAccumulatorState}. Mirrors the pure-step discriminated-union shape used by `classifyNext`
+ * (`lifecycle.ts`) and `deletedLink.ts`'s anchor scan for the same add/delete/modify domain.
+ */
+type LinkAccumulatorState =
+	| { readonly kind: "empty" }
+	| { readonly kind: "modifiedOnly"; readonly entry: IndexedChange<Changelog.LinkDocChanged> }
+	| {
+			readonly kind: "added";
+			readonly entry: IndexedChange<Changelog.LinkAdded>;
+			readonly modification?: IndexedChange<Changelog.LinkDocChanged>;
+			readonly precedingDeletion?: IndexedChange<Changelog.LinkDeleted>;
+			readonly hasEverAdded: true;
+	  }
+	| { readonly kind: "deleted"; readonly entry: IndexedChange<Changelog.LinkDeleted>; readonly hasEverAdded: boolean };
+
 function finalizeLinkChangeAccumulator(accumulator: LinkChangeAccumulator): OrderedChangeEntry[] {
-	const { entries } = accumulator;
+	const finalState = accumulator.entries.reduce<LinkAccumulatorState>(stepLinkAccumulatorState, { kind: "empty" });
 
-	if (entries.length === 0) {
-		return [];
+	return finalizeLinkAccumulatorState(finalState);
+}
+
+function stepLinkAccumulatorState(
+	state: LinkAccumulatorState,
+	entry: IndexedChange<Changelog.LinkAdded | Changelog.LinkDeleted | Changelog.LinkDocChanged>
+): LinkAccumulatorState {
+	if (Changelog.LinkAdded.isInstance(entry.change)) {
+		return {
+			kind: "added",
+			entry: entry as IndexedChange<Changelog.LinkAdded>,
+			precedingDeletion: state.kind === "deleted" ? state.entry : undefined,
+			hasEverAdded: true
+		};
 	}
 
-	// Process entries in changelog order to determine the effective state.
-	// Track the latest "lifecycle" event (add or delete) and any modifications that follow it.
-	let latestLifecycleEntry:
-		| { readonly change: Changelog.LinkAdded | Changelog.LinkDeleted; readonly index: number }
-		| undefined;
-	let latestModificationAfterLifecycle:
-		| { readonly change: Changelog.LinkDocChanged; readonly index: number }
-		| undefined;
-	// Track deletion that precedes the latest addition (for delete→re-add flows)
-	let precedingDeletion: { readonly change: Changelog.LinkDeleted; readonly index: number } | undefined;
-
-	for (const entry of entries) {
-		switch (entry.change.kind) {
-			case "linkAdded":
-				if (latestLifecycleEntry?.change.kind === "linkDeleted") {
-					precedingDeletion = latestLifecycleEntry as {
-						readonly change: Changelog.LinkDeleted;
-						readonly index: number;
-					};
-				}
-
-				latestLifecycleEntry = entry as { readonly change: Changelog.LinkAdded; readonly index: number };
-				latestModificationAfterLifecycle = undefined;
-				break;
-			case "linkDeleted":
-				precedingDeletion = undefined;
-				latestLifecycleEntry = entry as { readonly change: Changelog.LinkDeleted; readonly index: number };
-				latestModificationAfterLifecycle = undefined;
-				break;
-			case "linkDocChanged":
-				// Modification after a deletion is a no-op — the link no longer exists.
-				if (latestLifecycleEntry?.change.kind !== "linkDeleted") {
-					latestModificationAfterLifecycle = entry as {
-						readonly change: Changelog.LinkDocChanged;
-						readonly index: number;
-					};
-				}
-
-				break;
-			default:
-				break;
-		}
+	if (Changelog.LinkDeleted.isInstance(entry.change)) {
+		return {
+			kind: "deleted",
+			entry: entry as IndexedChange<Changelog.LinkDeleted>,
+			hasEverAdded: state.kind === "added" || (state.kind === "deleted" && state.hasEverAdded)
+		};
 	}
 
-	if (!latestLifecycleEntry && !latestModificationAfterLifecycle) {
-		return [];
+	// linkDocChanged: folds into a preceding addition, is a no-op after a deletion (the link no longer
+	// exists), or — if no lifecycle event has occurred yet — is tracked standalone via "modifiedOnly".
+	const modificationEntry = entry as IndexedChange<Changelog.LinkDocChanged>;
+
+	if (state.kind === "added") {
+		return { ...state, modification: modificationEntry };
 	}
 
-	// Case: last effective event is a deletion
-	if (latestLifecycleEntry?.change.kind === "linkDeleted") {
-		// If there was an addition before this deletion (add→delete), they cancel out.
-		if (precedingDeletion === undefined && entries.some((e) => e.change.kind === "linkAdded")) {
+	if (state.kind === "deleted") {
+		return state;
+	}
+
+	return { kind: "modifiedOnly", entry: modificationEntry };
+}
+
+function finalizeLinkAccumulatorState(state: LinkAccumulatorState): OrderedChangeEntry[] {
+	switch (state.kind) {
+		case "empty":
 			return [];
+		case "modifiedOnly":
+			return [{ index: state.entry.index, change: state.entry.change }];
+		case "deleted":
+			// An addition anywhere before the terminal deletion cancels out (add→delete neutralised);
+			// a deletion with no addition in the link's history persists as-is.
+			return state.hasEverAdded ? [] : [{ index: state.entry.index, change: state.entry.change }];
+		case "added": {
+			const effectiveAddition = foldModificationIntoAddition(state.entry, state.modification);
+			const additionEntry: OrderedChangeEntry = { index: state.entry.index, change: effectiveAddition };
+
+			return state.precedingDeletion
+				? [{ index: state.precedingDeletion.index, change: state.precedingDeletion.change }, additionEntry]
+				: [additionEntry];
 		}
-
-		return [{ index: latestLifecycleEntry.index, change: latestLifecycleEntry.change }];
 	}
-
-	// Case: last effective event is an addition (possibly preceded by a deletion)
-	if (latestLifecycleEntry?.change.kind === "linkAdded") {
-		const effectiveAddition = foldModificationIntoAddition(
-			latestLifecycleEntry as { readonly change: Changelog.LinkAdded; readonly index: number },
-			latestModificationAfterLifecycle
-		);
-		const additionEntry: OrderedChangeEntry = { index: latestLifecycleEntry.index, change: effectiveAddition };
-
-		if (precedingDeletion) {
-			return [{ index: precedingDeletion.index, change: precedingDeletion.change }, additionEntry];
-		}
-
-		return [additionEntry];
-	}
-
-	// Case: only modifications, no lifecycle event
-	if (latestModificationAfterLifecycle) {
-		return [{ index: latestModificationAfterLifecycle.index, change: latestModificationAfterLifecycle.change }];
-	}
-
-	return [];
 }
 
 function foldModificationIntoAddition(
-	additionEntry: { readonly change: Changelog.LinkAdded; readonly index: number },
-	modificationEntry?: { readonly change: Changelog.LinkDocChanged; readonly index: number }
+	additionEntry: IndexedChange<Changelog.LinkAdded>,
+	modificationEntry?: IndexedChange<Changelog.LinkDocChanged>
 ): Changelog.LinkAdded {
 	if (!modificationEntry || !modificationEntry.change.linkDocument) {
 		return additionEntry.change;
 	}
 
 	return { ...additionEntry.change, linkDocument: modificationEntry.change.linkDocument };
-}
-
-/**
- * Returns raw changelog entries excluding root document changes and inherited entries (except the ParentLinkDescriptor injection).
- * Use for the merge case where the full sequence of changes matters.
- *
- * NOTE: Since entries are spread to strip `inherited`, the output array items are always new objects; result-equality memoization will not fire.
- */
-export function mergeableChanges(activityId: string): Selector<Changelog.Change[]> {
-	return (state) => mergeableChangesReselect(state, activityId);
-}
-
-const mergeableChangesReselect = createSelector(
-	[
-		(state: object, activityId: string) => changelogReselect(state, activityId),
-		(state: object, activityId: string) =>
-			ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor)(state)
-	],
-	(changelog, activityDescriptor): Changelog.Change[] => {
-		if (!changelog) {
-			return [];
-		}
-
-		const parentLinkDescriptor = ParentLinkDescriptor.isAssignableFrom(activityDescriptor)
-			? activityDescriptor
-			: undefined;
-
-		return changelog.changes
-			.filter(
-				(change) =>
-					change.kind !== "cdmRootComputed" &&
-					change.kind !== "subDocumentGraphAdded" &&
-					(!change.inherited || isParentLinkInjection(change, parentLinkDescriptor)) &&
-					!isRootDocumentChange(change)
-			)
-			.map((change) => ({ ...change, inherited: undefined }));
-	}
-);
-
-function isParentLinkInjection(
-	change: Changelog.Change,
-	parentLinkDescriptor: ParentLinkDescriptor | undefined
-): boolean {
-	return (
-		change.kind === "linkAdded" &&
-		parentLinkDescriptor !== undefined &&
-		change.linkRef.linkDescriptor.relationshipModel === parentLinkDescriptor.parentRelationshipName &&
-		change.linkRef.linkDescriptor.entities.some(({ role, docRef }) => {
-			return role === parentLinkDescriptor.parentRelationshipRole && docRef === parentLinkDescriptor.parentInstance;
-		})
-	);
 }

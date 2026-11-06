@@ -2,7 +2,7 @@
 	"header": {
 		"id": "NaturalPersonCDM-form-binding-location-repeat_RuM",
 		"modelType": "relationship-ui",
-		"modelVersion": "2.0.0",
+		"modelVersion": "2.1.0",
 		"modelReferences": [
 			{
 				"purpose": "selectedItems",
@@ -30,7 +30,9 @@
 			"selectedItemsOverviewModel": "LocationLinks-overview-tableList",
 			"editConfiguration": {
 				"availableItemsOverviewModel": "Address-overview--Location",
-				"selectedItemsOverviewModel": "LocationLinks-overview-edit"
+				"selectedItemsOverviewModel": "LocationLinks-overview-edit",
+				"dialogWidth": "80%",
+				"dialogMaxWidth": "1600px"
 			},
 			"buttons": [
 				{

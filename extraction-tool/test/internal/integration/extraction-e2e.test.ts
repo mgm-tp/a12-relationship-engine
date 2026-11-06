@@ -34,10 +34,9 @@ import { it, expect, describe } from "vitest";
 
 import type { Annotation } from "@com.mgmtp.a12.base/base-model-api";
 
-import { extractionIsMigrated } from "../../../src/internal/steps/RuM/extraction/index.js";
 import { FORM_MODEL_VERSION } from "../../../src/internal/steps/RuM/extraction/constants.js";
+import { extractionIsMigrated } from "../../../src/internal/steps/RuM/extraction/index.js";
 import { getHeader } from "../../../src/internal/steps/RuM/extraction/model-accessors/header-accessors.js";
-import { extractionModelAttributeAccessor } from "../../../src/internal/steps/RuM/extraction/model-attribute-accessor.js";
 import {
 	isFormModel,
 	isQueryModel,
@@ -47,6 +46,7 @@ import {
 	isRelationshipModel,
 	hasBindingAnnotation
 } from "../../../src/internal/steps/RuM/extraction/model-accessors/type-guards.js";
+import { extractionModelAttributeAccessor } from "../../../src/internal/steps/RuM/extraction/model-attribute-accessor.js";
 
 function makeModel(id: string, modelType: string, modelVersion = "1.0.0", annotations?: Annotation[]): object {
 	return {

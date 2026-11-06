@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Product-document",
 		"modelType": "document",
-		"modelVersion": "29.4.0",
+		"modelVersion": "29.8.0",
 		"locales": [
 			{
 				"code": "de"
@@ -111,6 +111,69 @@
 										{
 											"locale": "en",
 											"text": "Release Date"
+										}
+									]
+								}
+							},
+							{
+								"type": "Field",
+								"id": "field_ptype1",
+								"name": "type",
+								"Field": {
+									"fieldType": {
+										"type": "EnumerationType",
+										"EnumerationType": {
+											"values": [
+												{
+													"value": "apparel",
+													"label": [
+														{
+															"locale": "de",
+															"text": "Bekleidung"
+														},
+														{
+															"locale": "en",
+															"text": "Apparel"
+														}
+													]
+												},
+												{
+													"value": "footwear",
+													"label": [
+														{
+															"locale": "de",
+															"text": "Schuhe"
+														},
+														{
+															"locale": "en",
+															"text": "Footwear"
+														}
+													]
+												},
+												{
+													"value": "accessory",
+													"label": [
+														{
+															"locale": "de",
+															"text": "Accessoire"
+														},
+														{
+															"locale": "en",
+															"text": "Accessory"
+														}
+													]
+												}
+											]
+										}
+									},
+									"label": [
+										{
+											"locale": "de",
+											"text": "Produktart"
+										},
+										{
+											"locale": "en",
+											"text": "Product Type"
 										}
 									]
 								}

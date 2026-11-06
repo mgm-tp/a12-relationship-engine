@@ -2,7 +2,7 @@
 	"header": {
 		"id": "NaturalPersonCDM-form",
 		"modelType": "form",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.3.0",
 		"locales": [
 			{
 				"code": "en"
@@ -571,6 +571,17 @@
 												"elementRef": "field_59536"
 											}
 										]
+									},
+									{
+										"type": "Row",
+										"id": "row_4f81c",
+										"cell": [
+											{
+												"type": "Control",
+												"id": "control_9a20e",
+												"elementRef": "field_3c7a1"
+											}
+										]
 									}
 								]
 							}
@@ -671,10 +682,10 @@
 				},
 				{
 					"dependentGroup": {
-						"masterField": "field_8d76a",
+						"masterField": "field_3c7a1",
 						"case": [
 							{
-								"masterValue": null,
+								"masterValue": "true",
 								"notRelevant": true
 							}
 						]

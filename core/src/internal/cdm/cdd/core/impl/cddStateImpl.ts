@@ -37,9 +37,9 @@
  */
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import type { DocRef, DeepReadonly, DocumentGraph } from "../../../../documentGraph/core/index.js";
 import { toCdd } from "../adapter/toCdd.js";
 import type { CddState, PartialCddState } from "../cddState.js";
-import type { DocRef, DeepReadonly, DocumentGraph } from "../../../../documentGraph/core/index.js";
 
 /** @internal */
 export function reduceCddState(

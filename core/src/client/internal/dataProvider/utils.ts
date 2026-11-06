@@ -33,16 +33,33 @@
 import { call, select, type SagaGenerator } from "typed-redux-saga";
 
 import { StoreSagas } from "@com.mgmtp.a12.client/client-core";
-import { FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 import { type Selector, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import { isRelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { Model, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
+import { isRelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { SourceEntitySelectors } from "../../../store/index.js";
-import { findFormModelElementPath } from "../../../store/index.js";
 import { validateRelationshipUiModel } from "../../../models/index.js";
+import { findFormModelElementPath } from "../../../store/index.js";
 import type { RelationshipEngineActions } from "../../../store/index.js";
-import { ModelSelectors as REModelSelectors } from "../../../store/index.js";
+import { RelationshipEngineDataHolder, ModelSelectors as REModelSelectors } from "../../../store/index.js";
+
+/**
+ * Mirrors the immediate-parent-changelog condition `RelationshipEngineDataProvider.canHandle`
+ * uses to claim a leaf child activity with zero own relationship-ui models
+ * (`RelationshipEngineDataProvider.ts:136-138`). Keep the two conditions in lockstep.
+ */
+export function* hasChangelogBearingParent(activityId: string): SagaGenerator<boolean> {
+	const activity = yield* select(ActivitySelectors.activityById(activityId));
+	const parentActivityId = activity?.initiatingActivityId;
+
+	if (!parentActivityId) {
+		return false;
+	}
+
+	const parentActivity = yield* select(ActivitySelectors.activityById(parentActivityId));
+
+	return parentActivity?.dataHolders?.some(RelationshipEngineDataHolder.ChangelogDataHolder.isInstance) === true;
+}
 
 export function* selectUiModelInstances(
 	activityId: string
@@ -65,6 +82,10 @@ export function* selectUiModelInstances(
 	const uiModels = yield* select(REModelSelectors.uiModels(activityId));
 
 	if (uiModels.length === 0) {
+		if (yield* call(hasChangelogBearingParent, activityId)) {
+			return [];
+		}
+
 		throw new Error(`No relationship UI models found for activity ${activityId}`);
 	}
 
@@ -73,7 +94,7 @@ export function* selectUiModelInstances(
 	}
 
 	const formModel = yield* select((state) => FormEngineSelectors.models(activityId)(state)?.formModel);
-	const fmIndex = yield* select(SourceEntitySelectors.formModelIndex(activityId));
+	const fmIndex = yield* select(REModelSelectors.formModelIndex(activityId));
 
 	if (!formModel || !fmIndex) {
 		throw new Error(`Form model not loaded for relationship activity ${activityId}`);

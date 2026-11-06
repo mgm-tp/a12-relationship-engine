@@ -38,12 +38,12 @@
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import { assertObject, assertCondition, assertObjectType } from "../../../../shared/assertion.js";
 import { DocumentUtils } from "../../../../shared/utils.js";
 import type { CdmData } from "../../../cddUtils/cdmData.js";
-import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
-import { DOCUMENT_SERVICE } from "../../../cdmCommons/documentService.js";
 import { setValue, type PresentRelationshipsCache } from "../../../cddUtils/setValue.js";
-import { assertObject, assertCondition, assertObjectType } from "../../../../shared/assertion.js";
+import { DOCUMENT_SERVICE } from "../../../cdmCommons/documentService.js";
+import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
 
 import type { HandleArgs } from "./handleArgs.js";
 

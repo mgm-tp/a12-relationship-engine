@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import type { Mutable } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/types.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 export interface CanonicalOverviewFixtureOptions {
 	readonly labels?: Mutable<OverviewModel["header"]>["labels"];

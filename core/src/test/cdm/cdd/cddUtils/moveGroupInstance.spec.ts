@@ -34,12 +34,12 @@ import { test, expect, describe, beforeEach } from "vitest";
 
 import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { DgChangeLog } from "../../../../internal/documentGraph/core/slices.js";
-import { DOCUMENT_SERVICE } from "../../../../internal/cdm/cdmCommons/documentService.js";
-import { moveGroupInstance } from "../../../../internal/cdm/cddUtils/moveGroupInstance.js";
 import { resetDocRefCounterForTesting } from "../../../../internal/cdm/cdd/redux/newDocRef.js";
-import { resetAddedLinkIndexForTesting } from "../../../../internal/documentGraph/core/impl/links.js";
+import { moveGroupInstance } from "../../../../internal/cdm/cddUtils/moveGroupInstance.js";
+import { DOCUMENT_SERVICE } from "../../../../internal/cdm/cdmCommons/documentService.js";
 import type { DgDocument, DocumentGraph } from "../../../../internal/documentGraph/core/documentGraph.js";
+import { resetAddedLinkIndexForTesting } from "../../../../internal/documentGraph/core/impl/links.js";
+import type { DgChangeLog } from "../../../../internal/documentGraph/core/slices.js";
 
 import { setupCddUtilsTestData } from "./testUtils.js";
 

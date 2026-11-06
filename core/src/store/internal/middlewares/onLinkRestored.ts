@@ -34,11 +34,11 @@ import type { Middleware } from "redux";
 
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { LinkSelectors } from "../selectors/link.js";
-import { ModelSelectors } from "../selectors/model.js";
+import { RelationshipEngineEvents } from "../../../models/index.js";
 import { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
-import { RelationshipEngineEvents } from "../../../models/index.js";
+import { ChangelogSelectors } from "../selectors/changelog.js";
+import { ModelSelectors } from "../selectors/model.js";
 
 import { extractEventRowClickParams } from "./helpers/rowClickParams.js";
 
@@ -77,15 +77,13 @@ export const onLinkRestoredMiddleware: Middleware = (store) => (next) => (action
 	const excludeMode = ModelSelectors.isExcludeMode(activityId, relationshipName)(state);
 
 	if (excludeMode && linkId) {
-		const [deletedLinkRef, linkDocument] = LinkSelectors.findLinkById(activityId, linkId, {
-			includeDeleted: true
-		})(state);
+		const recovery = ChangelogSelectors.deletedLink(activityId, linkId)(state);
 
-		if (!deletedLinkRef) {
+		if (recovery?.outcome !== "recoverable") {
 			return result;
 		}
 
-		const targetEntity = deletedLinkRef.linkDescriptor.entities.find((e) => e.role === targetRole);
+		const targetEntity = recovery.linkRef.linkDescriptor.entities.find((e) => e.role === targetRole);
 
 		if (!targetEntity) {
 			return result;
@@ -94,32 +92,28 @@ export const onLinkRestoredMiddleware: Middleware = (store) => (next) => (action
 		store.dispatch(
 			RelationshipEngineActions.Events.linkAdded({
 				activityId,
-				linkRef: deletedLinkRef,
+				linkRef: recovery.linkRef,
 				docRef: targetEntity.docRef,
-				linkDocument
+				linkDocument: recovery.linkDocument
 			})
 		);
 	} else {
-		const [restoredLinkRef, restoredLinkDocument] = LinkSelectors.findLink(
-			activityId,
-			{
-				relationshipModel: relationshipName,
-				source: { role: sourceEntity.role, docRef: sourceEntity.docRef },
-				target: { role: targetRole, docRef: documentId }
-			},
-			{ includeDeleted: true }
-		)(state);
+		const recovery = ChangelogSelectors.deletedLinkByParticipants(activityId, {
+			relationshipName,
+			source: { role: sourceEntity.role, docRef: sourceEntity.docRef },
+			target: { role: targetRole, docRef: documentId }
+		})(state);
 
-		if (restoredLinkRef === undefined) {
-			return next(action);
+		if (recovery?.outcome !== "recoverable") {
+			return result;
 		}
 
 		store.dispatch(
 			RelationshipEngineActions.Events.linkAdded({
 				activityId,
-				linkRef: restoredLinkRef,
+				linkRef: recovery.linkRef,
 				docRef: documentId,
-				linkDocument: restoredLinkDocument
+				linkDocument: recovery.linkDocument
 			})
 		);
 	}

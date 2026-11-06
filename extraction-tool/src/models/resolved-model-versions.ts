@@ -53,8 +53,8 @@ export const RESOLVED_MODEL_VERSIONS = {
 		packageName: "@com.mgmtp.a12.overviewengine/overviewengine-model-migration",
 		stepsPath: "src/internal/steps",
 		versionRange: ">=39.0.0-pre.5",
-		version: "39.0.0",
-		selectedVersionFolder: "version-39.0.0",
+		version: "39.1.0",
+		selectedVersionFolder: "version-39.1.0",
 		copiedFiles: ["overview-model.ts"]
 	},
 	form: {
@@ -63,8 +63,8 @@ export const RESOLVED_MODEL_VERSIONS = {
 		packageName: "@com.mgmtp.a12.formengine/formengine-model-migration",
 		stepsPath: "src/main/steps",
 		versionRange: ">=37.5.0",
-		version: "39.0.0",
-		selectedVersionFolder: "version-39.0.0",
+		version: "39.3.0",
+		selectedVersionFolder: "version-39.3.0",
 		copiedFiles: ["form-model.ts"]
 	}
 } as const satisfies Record<ResolvedModelType, ResolvedModelVersionMetadata>;

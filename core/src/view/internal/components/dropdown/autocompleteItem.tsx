@@ -30,17 +30,17 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { Icon, type DropDownItem } from "@com.mgmtp.a12.widgets/widgets-core";
+import { Icon, type DropDownItem as WidgetDropDownItem } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import type { DropdownSelectors } from "../../../../store/index.js";
+import type { DropDownItem } from "./useDropDownSelectionData.js";
 
 const selectedIcon = <Icon iconTheme="filled">check</Icon>;
 /**
- * Converts a store-level DropDownItem to an AutocompleteDropDownItem for the widget.
+ * Converts a resolved (label-bearing) DropDownItem to an AutocompleteDropDownItem for the widget.
  * Pass `selectedGraphic` (JSX from the caller) to display a check icon on the selected item.
  * @internal
  */
-export function toAutocompleteItem(item: DropdownSelectors.DropDownItem, selected?: boolean): DropDownItem {
+export function toAutocompleteItem(item: DropDownItem, selected?: boolean): WidgetDropDownItem {
 	return {
 		label: item.label.trim().length === 0 ? "- NO LABEL -" : item.label,
 		value: item.docRef || "",
@@ -55,10 +55,10 @@ export function toAutocompleteItem(item: DropdownSelectors.DropDownItem, selecte
  * @internal
  */
 export function buildAutocompleteCandidates(
-	available: ReadonlyArray<DropdownSelectors.DropDownItem>,
-	selected: DropDownItem | undefined
-): DropDownItem[] {
-	const result: DropDownItem[] = [];
+	available: ReadonlyArray<DropDownItem>,
+	selected: WidgetDropDownItem | undefined
+): WidgetDropDownItem[] {
+	const result: WidgetDropDownItem[] = [];
 
 	for (const item of available) {
 		const isSelected = selected?.value === item.docRef;

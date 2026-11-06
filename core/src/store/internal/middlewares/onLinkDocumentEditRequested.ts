@@ -34,12 +34,12 @@ import type { Middleware } from "redux";
 
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
+import { RelationshipEngineEvents } from "../../../models/index.js";
+import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
 import { LinkSelectors } from "../selectors/link.js";
 import { ModelSelectors } from "../selectors/model.js";
 import { ThumbnailSelectors } from "../selectors/thumbnail.js";
-import { RelationshipEngineDataHolder } from "../dataHolder.js";
-import { RelationshipEngineEvents } from "../../../models/index.js";
-import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
 import { buildOpenLinkFormAction } from "../utils/openLinkFormActivity.js";
 
 import { extractEventRowClickParams } from "./helpers/rowClickParams.js";
@@ -76,7 +76,7 @@ export const onLinkDocumentEditRequestedMiddleware: Middleware = (store) => (nex
 	}
 
 	const { relationshipName, targetRole } = linkDataHolder.slices.uiConfiguration;
-	const linkForm = ModelSelectors.linkFormModels(activityId, dataHolderDescriptor)(state);
+	const linkForm = ModelSelectors.linkFormModel(activityId, dataHolderDescriptor)(state);
 
 	if (!linkForm) {
 		return result;
@@ -86,9 +86,9 @@ export const onLinkDocumentEditRequestedMiddleware: Middleware = (store) => (nex
 
 	const [linkRef, linkDocument] =
 		excludeMode && linkId
-			? LinkSelectors.findLinkById(activityId, linkId)(state)
-			: LinkSelectors.findLink(activityId, {
-					relationshipModel: relationshipName,
+			? LinkSelectors.link(activityId, linkId)(state)
+			: LinkSelectors.linkByParticipants(activityId, {
+					relationshipName,
 					source: { role: sourceEntity.role, docRef: sourceEntity.docRef },
 					target: { role: targetRole, docRef: documentId }
 				})(state);

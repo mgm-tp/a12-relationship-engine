@@ -33,14 +33,14 @@
 import { it, expect, describe } from "vitest";
 
 import { ATTACHMENT_USAGE_TYPE } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import DummyTDM from "../../../../../__fixtures__/shared/document-models/DummyTDM.json" with { type: "json" };
-import TypeDefDM from "../../../../../__fixtures__/shared/document-models/TypeDefDM.json" with { type: "json" };
-import TestDocumentLookup from "../../../../../__fixtures__/shared/document-models/TestDocument-lookup.json" with { type: "json" };
 import {
 	findElementById,
 	getGroupUsageType,
 	deserializeReferencedModel
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/referenced-document-model-lookup.js";
+import DummyTDM from "../../../../../__fixtures__/shared/document-models/DummyTDM.json" with { type: "json" };
+import TestDocumentLookup from "../../../../../__fixtures__/shared/document-models/TestDocument-lookup.json" with { type: "json" };
+import TypeDefDM from "../../../../../__fixtures__/shared/document-models/TypeDefDM.json" with { type: "json" };
 
 const noOpResolveModel = (_id: string): unknown => undefined;
 

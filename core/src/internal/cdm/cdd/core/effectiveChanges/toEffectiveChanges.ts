@@ -35,12 +35,12 @@
  * @experimental
  */
 
+import type { DocumentGraph } from "../../../../documentGraph/core/documentGraph.js";
 import type { DgChangeLog } from "../../../../documentGraph/core/slices.js";
 import type { DeepReadonly } from "../../../../documentGraph/core/utilityTypes.js";
-import type { DocumentGraph } from "../../../../documentGraph/core/documentGraph.js";
 
-import { linksWithMetaData, type LinkWithMutationMetadataAndTime } from "./linksWithMetaData.js";
 import { documentsWithMetaData, type DocumentWithMutationMetadata } from "./documentsWithMetaData.js";
+import { linksWithMetaData, type LinkWithMutationMetadataAndTime } from "./linksWithMetaData.js";
 
 /**
  * @internal

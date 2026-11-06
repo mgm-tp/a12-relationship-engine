@@ -34,30 +34,30 @@ import { call, select, type SagaGenerator } from "typed-redux-saga";
 
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Activity, DataProvider } from "@com.mgmtp.a12.client/client-core";
-import { QueryBuilder, QueryIntrospection } from "@com.mgmtp.a12.querymodel/querymodel-core";
-import { executeQueryPlan, type QueryExecutionPlan } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import type {
 	Query,
 	Relationship,
 	QueryJsonRpc2Request,
 	QueryJsonRpc2Response
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { executeQueryPlan, type QueryExecutionPlan } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { QueryBuilder } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
-import { isValidLink } from "../../utils.js";
-import { buildQueryId } from "../queryId.js";
-import type { DataProviderHandler } from "../types.js";
 import { ModelSelectors } from "../../../../store/index.js";
-import { sourceDocRefVariableKey } from "../queryVariables.js";
-import { DropdownSelectors } from "../../../../store/index.js";
+import { DocumentSelectors } from "../../../../store/index.js";
 import { ChangelogSelectors } from "../../../../store/index.js";
-import { ParentLinkDescriptor } from "../../../../store/index.js";
-import { DocumentGraphSelectors } from "../../../../store/index.js";
 import { RelationshipEngineDataHolder } from "../../../../store/index.js";
 import type { RelationshipEngineActions } from "../../../../store/index.js";
 import {
-	type RequestSelectorMap as RERequestSelectorMap,
-	DefaultRequestSelectorMap as REDefaultRequestSelectorMap
+	type RequestSelectorMapNG as RERequestSelectorMap,
+	DefaultRequestSelectorMapNG as REDefaultRequestSelectorMap
 } from "../../requestSelectorMap.js";
+import { isValidLink } from "../../utils.js";
+import { buildQueryId } from "../queryId.js";
+import { resolveConstraintAndLinks } from "../resolveConstraintAndLinks.js";
+import type { DataProviderHandler } from "../types.js";
+
+import { resolveParentLinkPreloadTarget } from "./resolveParentLinkPreloadTarget.js";
 
 /**
  * Handler for dropdown selection data loading operations.
@@ -168,15 +168,12 @@ export class DropdownSelectionHandler implements DataProviderHandler {
 			return undefined;
 		}
 
-		const rootDocRef = yield* select(DocumentGraphSelectors.rootDocRef(activityId));
-		const activityInstanceDocRef = yield* select(
-			ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor.instance)
-		);
-		const sourceDocRef = slices.sourceEntity.docRef ?? rootDocRef ?? activityInstanceDocRef;
+		const rootDocRef = yield* select(DocumentSelectors.rootDocRef(activityId));
+		const sourceDocRef = slices.sourceEntity.docRef ?? rootDocRef;
 
-		const queryModels = yield* select(ModelSelectors.queryModels(selectedItemQueryModel));
+		const queryModelBundle = yield* select(ModelSelectors.queryModel(selectedItemQueryModel));
 
-		if (!queryModels) {
+		if (!queryModelBundle) {
 			const fallbackPlan: QueryExecutionPlan = {
 				id: buildQueryId(
 					slices.uiConfiguration.relationshipName,
@@ -197,7 +194,7 @@ export class DropdownSelectionHandler implements DataProviderHandler {
 			return fallbackPlan;
 		}
 
-		const { queryModel } = queryModels;
+		const { queryModel } = queryModelBundle;
 		const queryContent = queryModel.content;
 		const queryId = buildQueryId(
 			slices.uiConfiguration.relationshipName,
@@ -220,12 +217,13 @@ export class DropdownSelectionHandler implements DataProviderHandler {
 			})
 		);
 
-		const sourceDMForSelected = yield* select(
-			ModelSelectors.sourceDocumentModelName(slices.uiConfiguration.relationshipName, slices.sourceEntity.role)
+		const replaced = yield* resolveDropdownConstraintAndLinks(
+			activityId,
+			slices,
+			sourceDocRef,
+			dataHolder.descriptor,
+			baseRequest.params.query
 		);
-		const variables: Record<string, string | number> =
-			sourceDMForSelected && sourceDocRef ? { [sourceDocRefVariableKey(sourceDMForSelected)]: sourceDocRef } : {};
-		const replaced = QueryIntrospection.replaceVariables(baseRequest.params.query, variables);
 
 		const request: QueryJsonRpc2Request = {
 			...baseRequest,
@@ -301,21 +299,18 @@ export class DropdownSelectionHandler implements DataProviderHandler {
 			return undefined;
 		}
 
-		const rootDocRef = yield* select(DocumentGraphSelectors.rootDocRef(activityId));
-		const activityInstanceDocRef = yield* select(
-			ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor.instance)
-		);
-		const sourceDocRef = slices.sourceEntity.docRef ?? rootDocRef ?? activityInstanceDocRef;
+		const rootDocRef = yield* select(DocumentSelectors.rootDocRef(activityId));
+		const sourceDocRef = slices.sourceEntity.docRef ?? rootDocRef;
 
-		const queryModels = yield* select(ModelSelectors.queryModels(availableItemsQueryModel));
+		const queryModelBundle = yield* select(ModelSelectors.queryModel(availableItemsQueryModel));
 
-		if (!queryModels) {
+		if (!queryModelBundle) {
 			throw new Error(
 				`No query model found for available items of dropdown data holder ${dataHolder.descriptor.instanceId}`
 			);
 		}
 
-		const { queryModel } = queryModels;
+		const { queryModel } = queryModelBundle;
 		const queryContent = queryModel.content;
 		const queryId = buildQueryId(
 			slices.uiConfiguration.relationshipName,
@@ -338,13 +333,14 @@ export class DropdownSelectionHandler implements DataProviderHandler {
 			})
 		);
 
-		const sourceDMForAvailable = yield* select(
-			ModelSelectors.sourceDocumentModelName(slices.uiConfiguration.relationshipName, slices.sourceEntity.role)
+		const replaced = yield* resolveDropdownConstraintAndLinks(
+			activityId,
+			slices,
+			sourceDocRef,
+			dataHolder.descriptor,
+			baseRequest.params.query
 		);
-		const variablesForAvailable: Record<string, string | number> =
-			sourceDMForAvailable && sourceDocRef ? { [sourceDocRefVariableKey(sourceDMForAvailable)]: sourceDocRef } : {};
-		const replaced = QueryIntrospection.replaceVariables(baseRequest.params.query, variablesForAvailable);
-		const resolvedPath = DropdownSelectors.resolveElementPath(queryModels.documentModel, slices.elementRef);
+		const resolvedPath = ModelSelectors.resolveFieldPathByElementRef(queryModelBundle.documentModel, slices.elementRef);
 		const searchFields = resolvedPath ? [resolvedPath] : undefined;
 		const processedConstraint = QueryBuilder.and(
 			replaced.constraint,
@@ -423,38 +419,28 @@ export class DropdownSelectionHandler implements DataProviderHandler {
 		const activityDescriptor = yield* select(
 			ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor)
 		);
+		const target = resolveParentLinkPreloadTarget(activityDescriptor, dataHolder.slices);
 
-		const { relationshipName, targetRole } = dataHolder.slices.uiConfiguration;
-
-		const isParentLinkDropdown =
-			ParentLinkDescriptor.isAssignableFrom(activityDescriptor) &&
-			activityDescriptor.parentRelationshipName === relationshipName &&
-			activityDescriptor.parentRelationshipRole === targetRole;
-
-		if (!isParentLinkDropdown) {
+		if (!target) {
 			return undefined;
 		}
 
-		const sourceDocRef = dataHolder.slices.sourceEntity.docRef || undefined;
-		const lifecycleStates = yield* select(
-			ChangelogSelectors.lifecycleStates(activityId, { relationshipModel: relationshipName, targetRole, sourceDocRef })
-		);
+		const lifecycleStates = yield* select(ChangelogSelectors.lifecycleStatesByDoc(activityId, ...target));
+		const { added } = lifecycleStates;
 
-		if (lifecycleStates.added.length === 0) {
+		if (added.length === 0) {
 			return undefined;
 		}
 
+		// restrict the preload to the pending added docRefs
 		const extraConstraint = QueryBuilder.or(
-			...lifecycleStates.added.map((ref) => QueryBuilder.exactMatch("/__meta/docRef", ref))
+			...added.map((ref) => QueryBuilder.exactMatch("/__meta/docRef", ref))
 		).build();
 
 		return yield* call([this, this.planForAvailableItems], activityId, dataHolder, extraConstraint);
 	}
 }
 
-/**
- * Creates a new DropdownSelectionHandler instance.
- */
 export function createDropdownSelectionHandler(): DropdownSelectionHandler {
 	return new DropdownSelectionHandler();
 }
@@ -474,6 +460,28 @@ function isDropdownLoadPayload(details: unknown): details is DropdownLoadDataPay
 		"dropdownLoadMode" in details &&
 		(details as DropdownLoadDataPayload).dropdownLoadMode === "availableItems"
 	);
+}
+
+function* resolveDropdownConstraintAndLinks(
+	activityId: string,
+	slices: RelationshipEngineDataHolder.DropdownSelectionDataHolder.Slices,
+	sourceDocRef: string | undefined,
+	descriptor: Activity.DataHolderDescriptor,
+	baseRequestQuery: Query.QueryRoot
+): SagaGenerator<{ constraint: Query.Operator | undefined; links: Query.QueryLink[] | undefined }> {
+	const sourceDM = yield* select(
+		ModelSelectors.sourceDocumentModelName(slices.uiConfiguration.relationshipName, slices.sourceEntity.role)
+	);
+	const parentDocument = sourceDocRef ? yield* select(DocumentSelectors.document(activityId, sourceDocRef)) : undefined;
+	const parentDocumentModel = yield* select(ModelSelectors.sourceDocumentModel(activityId, descriptor));
+
+	return resolveConstraintAndLinks({
+		sourceDM,
+		sourceDocRef,
+		parentDocument,
+		parentDocumentModel,
+		baseRequestQuery
+	});
 }
 
 function parseResponseLinks(

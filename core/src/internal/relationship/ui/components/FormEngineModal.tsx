@@ -37,9 +37,6 @@
 
 import React, { useContext } from "react";
 
-import { addPrefix, ModalOverlay } from "@com.mgmtp.a12.widgets/widgets-core";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
 	Events,
 	Commands,
@@ -47,6 +44,9 @@ import {
 	type FormModel,
 	UiStateSelectors
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import { addPrefix, ModalOverlay } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import { StandaloneFormEngine } from "./StandaloneFormEngine.js";
 

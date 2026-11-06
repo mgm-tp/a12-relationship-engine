@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Bundle-form-binding-Relations-section-ae2a3_RuM",
 		"modelType": "relationship-ui",
-		"modelVersion": "2.0.0",
+		"modelVersion": "2.1.0",
 		"modelReferences": [
 			{
 				"purpose": "selectedItems",

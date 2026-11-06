@@ -33,8 +33,8 @@
 import { select, type SagaGenerator } from "typed-redux-saga";
 
 import { Model, ModelSelectors } from "@com.mgmtp.a12.client/client-core";
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { DocumentSpec, QueryJsonRpc2Response } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import { DocumentGraph } from "../../store/index.js";
 
@@ -42,11 +42,7 @@ import { DocumentProcessors } from "./documentProcessor.js";
 import { getLink, isValidLink, getDocumentModelOfSuperType } from "./utils.js";
 
 /**
- * The document graph returned by the server contains all documents and links
- * as two plain lists.
- *
- * To make later lookups easier we transform them into objects here,
- * mapping ids to their respective document/link.
+ * Converts the server's flat document/link lists into id-keyed maps for O(1) lookup.
  *
  * @internal
  */
@@ -162,9 +158,6 @@ export function* mergeDocumentGraph(
 }
 
 /**
- * Converts server documents to a mapping of docRef to (post-processed) document
- */
-/**
  * Builds a `modelProvider` function for saga contexts by selecting models from Redux state.
  * Use this to create the `modelProvider` argument for {@link documentsByRef} inside sagas.
  *
@@ -178,6 +171,9 @@ export function* buildModelProvider(): SagaGenerator<(id: string) => DocumentMod
 	return (id: string) => selectModel(id) ?? getDocumentModelOfSuperType(selectModel, modelGraph, id);
 }
 
+/**
+ * Converts server documents to a mapping of docRef to (post-processed) document
+ */
 export function documentsByRef(
 	rootCdmName: string | undefined,
 	serverDocuments: DocumentSpec[],

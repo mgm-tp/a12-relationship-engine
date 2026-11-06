@@ -37,8 +37,8 @@
  */
 import type { UnknownAction, MiddlewareAPI } from "redux";
 
-import { Commands, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 import { StoreFactories, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { Commands, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import { linkedActivities, isParentCdmActivity } from "./parent-activity.js";
 

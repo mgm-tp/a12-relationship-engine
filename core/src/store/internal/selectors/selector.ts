@@ -31,19 +31,12 @@
  */
 
 import { shallowEqual } from "react-redux";
-import { weakMapMemoize, createSelectorCreator } from "reselect";
 
-/** A typed selector function that derives a value of {@link ReturnType} from {@link State}. */
-export interface Selector<ReturnType, State = object> {
-	(state: State): ReturnType;
-}
+import { weakMapMemoize, createSelectorCreator } from "reselect";
 
 /**
  * @internal
  * Creates a memoized selector using WeakMap-based memoization (unbounded, GC-friendly).
- * Use when:
- * - The selector is called with object references that change frequently (e.g. per-row).
- * - You want cache entries to be garbage-collected automatically when inputs are released.
  */
 export const createSelector = createSelectorCreator({
 	memoize: weakMapMemoize,

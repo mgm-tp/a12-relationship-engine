@@ -54,7 +54,7 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.areMaxLinksA
 				"a relationship model having the given target role " +
 				"and number of links equals target multiplicity",
 			numberOfLinks: 2,
-			targetMultiplicity: { lowerLimit: 0, upperLimit: 2, unbounded: false },
+			targetMultiplicity: { upperLimit: 2, unbounded: false },
 			expected: true
 		},
 		{
@@ -63,7 +63,7 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.areMaxLinksA
 				"a relationship model having the given target role " +
 				"and the number of links exceeds the target multiplicity",
 			numberOfLinks: 3,
-			targetMultiplicity: { lowerLimit: 0, upperLimit: 2, unbounded: false },
+			targetMultiplicity: { upperLimit: 2, unbounded: false },
 			expected: true
 		},
 		{
@@ -72,19 +72,19 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.areMaxLinksA
 				"a relationship model having the given target role " +
 				"and number of links doesn't equal target multiplicity",
 			numberOfLinks: 1,
-			targetMultiplicity: { lowerLimit: 0, upperLimit: 2, unbounded: false },
+			targetMultiplicity: { upperLimit: 2, unbounded: false },
 			expected: false
 		},
 		{
 			description: "returns false when given target multiplicity is unbounded",
 			numberOfLinks: 1,
-			targetMultiplicity: { lowerLimit: 0, unbounded: true },
+			targetMultiplicity: { unbounded: true },
 			expected: false
 		},
 		{
 			description: "returns false when the given relationship model has no entity for the given target role",
 			numberOfLinks: 1,
-			targetMultiplicity: { lowerLimit: 0, unbounded: true },
+			targetMultiplicity: { unbounded: true },
 			targetRole: "non-existing-role",
 			expected: false
 		}

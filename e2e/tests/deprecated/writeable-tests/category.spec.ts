@@ -33,7 +33,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 import { seed } from "../../../support/command";
-import { Selector, Showcase } from "../support/utils";
+import { Selector, Showcase, dualPaneSectionByLabel } from "../support/utils";
 
 test.describe("Category bindings - no link document", () => {
 	test.beforeAll(seed);
@@ -97,11 +97,12 @@ async function addNewCategoryWithoutLink(page: Page, categoryName: string) {
 }
 
 async function linkToSubCategory(page: Page, subCategoryName: string) {
-	const candidates = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Available Elements" }).last();
+	const subCategoriesSection = dualPaneSectionByLabel(page, "contains");
+	const candidates = subCategoriesSection.locator(Selector.CONTENT_BOX).filter({ hasText: "Available Elements" });
 	const candidate = candidates.locator(Selector.TABLE_BODY_ROW).filter({ hasText: subCategoryName }).first();
 	await candidate.locator(Selector.BUTTON).click();
 
-	const links = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Elements" }).last();
+	const links = subCategoriesSection.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Elements" });
 	const link = links.locator(Selector.TABLE_BODY_ROW).filter({ hasText: subCategoryName }).first();
 	await expect(link).toBeVisible();
 }

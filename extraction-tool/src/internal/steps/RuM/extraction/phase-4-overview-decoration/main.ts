@@ -32,13 +32,13 @@
 
 import type { FinalRuM as P2FinalRuM } from "../phase-2-binding-enrichment/index.js";
 
+import { populateDefaultLabels } from "./heading-label-populator.js";
+import { migrateOverviewLabels } from "./overview-label-migrator.js";
 import { migratePageSizes } from "./page-size-migrator.js";
 import { orchestrateRowActions } from "./row-action-orchestrator.js";
-import { migrateOverviewLabels } from "./overview-label-migrator.js";
-import { populateDefaultLabels } from "./heading-label-populator.js";
 import { orchestrateRowActivations } from "./row-activation-orchestrator.js";
-import type { OverviewDecorationState, OverviewDecorationContext } from "./types.js";
 import { clearTableListDirectSelectedOverviewLabels } from "./tablelist-label-suppressor.js";
+import type { OverviewDecorationState, OverviewDecorationContext } from "./types.js";
 
 /**
  * Phase 4 orchestrator: decorates overview models with page sizes, row

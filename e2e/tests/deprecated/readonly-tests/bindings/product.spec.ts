@@ -47,7 +47,7 @@ test.describe("Product bindings", () => {
 	test.describe("Dropdown", () => {
 		// Third dropdown item — captured from the rendered list so the assertion stays
 		// stable across changes to the chance-generated brand names.
-		const THIRD_ITEM_INDEX = 2;
+		const THIRD_ITEM_INDEX: number = 2;
 
 		const openDropdown = (page: Page) => page.locator(`[data-role='autocomplete'] input`).click();
 

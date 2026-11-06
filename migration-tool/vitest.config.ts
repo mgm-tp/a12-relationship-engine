@@ -33,8 +33,6 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-	/** Suppress annoying unsupported es2025 warning message from esbuild, which might crash Jenkins instance */
-	esbuild: { tsconfigRaw: { compilerOptions: { target: "es2024", useDefineForClassFields: true } } },
 	test: {
 		include: ["test/**/*.test.ts"],
 		maxWorkers: process.env.CI ? 2 : "50%",

@@ -32,10 +32,10 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { FinalRuM } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 import { remapOverviewRefsInBindings } from "../../../../../../src/internal/steps/RuM/extraction/phase-5-reference-remapping/overview-ref-remapper.js";
+import type { FinalRuM } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
+import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

@@ -37,8 +37,8 @@ import fastDeepEqual from "fast-deep-equal";
 import { it, test, expect, assert, describe } from "vitest";
 
 import type { ModelType } from "@com.mgmtp.a12.base/base-model-api";
-import { type Change, DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { ModelGraph, Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { type Change, DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import {
 	type DocumentModel,
 	type GroupInstance,
@@ -46,24 +46,24 @@ import {
 	type EntityInstancePath
 } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { createDataHolder } from "../../utils/activity.js";
-import dg from "../../mocks/scdm/loadDG/dg.json" with { type: "json" };
 import { toCdd } from "../../../internal/cdm/cdd/core/adapter/toCdd.js";
 import type { CddState } from "../../../internal/cdm/cdd/core/cddState.js";
-import { readDocumentAndValidationModel } from "../../mocks/ModelsUtil.js";
-import { MOCK_MODEL_GRAPH } from "../../mocks/relationships/ModelGraph.js";
 import { newCddState } from "../../../internal/cdm/cdd/core/impl/cddStateImpl.js";
-import { assertObject, assertCondition } from "../../../internal/shared/assertion.js";
-import dgCopyRow from "../../mocks/scdm/loadDG/dg-copyRow.json" with { type: "json" };
-import type { ScdmDataHolderShape } from "../../../internal/cdm/cdd/redux/dhReducersImpl.js";
-import { newChangeLog } from "../../../internal/documentGraph/core/changeLog/changeLogImpl.js";
 import type { ChangeHandler } from "../../../internal/cdm/cdd/redux/changeCdd/changeCddImpl.js";
 import { handleGroupAdded } from "../../../internal/cdm/cdd/redux/changeCdd/handleGroupAdded.js";
 import { handleGroupMoved } from "../../../internal/cdm/cdd/redux/changeCdd/handleGroupMoved.js";
-import type { DeepReadonly, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
-import { CDD_DOC_REF, LINKDOC_GROUPNAME } from "../../../internal/cdm/cdmCommons/cddTechnical.js";
 import { handleGroupRemoved } from "../../../internal/cdm/cdd/redux/changeCdd/handleGroupRemoved.js";
 import { handleValueChanged } from "../../../internal/cdm/cdd/redux/changeCdd/handleValueChanged.js";
+import type { ScdmDataHolderShape } from "../../../internal/cdm/cdd/redux/dhReducersImpl.js";
+import { CDD_DOC_REF, LINKDOC_GROUPNAME } from "../../../internal/cdm/cdmCommons/cddTechnical.js";
+import { newChangeLog } from "../../../internal/documentGraph/core/changeLog/changeLogImpl.js";
+import type { DeepReadonly, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
+import { assertObject, assertCondition } from "../../../internal/shared/assertion.js";
+import { readDocumentAndValidationModel } from "../../mocks/ModelsUtil.js";
+import { MOCK_MODEL_GRAPH } from "../../mocks/relationships/ModelGraph.js";
+import dgCopyRow from "../../mocks/scdm/loadDG/dg-copyRow.json" with { type: "json" };
+import dg from "../../mocks/scdm/loadDG/dg.json" with { type: "json" };
+import { createDataHolder } from "../../utils/activity.js";
 
 describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 	describe("ChangeCDD", () => {

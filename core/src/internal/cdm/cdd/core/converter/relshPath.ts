@@ -38,9 +38,9 @@
 import type { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { isNonRepeatableGroup } from "../../../commons/modelUtils.js";
 import type { RelshPath } from "../../../../documentGraph/core/index.js";
 import { isRelationshipGroup, dmGroup2RelationshipGroupInfo } from "../../../cdmCommons/relationshipGroup.js";
+import { isNonRepeatableGroup } from "../../../commons/modelUtils.js";
 
 /**
  * @internal

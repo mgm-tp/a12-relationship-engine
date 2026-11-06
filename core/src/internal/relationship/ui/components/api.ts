@@ -41,6 +41,10 @@ import type { OverviewEngineApi, OverviewEngineState } from "@com.mgmtp.a12.over
 
 import type { Relationship } from "../../relationship.js";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface EditDocumentProps<T> {
 	readonly editItemDocumentJson?: object;
 	readonly editItemFormModels?: Relationship.FormModels;
@@ -49,6 +53,10 @@ export interface EditDocumentProps<T> {
 	onEditItem(item: T): void;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface LocalizationProps {
 	/**
 	 * A relationship component can be used in different contexts.
@@ -62,6 +70,9 @@ export interface LocalizationProps {
 
 /**
  * A container for loadable things.
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export type Items<T> =
 	| {
@@ -72,6 +83,10 @@ export type Items<T> =
 			readonly loadingState: "missing" | "loading" | "error";
 	  };
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface ListItem {
 	/** Document as json structure that belongs to the item. */
 	readonly documentJson: RelationshipDocument;
@@ -92,6 +107,10 @@ export interface ListItem {
 	readonly originalId?: string;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface ListProps extends LocalizationProps {
 	/** The list of items to display in the list */
 	readonly items: Items<ListItem[]>;
@@ -135,6 +154,10 @@ export interface ListProps extends LocalizationProps {
 	onPageChange?(pageNumber: number): void;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface SingleSelectionProps extends EditDocumentProps<SingleSelectionItem>, LocalizationProps {
 	/** A partial set of all current visible items. */
 	readonly items: Items<SingleSelectionItem[]>;
@@ -170,6 +193,10 @@ export interface SingleSelectionProps extends EditDocumentProps<SingleSelectionI
 	readonly minSearchableTokenSize?: number;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface SingleSelectionItem {
 	/** The label of the item. */
 	readonly label: string;
@@ -177,6 +204,10 @@ export interface SingleSelectionItem {
 	readonly docRef?: string;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface MultiSelectionProps extends EditDocumentProps<MultiSelectionItem>, LocalizationProps {
 	/** A set of all available items. */
 	readonly availableItems: Items<MultiSelectionItem[]>;
@@ -246,6 +277,10 @@ export interface MultiSelectionProps extends EditDocumentProps<MultiSelectionIte
 	onAvailableItemsSortingChange?(sorting: Relationship.SortClause): void;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface MultiSelectionItem {
 	/** Document as json structure that belongs to the item. */
 	readonly documentJson: RelationshipDocument;
@@ -266,6 +301,10 @@ export interface MultiSelectionItem {
 	readonly visible?: boolean;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface RelationshipDocument {
 	readonly id: string;
 	/** @internal */

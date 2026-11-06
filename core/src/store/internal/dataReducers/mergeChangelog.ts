@@ -30,13 +30,14 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { Model, type Activity, isActivityActionWithModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { toCdd } from "../utils/toCdd.js";
-import { applyChange } from "../documentGraph/applyChange.js";
 import type { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { applyChange } from "../documentGraph/applyChange.js";
+import { computeDirtyFromChanges } from "../utils/computeDirtyFromChanges.js";
+import { toCdd } from "../utils/toCdd.js";
 
 /**
  * Synchronously merges child activity changelog changes into the parent activity's state.
@@ -74,14 +75,13 @@ export function handleMergeChangelog(
 	);
 
 	// A child with only inherited entries is treated as not-dirty — no user changes to save.
-	const dirty = updatedChangelog.changes.some(
-		(change) => change.kind !== "cdmRootComputed" && change.kind !== "subDocumentGraphAdded" && !change.inherited
-	);
+	const dirty = computeDirtyFromChanges(updatedChangelog.changes);
 
 	const cdmName = documentGraphDH.slices.cdmName;
 	const cdmModelRef = modelsInScene.find((r) => r.loadingState === "loaded" && r.model.header.id === cdmName);
+	const rootDocRef = defaultDataHolder?.descriptor.instance;
 
-	if (cdmModelRef?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModelRef.model)) {
+	if (cdmModelRef?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModelRef.model) || !rootDocRef) {
 		return dataHolders.map((dataHolder) => {
 			if (RelationshipEngineDataHolder.ChangelogDataHolder.isInstance(dataHolder)) {
 				return { ...dataHolder, data: updatedChangelog, dirty };
@@ -95,7 +95,7 @@ export function handleMergeChangelog(
 		});
 	}
 
-	const cdd = toCdd(finalDG, documentGraphDH.slices.rootDocRef, cdmModelRef.model.content.modelRoot);
+	const cdd = toCdd(finalDG, rootDocRef, cdmModelRef.model.content.modelRoot);
 
 	return dataHolders.map((dataHolder) => {
 		if (RelationshipEngineDataHolder.ChangelogDataHolder.isInstance(dataHolder)) {

@@ -41,6 +41,7 @@ import type { RelationshipEngineDataHolder } from "../../../store/index.js";
  * Component-level context shared between a top-level RE component (DualPane, TableList)
  * and its internal subtree. Avoids prop drilling of common values into customizable
  * sub-components (e.g. custom TableBody, custom Heading replacements).
+ * @internal
  */
 export interface RelationshipEngineComponentContext {
 	/** Activity ID owning this component instance. */
@@ -53,6 +54,8 @@ export interface RelationshipEngineComponentContext {
 	readonly dataHolderDescriptor:
 		| RelationshipEngineDataHolder.SelectedItemsDataHolder["descriptor"]
 		| RelationshipEngineDataHolder.AvailableItemsDataHolder["descriptor"];
+	/** Source document reference resolved once by the providing component; `undefined` while unresolved. */
+	readonly sourceDocRef: string | undefined;
 }
 
 const ComponentContext = createContext<RelationshipEngineComponentContext>({} as RelationshipEngineComponentContext);
@@ -72,15 +75,26 @@ export namespace RelationshipEngineComponentContextProvider {
 export function RelationshipEngineComponentContextProvider(
 	props: RelationshipEngineComponentContextProvider.Props
 ): React.ReactNode {
-	const { activityId, uiModel, dataHolderDescriptor: linkDataHolderDescriptor, instanceId, children } = props;
+	const {
+		activityId,
+		uiModel,
+		dataHolderDescriptor: linkDataHolderDescriptor,
+		instanceId,
+		sourceDocRef,
+		children
+	} = props;
 	const value = React.useMemo<RelationshipEngineComponentContext>(
-		() => ({ activityId, uiModel, dataHolderDescriptor: linkDataHolderDescriptor, instanceId }),
-		[activityId, uiModel, linkDataHolderDescriptor, instanceId]
+		() => ({ activityId, uiModel, dataHolderDescriptor: linkDataHolderDescriptor, instanceId, sourceDocRef }),
+		[activityId, uiModel, linkDataHolderDescriptor, instanceId, sourceDocRef]
 	);
 
 	return React.createElement(ComponentContext.Provider, { value }, children);
 }
 
+/**
+ * Subscribes to a single derived value from the component-level RE context.
+ * @internal
+ */
 export function useRelationshipEngineComponentSelector<T>(selector: (ctx: RelationshipEngineComponentContext) => T): T {
 	return useContextSelector(ComponentContext, selector);
 }

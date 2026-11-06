@@ -32,11 +32,11 @@
 
 import * as Path from "path";
 
-import { pluginReact } from "@rsbuild/plugin-react";
-import { pluginBabel } from "@rsbuild/plugin-babel";
 import { defineConfig, type RsbuildConfig } from "@rsbuild/core";
-import { IgnorePlugin, SwcJsMinimizerRspackPlugin } from "@rspack/core";
+import { pluginBabel } from "@rsbuild/plugin-babel";
+import { pluginReact } from "@rsbuild/plugin-react";
 import { pluginStyledComponents } from "@rsbuild/plugin-styled-components";
+import { IgnorePlugin, SwcJsMinimizerRspackPlugin } from "@rspack/core";
 
 import packageJson from "./package.json" with { type: "json" };
 
@@ -58,7 +58,7 @@ const entries: Record<string, { path: string; title: string }> = {
 	composable: { path: PATH.COMPOSABLE_ENTRY, title: "[Composable] Relationship Engine Showcase" }
 };
 
-const config: ReturnType<typeof defineConfig> = defineConfig(({ command, envMode }) => {
+const config: ReturnType<typeof defineConfig> = defineConfig(() => {
 	return {
 		server: {
 			port: 17000,

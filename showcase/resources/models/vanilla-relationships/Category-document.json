@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Category-document",
 		"modelType": "document",
-		"modelVersion": "29.4.0",
+		"modelVersion": "29.8.0",
 		"locales": [
 			{
 				"code": "en"
@@ -53,6 +53,93 @@
 										{
 											"locale": "de",
 											"text": "Name"
+										}
+									]
+								}
+							},
+							{
+								"type": "Group",
+								"id": "group_ctypes1",
+								"name": "acceptedProductTypes",
+								"Group": {
+									"repeatability": 999999,
+									"usageType": "multi-select",
+									"elements": [
+										{
+											"type": "Field",
+											"id": "field_ctype1",
+											"name": "value",
+											"Field": {
+												"fieldType": {
+													"type": "EnumerationType",
+													"EnumerationType": {
+														"values": [
+															{
+																"value": "apparel",
+																"label": [
+																	{
+																		"locale": "de",
+																		"text": "Bekleidung"
+																	},
+																	{
+																		"locale": "en",
+																		"text": "Apparel"
+																	}
+																]
+															},
+															{
+																"value": "footwear",
+																"label": [
+																	{
+																		"locale": "de",
+																		"text": "Schuhe"
+																	},
+																	{
+																		"locale": "en",
+																		"text": "Footwear"
+																	}
+																]
+															},
+															{
+																"value": "accessory",
+																"label": [
+																	{
+																		"locale": "de",
+																		"text": "Accessoire"
+																	},
+																	{
+																		"locale": "en",
+																		"text": "Accessory"
+																	}
+																]
+															}
+														]
+													}
+												},
+												"label": [
+													{
+														"locale": "de",
+														"text": "Produktart"
+													},
+													{
+														"locale": "en",
+														"text": "Product Type"
+													}
+												],
+												"requirednessConfig": {
+													"mode": "absoluteOrRelativeToNextRepAncestor"
+												}
+											}
+										}
+									],
+									"label": [
+										{
+											"locale": "de",
+											"text": "Akzeptierte Produktarten"
+										},
+										{
+											"locale": "en",
+											"text": "Accepted Product Types"
 										}
 									]
 								}

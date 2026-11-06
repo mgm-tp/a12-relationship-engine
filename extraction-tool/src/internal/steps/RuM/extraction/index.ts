@@ -38,21 +38,8 @@ import type {
 
 import type { RelationshipUiModel } from "../relationship-ui-model.js";
 
-import { ExtractionState } from "./extraction-state.js";
 import { readConfigFlags } from "./extraction-config.js";
-import { flushState } from "./phase-8-write-flush/index.js";
-import { isFormModel } from "./model-accessors/type-guards.js";
-import { enrichBindings } from "./phase-2-binding-enrichment/index.js";
-import { decorateOverviews } from "./phase-4-overview-decoration/index.js";
-import { extractBindingModels } from "./phase-1-binding-extraction/index.js";
-import { remapOverviewRefsInBindings } from "./phase-5-reference-remapping/index.js";
-import { requireWorkspaceModel } from "./model-accessors/workspace-model-resolver.js";
-import type { OverviewDecorationContext } from "./phase-4-overview-decoration/index.js";
-import { getOrComputeWorkspaceFormSpan } from "./phase-8-write-flush/workspace-span-check.js";
-import type { FinalRuM, BindingResult, PipelineContext, BindingMigrations } from "./types.js";
-import { updateFormModel, restoreElementReferences } from "./phase-6-form-model-update/index.js";
-import type { EnrichmentContext, FinalRuM as P2FinalRuM } from "./phase-2-binding-enrichment/index.js";
-import { type ReconcileContext, reconcileAllModelReferences } from "./phase-7-model-reconciliation/index.js";
+import { ExtractionState } from "./extraction-state.js";
 import {
 	getHeader,
 	getModelReferences,
@@ -60,6 +47,11 @@ import {
 	extractRolesAnnotation,
 	getDirectDocumentReference
 } from "./model-accessors/header-accessors.js";
+import { isFormModel } from "./model-accessors/type-guards.js";
+import { requireWorkspaceModel } from "./model-accessors/workspace-model-resolver.js";
+import { extractBindingModels } from "./phase-1-binding-extraction/index.js";
+import { enrichBindings } from "./phase-2-binding-enrichment/index.js";
+import type { EnrichmentContext, FinalRuM as P2FinalRuM } from "./phase-2-binding-enrichment/index.js";
 import {
 	ensureOverviewInState,
 	buildOverviewStructure,
@@ -76,6 +68,14 @@ import {
 	remapTableListEditSelectedOverviewRefs,
 	remapNonKeepModelsCandidateAvailableOverviewRefs
 } from "./phase-3-overview-structure/index.js";
+import { decorateOverviews } from "./phase-4-overview-decoration/index.js";
+import type { OverviewDecorationContext } from "./phase-4-overview-decoration/index.js";
+import { remapOverviewRefsInBindings } from "./phase-5-reference-remapping/index.js";
+import { updateFormModel, restoreElementReferences } from "./phase-6-form-model-update/index.js";
+import { type ReconcileContext, reconcileAllModelReferences } from "./phase-7-model-reconciliation/index.js";
+import { flushState } from "./phase-8-write-flush/index.js";
+import { getOrComputeWorkspaceFormSpan } from "./phase-8-write-flush/workspace-span-check.js";
+import type { FinalRuM, BindingResult, PipelineContext, BindingMigrations } from "./types.js";
 
 export { extractionIsMigrated } from "./extraction-config.js";
 

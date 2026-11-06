@@ -33,9 +33,8 @@
 import * as Fs from "node:fs";
 import * as Path from "node:path";
 
-import type { Model } from "@com.mgmtp.a12.client/client-core";
 import { isModelInstance, type Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
-import { isOverviewModel, type OverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { Model } from "@com.mgmtp.a12.client/client-core";
 import {
 	isFormModel,
 	type FormModel,
@@ -48,9 +47,10 @@ import {
 	type IGeneratedCodeAccessor,
 	GeneratedCodeAccessorFactory
 } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { isOverviewModel, type OverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import type { ModelMap } from "../utils/models.js";
 import { getDocumentModelReference } from "../../internal/utils/get-document-model-reference.js";
+import type { ModelMap } from "../utils/models.js";
 
 export function createTestModels(modelDescriptors: Model.Descriptor[]): ModelAPI[] {
 	return modelDescriptors.map(({ name, modelType }) => readModelType(name, modelType));

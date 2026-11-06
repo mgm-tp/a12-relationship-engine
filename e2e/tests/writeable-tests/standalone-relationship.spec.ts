@@ -99,13 +99,52 @@ test.describe("Standalone Relationship Engine", () => {
 
 		await page.getByRole("button", { name: "Save" }).click();
 
-		await expect(page.getByText("Upper Limit Reached", { exact: true })).toBeVisible();
+		// the error is reported in the Form Engine's validation bar, not in a box above the
+		// screen, so that it reads like any other validation message (A12RE-263)
+		const validationBar = page.locator("#a12-validation-bar");
+		await expect(validationBar).toBeVisible();
 		await expect(
-			page.getByText("Upper limit reached for role [Brand] in relationship model [ProductBrand]")
+			validationBar.getByText("Upper limit reached for role [Brand] in relationship model [ProductBrand]")
 		).toBeVisible();
 
 		// save was rejected: the form stays open on the document
 		await expect(page.getByText("Standalone Relationship Engine")).toBeVisible();
+
+		await page.getByRole("button", { name: "Cancel" }).click();
+	});
+
+	test("Removing the offending link clears the server error from the validation bar", async ({ page }) => {
+		await page.getByText("Bel Shoes").click();
+		await expect(page.getByText("Standalone Relationship Engine")).toBeVisible();
+
+		const selectedItems = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Items" }).last();
+		const candidates = page.locator(Selector.CONTENT_BOX).filter({ hasText: "List all brands" }).last();
+		const candidate = candidates.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "VF Corporation" });
+
+		await candidate.locator(Selector.BUTTON).click();
+		await expect(page.getByText("Edit relationship")).toBeVisible();
+		await page.getByLabel("Manufacturing Site").fill("test-site");
+		await page.getByRole("button", { name: "OK" }).click();
+
+		await page.getByRole("button", { name: "Save" }).click();
+
+		const validationBar = page.locator("#a12-validation-bar");
+		await expect(validationBar).toBeVisible();
+		const validationMessage = validationBar.getByText(
+			"Upper limit reached for role [Brand] in relationship model [ProductBrand]"
+		);
+		await expect(validationMessage).toBeVisible();
+
+		// uiId of the CustomScreenElement hosting the relationship section, defined in
+		// ProductBrandStandalone-form.json
+		await expect(page.locator("#a12-section-prbrd")).toBeVisible();
+
+		// the Form Engine cannot know when a server-side condition stops applying, so the
+		// Relationship Engine drops the message once the relationship changes again
+		const addedLink = selectedItems.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "VF Corporation" });
+		await addedLink.getByRole("button", { name: "Remove" }).click();
+
+		await expect(validationMessage).not.toBeVisible();
 
 		await page.getByRole("button", { name: "Cancel" }).click();
 	});

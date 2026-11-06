@@ -32,8 +32,8 @@
 
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 
-import { enrichBindingLabels } from "./label-enricher.js";
 import { upgradeDropdownBindings } from "./dropdown-upgrader.js";
+import { enrichBindingLabels } from "./label-enricher.js";
 import { regenerateMissingQueryModels } from "./query-regenerator.js";
 import type { FinalRuM, BindingResult, EnrichmentContext } from "./types.js";
 

@@ -32,19 +32,19 @@
 
 import type { Middleware } from "redux";
 
-import { onLinkDeletedMiddleware } from "./onLinkDeleted.js";
 import { onAddDocumentMiddleware } from "./onAddDocument.js";
-import { onLinkRestoredMiddleware } from "./onLinkRestored.js";
-import { onOpenEditModalMiddleware } from "./onOpenEditModal.js";
-import { onLinkRowClickedMiddleware } from "./onLinkRowClicked.js";
-import type { RelationshipEngineMiddlewareOptions } from "./types.js";
-import { onFieldValueChangedMiddleware } from "./onFieldValueChanged.js";
-import { onLinkAddedRequestedMiddleware } from "./onLinkAddedRequested.js";
 import { onAttachmentValueChangedMiddleware } from "./onAttachmentValueChanged.js";
-import { onMultiSelectValueChangedMiddleware } from "./onMultiSelectValueChanged.js";
-import { onLinkDocumentEditRequestedMiddleware } from "./onLinkDocumentEditRequested.js";
 import { onDetachedRepeatTransactionMiddleware } from "./onDetachedRepeatTransaction.js";
 import { onDialogClosedMiddleware, onDialogConfirmedMiddleware } from "./onDialogEvents.js";
+import { onFieldValueChangedMiddleware } from "./onFieldValueChanged.js";
+import { onLinkAddedRequestedMiddleware } from "./onLinkAddedRequested.js";
+import { onLinkDeletedMiddleware } from "./onLinkDeleted.js";
+import { onLinkDocumentEditRequestedMiddleware } from "./onLinkDocumentEditRequested.js";
+import { onLinkRestoredMiddleware } from "./onLinkRestored.js";
+import { onLinkRowClickedMiddleware } from "./onLinkRowClicked.js";
+import { onMultiSelectValueChangedMiddleware } from "./onMultiSelectValueChanged.js";
+import { onOpenEditModalMiddleware } from "./onOpenEditModal.js";
+import type { RelationshipEngineMiddlewareOptions } from "./types.js";
 
 /** @internal */
 export function createRelationshipEngineMiddlewares(_options?: RelationshipEngineMiddlewareOptions): Middleware[] {

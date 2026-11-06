@@ -48,7 +48,7 @@ The Form Engine view handles via the CRUD middleware the following CRUD events f
 
 The submit/save events will also trigger a _full validation_ in the A12 Form Engine. Note that the further behavior depends on the configured DataProviders, DataLoaders and DataEditors. See link:/docs/CLIENT/client-documentation-bundle/index.html[Client Documentation].
 
-The CRUD extension via the `CRUDViews` namespace also provides the `FormEngineView`, a basic drop-in Form Engine view which has built-in support for rendering relationship ui components.
+The CRUD extension via the `CRUDViews` namespace also provides the `FormEngineView`, a basic drop-in Form Engine view which has built-in support for rendering relationship ui components, and `FormEngineWithRelationshipEngineView`, its composable-architecture counterpart.
 
 The CRUD Engines must be used together in order to work correctly.
 

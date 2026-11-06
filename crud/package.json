@@ -1,6 +1,6 @@
 {
 	"name": "@com.mgmtp.a12.crud/crud-core",
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"type": "module",
 	"sideEffects": false,
 	"description": "CRUD",
@@ -87,11 +87,5 @@
 		"typescript": "catalog:libs",
 		"vite": "catalog:devLibs",
 		"vitest": "catalog:devLibs"
-	},
-	"lint-staged": {
-		"*.{ts,tsx}": [
-			"prettier --write",
-			"eslint --fix"
-		]
 	}
 }

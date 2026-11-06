@@ -33,8 +33,8 @@
 import { test, expect, describe } from "vitest";
 
 import { fromCdd } from "../../../internal/cdm/cdd/core/adapter/fromCdd.js";
-import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
 import { deserializeDocumentModel } from "../../../internal/cdm/commons/modelUtils.js";
+import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
 
 import Contract24Cdd from "./Contract24Cdd.json" with { type: "json" };
 

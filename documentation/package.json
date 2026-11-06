@@ -2,12 +2,12 @@
 	"name": "documentation",
 	"private": true,
 	"type": "module",
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"scripts": {
-		"compile": "pnpm \"/compile:/\"",
+		"compile": "pnpm run --sequential \"/compile:/\"",
+		"compile:diagrams": "node scripts/render-diagrams.js",
 		"compile:typedoc": "pnpm -F \"*-core\" -r exec typedoc",
 		"compile:doc": "node scripts/compile",
-		"compile:diagrams": "node scripts/render-diagrams.js",
 		"start": "node scripts/start"
 	},
 	"devDependencies": {
@@ -16,6 +16,7 @@
 		"@com.mgmtp.a12.crud/crud-core": "workspace:*",
 		"@com.mgmtp.a12.dataservices/dataservices-access": "catalog:a12",
 		"@com.mgmtp.a12.formengine/formengine-core": "catalog:a12",
+		"@com.mgmtp.a12.overviewengine/overviewengine-core": "catalog:a12",
 		"@com.mgmtp.a12.relationshipengine/relationshipengine-core": "workspace:*",
 		"@com.mgmtp.a12.utils/utils-connector": "catalog:a12",
 		"@com.mgmtp.a12.utils/utils-localization": "catalog:a12",

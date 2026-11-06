@@ -35,7 +35,6 @@ import { test, expect, describe } from "vitest";
 
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { createLinkDescriptor } from "../../../mocks/relationships/mocks.js";
 import type { DocumentGraph } from "../../../../internal/documentGraph/core/documentGraph.js";
 import {
 	setDg,
@@ -55,6 +54,7 @@ import {
 	type EndTransactionPayload,
 	type BeginTransactionPayload
 } from "../../../../internal/documentGraph/redux/actions.js";
+import { createLinkDescriptor } from "../../../mocks/relationships/mocks.js";
 
 describe("document graph change handling actions", () => {
 	describe("DG", () => {

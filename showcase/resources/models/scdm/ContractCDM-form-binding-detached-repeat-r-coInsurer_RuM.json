@@ -2,7 +2,7 @@
 	"header": {
 		"id": "ContractCDM-form-binding-detached-repeat-r-coInsurer_RuM",
 		"modelType": "relationship-ui",
-		"modelVersion": "2.0.0",
+		"modelVersion": "2.1.0",
 		"modelReferences": [
 			{
 				"purpose": "selectedItems",
@@ -37,6 +37,7 @@
 				"availableItemsOverviewModel": "BusinessPartner_AvailableItemsOverview--CoInsurer",
 				"selectedItemsOverviewModel": "CoInsurerLinks-overview-edit"
 			},
+			"linkFormModel": "CoInsurer-LinkForm",
 			"buttons": [
 				{
 					"event": "event_open_edit_modal",
@@ -92,8 +93,7 @@
 					],
 					"primary": true
 				}
-			],
-			"linkFormModel": "CoInsurer-LinkForm"
+			]
 		},
 		"modificationConfiguration": {
 			"extendParentActivityDescriptor": true

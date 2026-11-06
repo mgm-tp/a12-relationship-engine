@@ -32,7 +32,7 @@
 
 import { test, expect } from "@playwright/test";
 
-import { Selector, Showcase } from "../../support/utils.js";
+import { Showcase } from "../../support/utils.js";
 
 test.describe.configure({ mode: "parallel" });
 
@@ -119,18 +119,14 @@ test.describe("Candidate exclusion/inclusion behavior", () => {
 
 		// Open the Locations edit modal
 		await page.getByRole("button", { name: "Edit" }).first().click();
-		await expect(page.getByRole("heading", { name: "Edit relationship" })).toBeVisible();
+		await expect(page.getByRole("heading", { name: "Edit relationship links" })).toBeVisible();
 
-		// Scope to the modal's candidates section (search input is outside the table element)
-		const candidatesSection = page
-			.locator(`${Selector.MODAL_OVERLAY} ${Selector.CONTENT_BOX}`)
-			.filter({ hasText: "Address Overview" })
-			.last();
-
-		// Search for Taunusstrasse to guarantee visibility regardless of ordering
-		await candidatesSection.getByPlaceholder("Search").fill("Taunusstrasse");
-		await candidatesSection.getByRole("button", { name: "Search", exact: true }).click();
-		const locationRow = candidatesSection.getByRole("row", { name: /Taunusstrasse/ });
+		// The candidates table is in the dialog's Available addresses section
+		// Taunusstrasse is visible on page 1 of the dataset (pagingSize: 10, few addresses exist)
+		const dialog = page.getByRole("dialog");
+		await expect(dialog.getByRole("heading", { name: "Available addresses" })).toBeVisible();
+		const candidatesTable = dialog.getByRole("table", { name: "Available addresses" });
+		const locationRow = candidatesTable.getByRole("row", { name: /Taunusstrasse/ });
 		await expect(locationRow).toBeVisible();
 		await expect(locationRow.getByRole("button")).toBeDisabled();
 
@@ -138,6 +134,6 @@ test.describe("Candidate exclusion/inclusion behavior", () => {
 		await expect(locationRow.locator("text=block")).toBeVisible();
 
 		await page.getByRole("button", { name: "Cancel" }).click();
-		await expect(page.getByRole("heading", { name: "Edit relationship" })).not.toBeVisible();
+		await expect(dialog).not.toBeVisible();
 	});
 });

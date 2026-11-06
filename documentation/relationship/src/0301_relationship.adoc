@@ -17,6 +17,8 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 == Relationship Engine
 
+NOTE: This chapter documents the legacy architecture. See the <<new-arch-getting-started,New Architecture>> section for the recommended approach.
+
 The Relationship Engine visualizes links and candidates of a relationship according to the configuration of the Relationship UI configuration.
 
 === Relationship UI Configuration

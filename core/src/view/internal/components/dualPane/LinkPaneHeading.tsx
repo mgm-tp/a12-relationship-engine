@@ -45,24 +45,18 @@ import { useRelationshipEngineComponentContext } from "../../../internal/context
  * Custom Heading component for the link pane that renders lifecycle indicator badges
  * (added count, removed count, max-link status) after the title.
  *
- * Reads `activityId` and `uiModel` from `RelationshipEngineComponentContext` — the
- * component reference itself is stable and can be placed in a memoized componentMap
- * without causing remounts.
+ * Reads `activityId`, `uiModel`, and `sourceDocRef` from
+ * `RelationshipEngineComponentContext` — the component reference itself is stable and
+ * can be placed in a memoized componentMap without causing remounts.
  */
 export function LinkPaneHeading(props: Heading.PropsType): React.ReactNode {
-	const { activityId, uiModel } = useRelationshipEngineComponentContext();
+	const { activityId, uiModel, sourceDocRef } = useRelationshipEngineComponentContext();
 	const { content } = uiModel;
 	const excludeMode = useSelector(ModelSelectors.isExcludeMode(activityId, content.relationshipName));
 	const lifecycle = useSelector(
 		excludeMode
-			? ChangelogSelectors.lifecycleStatesByLink(activityId, {
-					relationshipModel: content.relationshipName,
-					targetRole: content.targetRole
-				})
-			: ChangelogSelectors.lifecycleStates(activityId, {
-					relationshipModel: content.relationshipName,
-					targetRole: content.targetRole
-				})
+			? ChangelogSelectors.lifecycleStatesByLink(activityId, sourceDocRef, content.relationshipName, content.targetRole)
+			: ChangelogSelectors.lifecycleStatesByDoc(activityId, sourceDocRef, content.relationshipName, content.targetRole)
 	);
 	const indicatorData = React.useMemo(
 		() => ({

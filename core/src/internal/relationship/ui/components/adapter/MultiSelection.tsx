@@ -35,20 +35,20 @@
  * @module relationship
  */
 
-import { connect } from "react-redux";
 import React, { useContext } from "react";
+import { connect } from "react-redux";
 
 import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { OverviewEngineApi, OverviewEngineState } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 
 import { RelationshipActions } from "../../../actions.js";
-import { RelationshipSelectors } from "../../../selectors.js";
 import type { Relationship as RelationshipClientApi } from "../../../relationship.js";
-import { getFilterProps, getSortingProps, getCandidatePaginationProps } from "../util.js";
+import { RelationshipSelectors } from "../../../selectors.js";
 import type { MultiSelectionItem, MultiSelectionProps, RelationshipDocument } from "../api.js";
+import { getFilterProps, getSortingProps, getCandidatePaginationProps } from "../util.js";
 
 import * as RelationshipUiAdapter from "./adapter.js";
 import { type AdapterLink, AdapterLinkSelectors } from "./adapterLinkSelectors.js";

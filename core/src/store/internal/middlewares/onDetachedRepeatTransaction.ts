@@ -32,13 +32,14 @@
 
 import type { Middleware } from "redux";
 
-import { Commands } from "@com.mgmtp.a12.formengine/formengine-core";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { Commands } from "@com.mgmtp.a12.formengine/formengine-core";
 import { FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import { RelationshipEngineActions } from "../actions.js";
-import { ChangelogSelectors } from "../selectors/changelog.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { ChangelogSelectors } from "../selectors/changelog.js";
+import { dispatchScdmComputation } from "../utils/scdmComputation.js";
 
 const DETACHED_REPEAT_SCOPE = "detachedRepeat" as const;
 
@@ -76,16 +77,16 @@ export const onDetachedRepeatTransactionMiddleware: Middleware = (store) => (nex
 		const pendingDataHolders = ActivitySelectors.activityPropById(activityId, (activity) =>
 			activity.dataHolders
 				.filter(RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance)
-				.filter((dh) => !!dh.slices.draftingDocumentRow)
+				.filter((dh) => !!dh.slices.activeDetachedRepeatRow)
 		)(state);
 
 		if (outcome === "commit" && pendingDataHolders && pendingDataHolders.length > 0) {
-			store.dispatch(RelationshipEngineActions.Events.scdmComputation.started({ activityId }));
+			dispatchScdmComputation(activityId, state, store);
 		}
 
 		for (const dataHolder of pendingDataHolders ?? []) {
 			store.dispatch(
-				RelationshipEngineActions.Commands.clearDraftingDocumentRow({
+				RelationshipEngineActions.Commands.clearActiveDetachedRepeatRow({
 					activityId,
 					instanceId: dataHolder.descriptor.instanceId
 				})

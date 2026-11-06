@@ -38,11 +38,6 @@
 import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
 import {
-	Dispatcher,
-	type DocumentJsonRpc2Request,
-	type RelationshipJsonRpc2request
-} from "@com.mgmtp.a12.dataservices/dataservices-access";
-import {
 	Activity,
 	ActivitySagas,
 	ActivityActions,
@@ -50,12 +45,17 @@ import {
 	ActivitySelectors,
 	type DataProvider
 } from "@com.mgmtp.a12.client/client-core";
+import {
+	Dispatcher,
+	type DocumentJsonRpc2Request,
+	type RelationshipJsonRpc2request
+} from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { Relationship as RelationshipClientApi } from "../../relationship.js";
 import type { RequestSelectorMap } from "../../../server-connectors/request-selector-map.js";
+import { Relationship as RelationshipClientApi } from "../../relationship.js";
 
-import { wrapIfServerError } from "./server/wrapIfServerError.js";
 import { createMutationRequests } from "./server/createMutationRequests.js";
+import { wrapIfServerError } from "./server/wrapIfServerError.js";
 
 /* @internal */
 export function* deleteData(

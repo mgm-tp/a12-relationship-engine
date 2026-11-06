@@ -1,6 +1,6 @@
 {
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-model-migration",
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"type": "module",
 	"description": "Relationship UI Model (RuM) Migration Tool",
 	"author": "mgm technology partners",

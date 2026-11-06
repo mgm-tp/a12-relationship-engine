@@ -34,15 +34,15 @@ import { vi } from "vitest";
 
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import type { OverviewModel } from "../../src/models/overview-model.js";
-import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
-import { createFixtureContext } from "../internal/test-support/fixture-context-factory.js";
 import {
 	FORM_MODEL_VERSION,
 	DOCUMENT_MODEL_VERSION,
 	OVERVIEW_MODEL_VERSION,
 	RELATIONSHIP_MODEL_VERSION
 } from "../../src/internal/steps/RuM/extraction/constants.js";
+import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
+import type { OverviewModel } from "../../src/models/overview-model.js";
+import { createFixtureContext } from "../internal/test-support/fixture-context-factory.js";
 
 import { requireModel, toFixtureModel, type FixtureModel } from "./location-dualpane-fixture.js";
 
@@ -281,7 +281,9 @@ function documentModel(id: string, elements: readonly unknown[]): GenericModel {
 	return {
 		header: { id, modelType: "document", modelVersion: DOCUMENT_MODEL_VERSION },
 		content: {
-			modelRoot: { rootGroups: [{ type: "Group", id: `${id}-group`, name: id, Group: { repeatability: 1, elements } }] }
+			modelRoot: {
+				rootGroups: [{ type: "Group", id: `${id}-group`, name: id, Group: { repeatability: 1, elements } }]
+			}
 		}
 	} as GenericModel;
 }

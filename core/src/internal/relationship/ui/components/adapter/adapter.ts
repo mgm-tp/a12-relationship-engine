@@ -34,20 +34,20 @@
  * @module relationship
  */
 
-import type { Localizable } from "@com.mgmtp.a12.utils/utils-localization";
 import { type Activity, ModelSelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { Localizable } from "@com.mgmtp.a12.utils/utils-localization";
 
-import { Relationship } from "../../../relationship.js";
-import { DROP_DOWN_SELECTION } from "../../../constants.js";
-import { PaginationUtils } from "../../../paginationUtils.js";
-import { RelationshipSelectors } from "../../../selectors.js";
 import { assertObject } from "../../../../shared/assertion.js";
+import { DROP_DOWN_SELECTION } from "../../../constants.js";
 import {
 	createUiConfigurationKey,
 	createUnknownUiConfigurationKey,
 	createEntityDisplayLabelLocalizable
 } from "../../../localization.js";
+import { PaginationUtils } from "../../../paginationUtils.js";
+import { Relationship } from "../../../relationship.js";
+import { RelationshipSelectors } from "../../../selectors.js";
 
 import { AdapterLink, AdapterLinkSelectors } from "./adapterLinkSelectors.js";
 

@@ -33,25 +33,21 @@
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { applyChange } from "../documentGraph/applyChange.js";
 import type { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { applyChange } from "../documentGraph/applyChange.js";
 
-/**
- * Resets `loadingState` and `busy` on all RE data holders after the batched subtree fetch
- * triggered by `loadSubDocumentGraphs` completes.
- *
- * `ActivityActions.loadData` (dispatched by the orchestrator saga) sets every data holder to
- * `loadingState: "loading"`. Because `LoadSubDocumentGraphHandler` returns no
- * `UpdatedDataHolder[]`, the normal `setDataHolders` path never fires to transition them back.
- * This reducer fills that gap.
- */
+/** Resets `loadingState`/`busy` on all RE holders after the batched fetch, since `LoadSubDocumentGraphHandler` returns no `UpdatedDataHolder[]` for `setDataHolders` to do it — unless `preserveLoadingState` opts out. */
 export function handleLoadSubDocumentGraphsDone(
 	dataHolders: Activity.DataHolder[],
 	action: Action<ReturnType<typeof RelationshipEngineActions.Commands.loadSubDocumentGraphs.done>["payload"]>
 ): Activity.DataHolder[] {
 	const fragments = action.payload.result.subtrees.map((s) => s.fragment);
 	const withChangelog = fragments.length === 0 ? dataHolders : appendSubDocumentGraphEntries(dataHolders, fragments);
+
+	if (action.payload.params.preserveLoadingState) {
+		return withChangelog;
+	}
 
 	return resetLoadingState(withChangelog, "loaded");
 }
@@ -88,12 +84,15 @@ function appendSubDocumentGraphEntries(
 	});
 }
 
-/**
- * Resets all currently-loading data holders to error state.
- * This resets broadly because `ActivityActions.loadData` itself marks all holders as "loading",
- * so a failure applies to the same scope — no concurrent sub-document graph loads are supported.
- */
-export function handleLoadSubDocumentGraphsFailed(dataHolders: Activity.DataHolder[]): Activity.DataHolder[] {
+/** Resets all loading holders to error — broad because `loadData` marks them all loading — unless `preserveLoadingState` exempts a concurrent inline fetch. */
+export function handleLoadSubDocumentGraphsFailed(
+	dataHolders: Activity.DataHolder[],
+	action: Action<ReturnType<typeof RelationshipEngineActions.Commands.loadSubDocumentGraphs.failed>["payload"]>
+): Activity.DataHolder[] {
+	if (action.payload.params.preserveLoadingState) {
+		return dataHolders;
+	}
+
 	return resetLoadingState(dataHolders, "error");
 }
 

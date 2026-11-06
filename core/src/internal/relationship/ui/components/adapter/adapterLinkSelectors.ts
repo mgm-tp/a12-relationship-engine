@@ -37,10 +37,10 @@
 import { ModelSelectors } from "@com.mgmtp.a12.client/client-core";
 import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import { Relationship } from "../../../relationship.js";
-import { RelationshipSelectors } from "../../../selectors.js";
 import { assertObject, assertUnreachable } from "../../../../shared/assertion.js";
 import { TABLE_LIST, DROP_DOWN_SELECTION, DUAL_PANE_SELECTION } from "../../../constants.js";
+import { Relationship } from "../../../relationship.js";
+import { RelationshipSelectors } from "../../../selectors.js";
 
 export interface AdapterLink extends Relationship.LinkWithDocument {
 	readonly mutation?: Relationship.LinkMutationState;

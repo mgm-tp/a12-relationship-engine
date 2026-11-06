@@ -30,12 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
+import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
 import { OverviewModel } from "../../../../../models/overview-model.js";
 import { ATTACHMENT_USAGE_TYPE, MULTI_SELECT_USAGE_TYPE } from "../constants.js";
-import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
 
-import type { ColumnClassification } from "./types.js";
 import { elementExistsInReferencedModel } from "./generated-doc-overview-helpers.js";
+import type { ColumnClassification } from "./types.js";
 
 /** Adds CHILD/LINK linkReferences to overview columns based on relationship semantics. */
 export function addLinkReferences(

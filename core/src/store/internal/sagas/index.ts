@@ -35,21 +35,20 @@ import type { SagaGenerator } from "typed-redux-saga";
 
 import type { RelationshipEngineMiddlewareOptions } from "../middlewares/types.js";
 
-import { linkLifecycleSaga } from "./linkLifecycleSaga.js";
-import { scdmComputationSaga } from "./scdmComputationSaga.js";
-import { editLinkDocumentSaga } from "./editLinkDocumentSaga.js";
-import { onRepeatRowAddedSaga } from "./onRepeatRowAddedSaga.js";
-import { editModalLifecycleSaga } from "./editModalLifecycleSaga.js";
 import { dropdownItemSelectedSaga } from "./dropdownItemSelectedSaga.js";
-import { loadSubDocumentGraphsSaga } from "./loadSubDocumentGraphsSaga.js";
+import { editLinkDocumentSaga } from "./editLinkDocumentSaga.js";
+import { editModalLifecycleSaga } from "./editModalLifecycleSaga.js";
+import { linkLifecycleSaga } from "./linkLifecycleSaga.js";
 import { loadDropdownCandidatesSaga } from "./loadDropdownCandidatesSaga.js";
+import { loadSubDocumentGraphsSaga } from "./loadSubDocumentGraphsSaga.js";
+import { onRepeatRowAddedSaga } from "./onRepeatRowAddedSaga.js";
+import { scdmComputationSaga } from "./scdmComputationSaga.js";
 
 /**
  * @internal
  * Creates the root saga combining all relationship engine sagas.
  *
  * @param options - Optional middleware options (e.g. kernelOptionsProvider for SCDM computation).
- *   These were previously passed to createScdmComputationMiddleware.
  */
 export function createRelationshipEngineSagas(options?: RelationshipEngineMiddlewareOptions) {
 	return function* relationshipEngineSagaRoot(): SagaGenerator<void> {

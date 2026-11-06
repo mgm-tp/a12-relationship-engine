@@ -35,8 +35,8 @@
 import type { Middleware } from "redux";
 import type { SagaGenerator } from "typed-redux-saga";
 
-import { CRUDFactories } from "@com.mgmtp.a12.crud/crud-core";
 import { ApplicationFactories, type ApplicationSetup } from "@com.mgmtp.a12.client/client-core";
+import { CRUDFactories } from "@com.mgmtp.a12.crud/crud-core";
 
 export function setup(): ApplicationSetup {
 	return ApplicationFactories.createApplicationSetup({

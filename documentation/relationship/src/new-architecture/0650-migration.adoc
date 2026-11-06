@@ -34,7 +34,7 @@ When the input is a directory, the tool automatically uses that directory as the
 
 === Custom workspace path
 
-If the target files do not reside at the workspace root, for example, when pointing the tool at a single Form model filem use `--workspace` (or `-w`) to specify the workspace root explicitly:
+If the target files do not reside at the workspace root, for example, when pointing the tool at a single Form model file, use `--workspace` (or `-w`) to specify the workspace root explicitly:
 
 [source,sh]
 ----
@@ -47,7 +47,7 @@ The workspace directory is scanned for all relevant models that the extraction p
 
 . Migrate workspace models to the current release line. The tool only supports extraction from the binding annotation format to the RuM based models, and is not responsible for other migration tasks.
 . Run the tool on a clean working tree so the resulting `git diff` shows precisely which models were rewritten and which Relationship UI Models and Query Models were generated.
-. Optionally, use SME and preview app to review the generated models and verify the results. The tool offer a gateway to transform between Binding Model and the new Relationship UI Model, and tends to have a bias towards generating more models rather than fewer, so some manual cleanup/adjustment might be desired.
-. Once models are fully prepared, follow the <<_getting_started,Getting Started>> to setup the runtime environment.
+. Optionally, use SME and preview app to review the generated models and verify the results. The tool offers a gateway to transform between Binding Model and the new Relationship UI Model, and tends to have a bias towards generating more models rather than fewer, so some manual cleanup/adjustment might be desired.
+. Once models are fully prepared, follow the <<new-arch-getting-started,Getting Started>> to setup the runtime environment.
 
 After this point the application runs against the new Relationship Engine architecture and the current stack can be removed.

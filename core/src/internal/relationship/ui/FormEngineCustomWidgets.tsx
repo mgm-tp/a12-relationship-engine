@@ -35,13 +35,11 @@
  * @module relationship
  */
 
-import { useSelector } from "react-redux";
 import React, { useRef, useContext } from "react";
+import { useSelector } from "react-redux";
 
-import { addPrefix } from "@com.mgmtp.a12.widgets/widgets-core";
 import type { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import { ViewViews, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import { type DocumentModel, DocumentServiceFactory } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
 	Enablements,
 	FormModelPath,
@@ -51,28 +49,46 @@ import {
 	type FormModelMap,
 	DefaultFormModelMap
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import { type DocumentModel, DocumentServiceFactory } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { addPrefix } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import type { RelationshipViews } from "../views.js";
+import { CddSelectors } from "../../cdm/cdd/redux/index.js";
+import { isRelationshipGroup } from "../../cdm/cdmCommons/relationshipGroup.js";
+import { getBindingConfiguration } from "../../shared/BindingConfiguration.js";
 import type { Relationship } from "../relationship.js";
 import { RelationshipSelectors } from "../selectors.js";
-import { CddSelectors } from "../../cdm/cdd/redux/index.js";
-import { getBindingConfiguration } from "../../shared/BindingConfiguration.js";
-import { isRelationshipGroup } from "../../cdm/cdmCommons/relationshipGroup.js";
+import type { RelationshipViews } from "../views.js";
 
 import RelationshipEngineConnected, { DOCUMENT_GRAPH_ADAPTERS } from "./engine/RelationshipEngine.js";
 
+/**
+ * @deprecated Use the new architecture's `WidgetMap` instead.
+ * @legacy
+ */
 export const RelationshipFormModelMap: Pick<FormModelMap, "Control" | "CustomScreenElement" | "DetachedRepeat"> = {
 	Control: { component: CustomControl },
 	CustomScreenElement: { component: CustomScreenElement },
 	DetachedRepeat: { component: CustomDetachedRepeat }
 };
 
+/**
+ * @deprecated Use the new architecture's `WidgetMap` instead.
+ * @legacy
+ */
 export interface WithComponentProvider {
 	componentProvider?: RelationshipViews.ComponentProvider;
 }
 
+/**
+ * @deprecated Use the new architecture's `WidgetMap` instead.
+ * @legacy
+ */
 export type CreateRelationshipFormModelMapType = WithComponentProvider;
 
+/**
+ * @deprecated Use the new architecture's `WidgetMap` instead.
+ * @legacy
+ */
 export function createRelationshipFormModelMap(
 	params: CreateRelationshipFormModelMapType
 ): typeof RelationshipFormModelMap {
@@ -105,6 +121,9 @@ export function createRelationshipFormModelMap(
 
 /**
  * Custom hook to determine whether a relationship binding exists for the given form model element id.
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export function useIsBoundModelElement(modelElementId: string): boolean {
 	const { activityId } = useContext(ViewViews.ActivityContext) ?? {};
@@ -133,11 +152,14 @@ function useBinding(modelElementId: string, activityId: string): Relationship.Ui
 }
 
 function CustomScreenElement(
-	props: FormModelMap.FormModelComponentProps<FormModel.CustomScreenElement> & WithComponentProvider
+	props: FormModelMap.FormModelComponentProps<FormModel.CustomScreenElement> &
+		WithComponentProvider &
+		FormModelMap.CustomScreenElementProps
 ): React.ReactNode {
 	const {
 		config: { renderOptions, parentPath },
-		modelElement
+		modelElement,
+		uiId
 	} = props;
 	const { activityId } = useContext(ViewViews.ActivityContext) ?? {};
 
@@ -171,7 +193,7 @@ function CustomScreenElement(
 	const MARGIN_BOTTOM_SM = addPrefix("-u-margin-b-sm");
 
 	return activityId && binding ? (
-		<div className={MARGIN_BOTTOM_SM}>
+		<div className={MARGIN_BOTTOM_SM} id={uiId}>
 			<RelationshipEngineConnected
 				{...specificProps}
 				activityId={activityId}

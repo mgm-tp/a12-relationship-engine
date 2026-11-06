@@ -30,15 +30,16 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Dispatch } from "redux";
+import React, { useMemo, useEffect, useContext } from "react";
 import { DndProvider } from "react-dnd";
 import { useDispatch, useSelector } from "react-redux";
-import React, { useMemo, useEffect, useContext } from "react";
+
+import type { Dispatch } from "redux";
 import { ThemeProvider, StyleSheetManager } from "styled-components";
 
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import { DirtyHandlingViews } from "@com.mgmtp.a12.client/client-core/dirtyHandling";
 import { ViewViews, DynamicRegionUi, NotificationViews, ApplicationSelectors } from "@com.mgmtp.a12.client/client-core";
+import { DirtyHandlingViews } from "@com.mgmtp.a12.client/client-core/dirtyHandling";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	getA11yResource,
 	DragAndDropUtils,
@@ -48,6 +49,7 @@ import {
 } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import { THEMES, useShowcaseContext } from "./context.js";
+import { ErrorBoundary } from "./views/ErrorBoundary.js";
 
 interface PageProps {
 	initialStoreActions(dispatch: Dispatch): Promise<void>;
@@ -76,7 +78,9 @@ export function Page({ initialStoreActions }: PageProps): React.ReactNode {
 					<ThemeProvider theme={THEMES[theme]}>
 						<ViewViews.ProgressIndicator global progress={busyState ? "loading" : "none"}>
 							<NotificationViews.Frame>
-								<DynamicRegionUi />
+								<ErrorBoundary>
+									<DynamicRegionUi />
+								</ErrorBoundary>
 							</NotificationViews.Frame>
 							<DirtyHandlingViews.VetoDialog />
 						</ViewViews.ProgressIndicator>

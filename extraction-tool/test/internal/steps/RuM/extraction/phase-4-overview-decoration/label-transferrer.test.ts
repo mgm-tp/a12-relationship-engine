@@ -32,7 +32,6 @@
 
 import { it, vi, expect, describe } from "vitest";
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
 import type { FinalRuM } from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/types.js";
 import { decorateOverviews } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/index.js";
@@ -41,6 +40,7 @@ import type {
 	OverviewDecorationState,
 	OverviewDecorationContext
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/types.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 import { createOverviewModelFixture } from "./test-helpers.js";
 

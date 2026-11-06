@@ -34,13 +34,14 @@ import React from "react";
 import { useSelector } from "react-redux";
 
 import { LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
-import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 import type { Labels, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { type FormModel, FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 import { type DocumentModel, DocumentServiceFactory } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 
-import { ModelSelectors } from "../../../../store/index.js";
-import { pickLocalizedText } from "../../languages/index.js";
 import type { RelationshipUiModel } from "../../../../models/index.js";
+import { ModelSelectors, findFormElementByUiModelId } from "../../../../store/index.js";
+import { pickLocalizedText } from "../../languages/index.js";
 
 const documentServiceFactory = new DocumentServiceFactory();
 
@@ -92,13 +93,51 @@ export function resolveElementRefLabel(
  */
 export function useResolveRelationshipLabel(uiModel: RelationshipUiModel, activityId: string): string {
 	const { language } = useSelector(LocaleSelectors.locale());
-	const formElementTitle = useSelector(ModelSelectors.formElementTitle(activityId, uiModel.header.id));
+	const formModel = useSelector((state) => FormEngineSelectors.models(activityId)(state)?.formModel);
 	const relationshipModel = useSelector(ModelSelectors.relationshipModel(uiModel.content.relationshipName));
+
+	const formElementTitle = React.useMemo(
+		() => resolveFormElementTitle(formModel, uiModel.header.id),
+		[formModel, uiModel.header.id]
+	);
 
 	return React.useMemo(
 		() => resolveRelationshipLabel(uiModel, relationshipModel, language, formElementTitle),
 		[uiModel, relationshipModel, language, formElementTitle]
 	);
+}
+
+/** Resolves the multilingual form element title for a relationship UI model. */
+function resolveFormElementTitle(formModel: FormModel | undefined, uiModelId: string): LocalizedModelText | undefined {
+	if (!formModel) {
+		return undefined;
+	}
+
+	return getFormElementTitle(findFormElementByUiModelId(formModel, uiModelId));
+}
+
+function getFormElementTitle(
+	element: FormModel.BasicScreenElement | FormModel.Screen | undefined
+): LocalizedModelText | undefined {
+	const title = getTitle(element);
+
+	if (!isMultilingualLabel(title)) {
+		return undefined;
+	}
+
+	const localizedText = title.multilingualText.text;
+
+	return localizedText?.some((entry) => entry.text.length > 0) ? localizedText : undefined;
+}
+
+function getTitle(
+	element: FormModel.BasicScreenElement | FormModel.Screen | undefined
+): FormModel.BasicScreenElement["title"] | FormModel.Screen["title"] | undefined {
+	return element?.title;
+}
+
+function isMultilingualLabel(title: unknown): title is FormModel.MultilingualLabel {
+	return typeof title === "object" && title !== null && (title as { readonly type?: unknown }).type === "Multilingual";
 }
 
 function getTargetRoleLabels(

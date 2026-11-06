@@ -39,11 +39,6 @@
 import deepEqual from "fast-deep-equal";
 
 import type { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
-import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
-import type { Locale, Localizable } from "@com.mgmtp.a12.utils/utils-localization";
-import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
 	Activity,
 	ModelSelectors,
@@ -51,33 +46,38 @@ import {
 	LocaleSelectors,
 	ActivitySelectors
 } from "@com.mgmtp.a12.client/client-core";
+import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
+import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	type FormModel,
 	isFormModelControl,
 	isFormModelDetachedRepeat,
 	isFormModelCustomScreenElement
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { Locale, Localizable } from "@com.mgmtp.a12.utils/utils-localization";
 
-import { Relationship } from "../../../relationship.js";
-import { DUAL_PANE_SELECTION } from "../../../constants.js";
-import { PaginationUtils } from "../../../paginationUtils.js";
-import { RelationshipSelectors } from "../../../selectors.js";
-import { AdapterLink } from "../adapter/adapterLinkSelectors.js";
-import { CddSelectors } from "../../../../cdm/cdd/redux/index.js";
-import { newDocRef } from "../../../../cdm/cdd/redux/newDocRef.js";
-import { assertObject, assertCondition } from "../../../../shared/assertion.js";
-import { otherEntity } from "../../../../cdm/commons/relationshipModelUtils.js";
-import { isScdmDataHolderShape } from "../../../../cdm/cdd/redux/dhReducersImpl.js";
-import { getBindingConfiguration } from "../../../../shared/BindingConfiguration.js";
-import type { Items, AdapterCandidate, OwnProps as CommonOwnProps } from "../adapter/adapter.js";
-import { createUiConfigurationKey, createEntityDisplayLabelLocalizable } from "../../../localization.js";
-import type { RelationshipGroupInformation } from "../../../../cdm/cdmCommons/relationshipAnnotations.js";
-import { computeSubActivityData } from "../../../../cdm/dataProvider/subactivity/computeSubActivityData.js";
 import {
 	getDocRefTopDown,
 	getDocRefByCddPath,
 	getSourceDocRefFromTargetDocPath
 } from "../../../../cdm/cdd/core/index.js";
+import { isScdmDataHolderShape } from "../../../../cdm/cdd/redux/dhReducersImpl.js";
+import { CddSelectors } from "../../../../cdm/cdd/redux/index.js";
+import { newDocRef } from "../../../../cdm/cdd/redux/newDocRef.js";
+import type { RelationshipGroupInformation } from "../../../../cdm/cdmCommons/relationshipAnnotations.js";
+import { otherEntity } from "../../../../cdm/commons/relationshipModelUtils.js";
+import { computeSubActivityData } from "../../../../cdm/dataProvider/subactivity/computeSubActivityData.js";
+import { assertObject, assertCondition } from "../../../../shared/assertion.js";
+import { getBindingConfiguration } from "../../../../shared/BindingConfiguration.js";
+import { DUAL_PANE_SELECTION } from "../../../constants.js";
+import { createUiConfigurationKey, createEntityDisplayLabelLocalizable } from "../../../localization.js";
+import { PaginationUtils } from "../../../paginationUtils.js";
+import { Relationship } from "../../../relationship.js";
+import { RelationshipSelectors } from "../../../selectors.js";
+import type { Items, AdapterCandidate, OwnProps as CommonOwnProps } from "../adapter/adapter.js";
+import { AdapterLink } from "../adapter/adapterLinkSelectors.js";
 
 /**
  * @internal

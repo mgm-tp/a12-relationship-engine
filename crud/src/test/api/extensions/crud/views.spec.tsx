@@ -30,15 +30,16 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Store } from "redux";
 import { Provider } from "react-redux";
-import { userEvent } from "@testing-library/user-event";
+
 import { render, screen, waitFor } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import type { Store } from "redux";
 import { vi, test, expect, describe, afterAll, beforeAll } from "vitest";
 
-import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { type Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
+import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import {
 	type Events,
 	type ComponentMap,
@@ -47,16 +48,16 @@ import {
 	type OverviewEngineFactories
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import { createView } from "../../../utils/activity.js";
-import { CRUDViews } from "../../../../internal/views.js";
-import { TestWrapper } from "../../../utils/testWrapper.js";
 import type { CRUDActions } from "../../../../internal/actions.js";
-import { getByDataRole, getAllByDataRole } from "../../../utils/test-utils.js";
+import type { LegacyRelationshipFormEngineView } from "../../../../internal/components/legacy-relationship-form-engine.js";
+import { CRUDViews } from "../../../../internal/views.js";
 import { createRelationshipServerError } from "../../../mocks/errors/activity-error.js";
 import { createJsonRpc2ResponseError } from "../../../mocks/errors/server-exceptions.js";
 import { readFormModel, readOverviewModel, readDocumentAndValidationModel } from "../../../mocks/ModelsUtil.js";
 import { createStoreForFormEngine, createStoreForOverviewEngine } from "../../../mocks/store/storeForEngine.js";
-import type { LegacyRelationshipFormEngineView } from "../../../../internal/components/legacy-relationship-form-engine.js";
+import { createView } from "../../../utils/activity.js";
+import { getByDataRole, getAllByDataRole } from "../../../utils/test-utils.js";
+import { TestWrapper } from "../../../utils/testWrapper.js";
 
 describe("com.mgmtp.a12.crud.lib.extensions.crud.views", () => {
 	describe("OverviewEngine", () => {

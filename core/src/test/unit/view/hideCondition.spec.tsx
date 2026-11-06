@@ -31,47 +31,27 @@
  */
 
 import React from "react";
+
 import { render } from "@testing-library/react";
-import { vi, test, expect, describe, beforeEach } from "vitest";
+import { vi, test, expect, describe, afterEach, beforeEach } from "vitest";
 
-import { Enablements } from "@com.mgmtp.a12.formengine/formengine-core";
+import { ViewViews } from "@com.mgmtp.a12.client/client-core";
+import { Enablements, DefaultFormModelMap } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { DetachedRepeat } from "../../../view/index.js";
+import { DetachedRepeat, CustomScreenElement } from "../../../view/index.js";
+import { RelationshipEngineContextProvider } from "../../../view/internal/context/RelationshipEngineContext.js";
+import { DefaultWidgetMap, DefaultComponentMap } from "../../../view/internal/default.js";
 import * as shared from "../../../view/internal/shared.js";
-import { CustomScreenElement } from "../../../view/index.js";
+import { TestWrapper } from "../../utils/rtl/testWrapper.js";
 
-vi.mock("@com.mgmtp.a12.formengine/formengine-core", async (importOriginal) => {
-	const actual = await importOriginal<Record<string, unknown>>();
+// Spies rather than vi.mock: a hoisted module mock does not apply when another test file has
+// already loaded the module into the shared registry (vitest runs with isolate: false).
+const formModelMap = DefaultFormModelMap as never as Record<string, { component: () => React.ReactNode }>;
 
-	return {
-		...actual,
-		Enablements: {
-			...(actual["Enablements"] as Record<string, unknown>),
-			isHidden: vi.fn()
-		},
-		DefaultFormModelMap: {
-			CustomScreenElement: { component: () => <div data-testid="fe-default-custom-screen-element" /> },
-			DetachedRepeat: { component: () => <div data-testid="fe-default-detached-repeat" /> }
-		}
-	};
-});
-
-vi.mock("@com.mgmtp.a12.client/client-core", () => ({
-	ViewViews: {
-		ActivityContext: React.createContext(null)
-	}
-}));
-
-vi.mock("../../../view/internal/shared.js", () => ({
-	useRelationshipUiModel: vi.fn()
-}));
-
-vi.mock("../../../view/internal/context/RelationshipEngineContext.js", () => ({
-	useRelationshipEngineContext: vi.fn()
-}));
-
-const mockIsHidden = vi.mocked(Enablements.isHidden);
-const mockUseBinding = vi.mocked(shared.useRelationshipUiModel);
+const mockUiModel = {
+	header: { id: "test-ui-model" },
+	content: { component: { componentType: "DropDownSelection" } }
+} as never;
 
 const mockModelElement = {
 	id: "test-element-id",
@@ -86,17 +66,43 @@ const mockProps = {
 	} as never
 };
 
+function renderInEngine(element: React.ReactNode, activityId?: string) {
+	return render(
+		<TestWrapper>
+			<ViewViews.ActivityContext.Provider value={(activityId ? { activityId } : null) as never}>
+				<RelationshipEngineContextProvider componentMap={DefaultComponentMap} widgetMap={DefaultWidgetMap}>
+					{element}
+				</RelationshipEngineContextProvider>
+			</ViewViews.ActivityContext.Provider>
+		</TestWrapper>
+	);
+}
+
+function stubFeDefault(elementName: string, marker: string) {
+	vi.spyOn(formModelMap[elementName]!, "component").mockImplementation(function FeDefault() {
+		return <div data-fe-default={marker} />;
+	});
+}
+
 describe("CustomScreenElement hide condition", () => {
+	let mockIsHidden: ReturnType<typeof vi.spyOn>;
+	let mockUseBinding: ReturnType<typeof vi.spyOn>;
+
 	beforeEach(() => {
-		vi.clearAllMocks();
-		mockUseBinding.mockReturnValue(undefined);
+		mockIsHidden = vi.spyOn(Enablements, "isHidden");
+		mockUseBinding = vi.spyOn(shared, "useRelationshipUiModel").mockReturnValue(undefined);
+		stubFeDefault("CustomScreenElement", "custom-screen-element");
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
 	});
 
 	test("returns null when hide condition matches", () => {
 		mockIsHidden.mockReturnValue(true);
-		mockUseBinding.mockReturnValue({} as never);
+		mockUseBinding.mockReturnValue(mockUiModel);
 
-		const { container } = render(<CustomScreenElement {...mockProps} />);
+		const { container } = renderInEngine(<CustomScreenElement {...mockProps} />);
 
 		expect(container.firstChild).toBeNull();
 		expect(mockIsHidden).toHaveBeenCalledWith({
@@ -109,32 +115,40 @@ describe("CustomScreenElement hide condition", () => {
 	test("renders FE default when not hidden and no binding", () => {
 		mockIsHidden.mockReturnValue(false);
 
-		const { getByTestId } = render(<CustomScreenElement {...mockProps} />);
+		const { container } = renderInEngine(<CustomScreenElement {...mockProps} />);
 
-		expect(getByTestId("fe-default-custom-screen-element")).toBeDefined();
+		expect(container.querySelector('[data-fe-default="custom-screen-element"]')).not.toBeNull();
 	});
 
 	test("isHidden called with empty dataContext (root level)", () => {
 		mockIsHidden.mockReturnValue(false);
-		mockUseBinding.mockReturnValue({} as never);
+		mockUseBinding.mockReturnValue(mockUiModel);
 
-		render(<CustomScreenElement {...mockProps} />);
+		renderInEngine(<CustomScreenElement {...mockProps} />);
 
 		expect(mockIsHidden).toHaveBeenCalledWith(expect.objectContaining({ dataContext: [] }));
 	});
 });
 
 describe("DetachedRepeat hide condition", () => {
+	let mockIsHidden: ReturnType<typeof vi.spyOn>;
+	let mockUseBinding: ReturnType<typeof vi.spyOn>;
+
 	beforeEach(() => {
-		vi.clearAllMocks();
-		mockUseBinding.mockReturnValue(undefined);
+		mockIsHidden = vi.spyOn(Enablements, "isHidden");
+		mockUseBinding = vi.spyOn(shared, "useRelationshipUiModel").mockReturnValue(undefined);
+		stubFeDefault("DetachedRepeat", "detached-repeat");
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
 	});
 
 	test("returns null when hide condition matches", () => {
 		mockIsHidden.mockReturnValue(true);
-		mockUseBinding.mockReturnValue({} as never);
+		mockUseBinding.mockReturnValue(mockUiModel);
 
-		const { container } = render(<DetachedRepeat {...mockProps} />);
+		const { container } = renderInEngine(<DetachedRepeat {...mockProps} />);
 
 		expect(container.firstChild).toBeNull();
 		expect(mockIsHidden).toHaveBeenCalledWith({
@@ -147,8 +161,8 @@ describe("DetachedRepeat hide condition", () => {
 	test("renders FE default when not hidden and no binding", () => {
 		mockIsHidden.mockReturnValue(false);
 
-		const { getByTestId } = render(<DetachedRepeat {...mockProps} />);
+		const { container } = renderInEngine(<DetachedRepeat {...mockProps} />);
 
-		expect(getByTestId("fe-default-detached-repeat")).toBeDefined();
+		expect(container.querySelector('[data-fe-default="detached-repeat"]')).not.toBeNull();
 	});
 });

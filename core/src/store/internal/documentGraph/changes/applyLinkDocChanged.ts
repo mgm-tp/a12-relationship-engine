@@ -31,24 +31,20 @@
  */
 
 import type { ReferencedModel } from "@com.mgmtp.a12.client/client-core";
-import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { linkLens } from "../lenses/documentGraphLenses.js";
+import { Changelog } from "../../state.js";
+import type { DocumentGraph } from "../../state.js";
 import { DocumentUtils } from "../../utils/documentUtils.js";
-import type { Changelog, DocumentGraph } from "../../state.js";
-// eslint-disable-next-line no-restricted-imports
-import { generateLinkDocDocRef } from "../../../../internal/documentGraph/core/impl/links.js";
+import { generateLinkDocDocRef } from "../../utils/linkDocRef.js";
+import { linkLens } from "../lenses/documentGraphLenses.js";
 
 import { findDocumentModel } from "./shared/findDocumentModel.js";
-import { getLinkDocumentModelNameFromGraph } from "./shared/getLinkDocumentModelNameFromGraph.js";
 
 /** @internal */
 export function applyLinkDocChanged(
 	documentGraph: DocumentGraph,
 	change: Changelog.LinkDocChanged,
-	modelsInScene: ReferencedModel.Instance[],
-	modelGraph?: ModelGraph
+	modelsInScene: ReferencedModel.Instance[]
 ): DocumentGraph {
 	const existingLink = documentGraph.links.byId[change.linkId];
 
@@ -60,17 +56,10 @@ export function applyLinkDocChanged(
 	const existingLinkDocNode: DocumentGraph.Document | undefined = documentGraph.documents.byDocRef[linkDocRef];
 
 	if (change.linkDocument) {
-		return applyLinkDocumentReplacement(
-			documentGraph,
-			change,
-			existingLink,
-			linkDocRef,
-			existingLinkDocNode,
-			modelGraph
-		);
+		return applyLinkDocumentReplacement(documentGraph, change, existingLink, linkDocRef);
 	}
 
-	if (!isFieldPatch(change)) {
+	if (!Changelog.LinkDocChanged.FieldPatch.isInstance(change)) {
 		return documentGraph;
 	}
 
@@ -105,14 +94,9 @@ function applyLinkDocumentReplacement(
 	documentGraph: DocumentGraph,
 	change: Changelog.LinkDocChanged,
 	existingLink: DocumentGraph.Link,
-	linkDocRef: string,
-	existingLinkDocNode: DocumentGraph.Document | undefined,
-	modelGraph?: ModelGraph
+	linkDocRef: string
 ): DocumentGraph {
-	const documentModelName =
-		existingLinkDocNode && existingLinkDocNode.loadingState === "loaded"
-			? existingLinkDocNode.documentModelName
-			: getLinkDocumentModelNameFromGraph(existingLink.linkRef.linkDescriptor.relationshipModel, modelGraph);
+	const documentModelName = change.documentModelName;
 
 	if (!documentModelName || !change.linkDocument) {
 		return documentGraph;
@@ -130,7 +114,7 @@ function applyLinkDocumentReplacement(
 
 function applyLinkDocFieldPatch(
 	documentGraph: DocumentGraph,
-	change: Changelog.LinkDocChanged & { documentModelName: string; path: EntityInstancePath },
+	change: Changelog.LinkDocChanged.FieldPatch,
 	modelsInScene: ReferencedModel.Instance[],
 	existingLink: DocumentGraph.Link,
 	linkDocRef: string,
@@ -157,17 +141,5 @@ function applyLinkDocFieldPatch(
 		linkDocRef,
 		updatedDocument,
 		documentModelName
-	);
-}
-
-/** @internal */
-export function isFieldPatch(change: Changelog.LinkDocChanged): change is Changelog.LinkDocChanged & {
-	documentModelName: string;
-	path: EntityInstancePath;
-} {
-	return (
-		Array.isArray(change.path) &&
-		typeof change.documentModelName === "string" &&
-		Object.prototype.hasOwnProperty.call(change, "value")
 	);
 }

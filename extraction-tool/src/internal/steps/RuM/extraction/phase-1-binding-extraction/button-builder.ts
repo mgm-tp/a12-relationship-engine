@@ -32,10 +32,8 @@
 
 import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 
-import type { ComponentKind } from "../types.js";
-import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import type { ModificationConfiguration } from "../../../binding/binding-model.js";
-import { isValidLocalizedModelText } from "../model-accessors/localization-helpers.js";
+import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import {
 	EventName,
 	DEFAULT_OK_LABEL,
@@ -44,6 +42,8 @@ import {
 	DEFAULT_CANCEL_LABEL,
 	DEFAULT_DROPDOWN_EDIT_LABEL
 } from "../constants.js";
+import { isValidLocalizedModelText } from "../model-accessors/localization-helpers.js";
+import type { ComponentKind } from "../types.js";
 
 import { narrowComponentProps, type LegacyComponentProps } from "./component-props.js";
 

@@ -1,0 +1,94 @@
+////
+SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+Copyright (c) 2012-2026 mgm technology partners GmbH
+Dual License
+This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
+1. Open-Source License - EUPL v1.2
+You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
+2. Commercial License
+Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
+
+Please contact a12-license@mgm-tp.com for more information.
+
+You must select and comply with exactly one of the above license options.
+
+Warranty Disclaimer (applies to either option)
+THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+////
+[#_redux_actions]
+= Redux Actions: Commands and Events
+
+The Relationship Engine uses Redux actions to manage state and communicate events. Actions are divided into two distinct categories: *Commands* and *Events*. Commands are reducer-handled state changes that modify the Redux state; Events are fire-and-forget notifications that signal something has happened, with no reducer binding. This separation helps external actors (Form Engine, Overview Engine) dispatch notifications without coupling to the engine's internal state management. For detailed context on how actions fit into the overall state flow, see <<_state_management, State Management>>.
+
+== Events
+
+Events are observable notifications broadcast by the engine with no reducer binding. External code listens for specific events via middleware or sagas and reacts independently. Events decouple producers from consumers, enabling custom applications to hook into engine lifecycle without modifying the engine.
+
+|===
+|Event Name|Purpose
+
+|linkAdded|Fired after a link is added; triggers middleware for sub-document-graph loading, variant-selection dialogs, and changelog-based change tracking.
+|linkDeleted|Fired after a link is removed; allows custom UI updates and undo/restore handling.
+|dialogConfirmed|User confirmed a variant selection in the dialog; consumed by dialog-confirmation middleware.
+|dialogClosed|User dismissed a dialog; clears dialog state and aborts in-progress flows.
+|loadDropdownData|User typed search text or navigated pages; triggers debounced dropdown-data saga.
+|dropdownItemSelected|User selected (or cleared) an item in a dropdown; triggers link-add or link-clear saga.
+|addDocumentRequested|User clicked "add new document" in a dropdown; starts the add-document flow.
+|editLinkDocumentRequested|User requested to edit an existing link's document; opens modal.
+|editModalCancelled|User cancelled an edit modal; triggers checkpoint rollback, discarding changes.
+|editModalConfirmed|User confirmed an edit modal; triggers checkpoint commit, keeping changes.
+|===
+
+== Commands
+
+Commands are one-to-one producer–consumer pairs that directly modify Redux state through reducers. Each command carries a payload that the reducer uses to compute a new state atomically. Dispatching a command always results in a state change.
+
+|===
+|Command Name|Purpose
+
+|addChangeLog|Record a single changelog change (programmatic entry point, experimental).
+|addChangeLogs|Record multiple changelog changes in one dispatch.
+|===
+
+== Dispatching and Observing Actions
+
+Custom middleware and sagas can dispatch Commands and observe Events to integrate with the Relationship Engine. The following example shows a middleware reacting to a `linkAdded` event and a saga dispatching a Command:
+
+[source,typescript]
+----
+import { RelationshipEngineActions } from '@com.mgmtp.a12.relationshipengine/relationshipengine-core';
+import { Middleware } from 'redux';
+import { SagaGenerator } from 'typed-redux-saga';
+import { put, takeEvery } from 'redux-saga/effects';
+
+// Middleware example: react to linkAdded event
+const linkTrackingMiddleware: Middleware = (store) => (next) => (action) => {
+  const result = next(action);
+
+  // Check if this was a linkAdded event
+  if (RelationshipEngineActions.Events.linkAdded.match(action)) {
+    const { activityId, payload } = action;
+    console.log(`Link added in activity ${activityId}:`, payload);
+  }
+
+  return result;
+};
+
+// Saga example: dispatch a Command
+function* exampleSaga(activityId: string): SagaGenerator<void> {
+  yield* put(RelationshipEngineActions.Commands.addChangeLog({
+    activityId,
+    change: { /* change payload */ }
+  }));
+}
+
+// Saga example: observe linkAdded event
+function* observeLinkAddedSaga(): SagaGenerator<void> {
+  yield* takeEvery(RelationshipEngineActions.Events.linkAdded, function* (action) {
+    // React to the event
+    yield put(/* dispatch another action */);
+  });
+}
+----
+
+For payload type signatures and detailed method contracts, refer to the link:../assets/generated/typedoc/index.html[TypeDoc reference]. For deeper context on the state flow and changelog patterns, see <<_internal_changelog_document_graph,Changelog & Document Graph>>.

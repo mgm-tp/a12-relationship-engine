@@ -103,6 +103,21 @@ test.describe("Brand bindings", () => {
 		await page.getByRole("button", { name: "OK" }).click();
 		await expect(links.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "Ofupuva Shoes" })).toBeVisible();
 
+		// Each added link must show its own properties, not the other row's
+		const acKitLink = links.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "Ac Kit" });
+		await acKitLink.getByRole("button", { name: "Edit additional properties" }).click();
+		await expect(page.getByText("Additional properties")).toBeVisible();
+		await expect(page.getByLabel("Manufacturing Site")).toHaveValue("local");
+		await page.getByRole("button", { name: "OK" }).click();
+		await expect(page.getByText("Additional properties")).not.toBeVisible();
+
+		const ofupuvaLink = links.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "Ofupuva Shoes" });
+		await ofupuvaLink.getByRole("button", { name: "Edit additional properties" }).click();
+		await expect(page.getByText("Additional properties")).toBeVisible();
+		await expect(page.getByLabel("Manufacturing Site")).toHaveValue("www.running-shoes.com");
+		await page.getByRole("button", { name: "OK" }).click();
+		await expect(page.getByText("Additional properties")).not.toBeVisible();
+
 		// Close DualPane and check data in the TableList
 		await page.getByRole("button", { name: "OK" }).click();
 		await expect(page.getByText("Edit relationship")).not.toBeVisible();

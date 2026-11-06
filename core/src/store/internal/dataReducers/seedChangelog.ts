@@ -31,13 +31,13 @@
  */
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { isActivityActionWithModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import type { Changelog } from "../state.js";
-import { applyChange } from "../documentGraph/applyChange.js";
 import type { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { applyChange } from "../documentGraph/applyChange.js";
+import type { Changelog } from "../state.js";
 
 export function handleSeedChangelog(
 	dataHolders: Activity.DataHolder[],

@@ -13,6 +13,7 @@ import { ActivityActionWithModelsInScenePayload } from '@com.mgmtp.a12.client/cl
 import type { ActivityReducers } from '@com.mgmtp.a12.client/client-core';
 import type { ApplicationSaga } from '@com.mgmtp.a12.client/client-core';
 import { ApplicationWithConfiguredFeature } from '@com.mgmtp.a12.client/client-core';
+import type { AutocompleteProps } from '@com.mgmtp.a12.widgets/widgets-core';
 import type { Change as Change_2 } from '@com.mgmtp.a12.formengine/formengine-core';
 import { Component as Component_2 } from 'react';
 import { Container } from '@com.mgmtp.a12.widgets/widgets-core';
@@ -20,14 +21,18 @@ import { DataProvider } from '@com.mgmtp.a12.client/client-core';
 import type { DocumentJsonRpc2Request } from '@com.mgmtp.a12.dataservices/dataservices-access';
 import { DocumentModel } from '@com.mgmtp.a12.kernel/kernel-md-facade';
 import type { EntityInstancePath } from '@com.mgmtp.a12.kernel/kernel-md-facade';
+import type { FieldInstanceValue } from '@com.mgmtp.a12.kernel/kernel-md-facade';
 import { FormEngineSagaOptions } from '@com.mgmtp.a12.formengine/formengine-core';
 import type { FormEngineSelectors } from '@com.mgmtp.a12.formengine/formengine-core';
+import type { FormEngineViews } from '@com.mgmtp.a12.formengine/formengine-core';
 import { FormModel } from '@com.mgmtp.a12.formengine/formengine-core';
 import { FormModelMap } from '@com.mgmtp.a12.formengine/formengine-core';
 import type { GroupInstance } from '@com.mgmtp.a12.kernel/kernel-md-facade';
 import type { Header } from '@com.mgmtp.a12.base/base-model-api';
 import type { IGeneratedCodeAccessor } from '@com.mgmtp.a12.kernel/kernel-md-facade';
+import type { JSONDocument } from '@com.mgmtp.a12.overviewengine/overviewengine-core';
 import type { JsonRpc2ResponseError } from '@com.mgmtp.a12.dataservices/dataservices-access';
+import { JSX } from 'react/jsx-runtime';
 import type { LocalizedModelText } from '@com.mgmtp.a12.utils/utils-localization';
 import { LocalizerContext } from '@com.mgmtp.a12.utils/utils-localization-react';
 import type { Middleware } from 'redux';
@@ -41,6 +46,7 @@ import type { OverviewEngineState } from '@com.mgmtp.a12.overviewengine/overview
 import type { OverviewModel } from '@com.mgmtp.a12.overviewengine/overviewengine-core';
 import type { Query } from '@com.mgmtp.a12.dataservices/dataservices-access';
 import type { QueryJsonRpc2Request } from '@com.mgmtp.a12.dataservices/dataservices-access';
+import { QueryModel as QueryModel_2 } from '@com.mgmtp.a12.querymodel/querymodel-core';
 import { default as React_2 } from 'react';
 import * as React_3 from 'react';
 import type { ReadonlyObjectMap } from '@com.mgmtp.a12.formengine/formengine-core';
@@ -48,14 +54,16 @@ import type { Relationship as Relationship_2 } from '@com.mgmtp.a12.dataservices
 import type { RelationshipJsonRpc2request } from '@com.mgmtp.a12.dataservices/dataservices-access';
 import type { RelationshipModel } from '@com.mgmtp.a12.dataservices/dataservices-access';
 import { RequireFeatures } from '@com.mgmtp.a12.client/client-core';
+import { RowStyles } from '@com.mgmtp.a12.widgets/widgets-core';
 import { SagaGenerator } from 'typed-redux-saga';
 import { Selector } from '@com.mgmtp.a12.client/client-core';
 import type { UnknownAction } from 'redux';
+import type { WidgetMap as WidgetMap_2 } from '@com.mgmtp.a12.overviewengine/overviewengine-core';
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const addCddLink: ActionCreator<AddCddLinkPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface AddCddLinkPayload {
     // (undocumented)
     readonly activityId: string;
@@ -76,15 +84,15 @@ interface AddCddLinkPayload {
     readonly targetRole: string;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function addDocument(document: GroupInstance, docRef: DocRef, documentModelName: string, dg: DeepReadonly<DocumentGraph>): [DeepReadonly<DocumentGraph>, DgChange[]];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const addDocument_2: ActionCreator<AddDocumentPayload>;
 
 // Warning: (ae-forgotten-export) The symbol "AbstractPayload" needs to be exported by the entry point index.d.ts
 //
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface AddDocumentPayload extends AbstractPayload {
     // (undocumented)
     document: GroupInstance;
@@ -94,13 +102,13 @@ interface AddDocumentPayload extends AbstractPayload {
     elementRef: ElementRef;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function addLink(linkDescriptor: DeepReadonly<Relationship_2.LinkDescriptor>, linkDoc: DeepReadonly<GroupInstance> | undefined, dg: DeepReadonly<DocumentGraph>): [DeepReadonly<DocumentGraph>, DgChange[]];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const addLink_2: ActionCreator<AddLinkPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface AddLinkPayload extends AbstractPayload {
     // (undocumented)
     readonly linkDescriptor: DeepReadonly<Relationship_2.LinkDescriptor>;
@@ -110,32 +118,37 @@ interface AddLinkPayload extends AbstractPayload {
     readonly setDirty?: true;
 }
 
-// @public
+// @public @experimental
 export type ApplicationWithNewREConfig = RequireFeatures<A12ApplicationConfig, {
     formEngine: true;
     overviewEngine: true;
     relationshipEngine?: never;
-}>;
+}> & {
+    dataProviderOptions?: RelationshipEngineFactories.DataProviderOptions;
+};
 
 // Warning: (ae-forgotten-export) The symbol "RelationshipEngineConfigured" needs to be exported by the entry point index.d.ts
 //
-// @public
+// @public @deprecated @legacy
 export type ApplicationWithRelationshipEngineConfig = RequireFeatures<A12ApplicationConfig & {
     configured: {
         overviewEngine: true;
     };
 }, RelationshipEngineConfigured>;
 
-// @public (undocumented)
+// @public @experimental
+function availableItems(activityId: string, sourceDocRef: string | undefined, relationshipName: string, targetRole: string): Selector<ReadonlyArray<DropDownItem>>;
+
+// @public @deprecated @legacy (undocumented)
 const beginTransaction: ActionCreator<BeginTransactionPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface BeginTransactionPayload extends AbstractPayload {
     // (undocumented)
     readonly id: string;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface CachedCdd {
     // (undocumented)
     readonly cdd: DeepReadonly<GroupInstance>;
@@ -165,22 +178,22 @@ declare namespace CddActions {
 }
 export { CddActions }
 
-// @public
+// @public @deprecated @legacy
 export function cddActivityStateAdapter(activity: Activity): Selector<object>;
 
-// Warning: (ae-forgotten-export) The symbol "ScdmDataHolderShape" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "dataHolderReducerExtension" needs to be exported by the entry point index.d.ts
 //
-// @public (undocumented)
-export function cddDataHolderReducerExtension(input: DataHolderTuple, action?: UnknownAction, updatePartialCddState?: PartialCddState): ScdmDataHolderShape;
+// @public @deprecated @legacy (undocumented)
+export const cddDataHolderReducerExtension: typeof dataHolderReducerExtension;
 
-// @public
+// @public @deprecated @legacy
 export const cddReducers: ActivityReducers.DataReducer[];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export namespace CddSelectors {
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export function cdd(activityId: string): Selector<DocumentWithState | undefined>;
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface DocumentWithState {
         // (undocumented)
         readonly dirty: boolean;
@@ -189,12 +202,13 @@ export namespace CddSelectors {
         // (undocumented)
         readonly loadingState: Activity.LoadingState;
     }
+    // @deprecated @legacy
     export function isCddActivity(state: object, activityId: string): boolean;
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export function links(activityId: string, relationshipModel: string, sourceDocId: string, targetRole: string): Selector<Relationship.LinkWithMutationMetadata[]>;
 }
 
-// @public
+// @public @deprecated @legacy
 export interface CddState {
     readonly cachedCdd?: CachedCdd;
     readonly cdm: DocumentModel;
@@ -204,7 +218,7 @@ export interface CddState {
     readonly selectedLinkId?: string;
 }
 
-// @public
+// @public @deprecated @legacy
 export const CDM_RESOURCE_KEYS: {
     cdm: {
         variant: {
@@ -221,22 +235,22 @@ export const CDM_RESOURCE_KEYS: {
     };
 };
 
-// @public
+// @public @deprecated @legacy
 export interface CdmMiddlewareOptions extends Pick<MiddlewareOptions, "kernelOptionsProvider"> {
     // (undocumented)
     readonly engineStateSelector?: FormEngineSelectors.EngineStateSelector;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function cdmSagas(options?: FormEngineSagaOptions): (() => SagaGenerator<void>)[];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type Change<SNAPSHOT_TYPE> = LinkAdded | LinkDeleted | LinkDocChanged | DocAdded | DocChanged | DgMerged | Marker<SNAPSHOT_TYPE>;
 
-// @public
+// @public @deprecated @legacy
 const changeCddDocument: ActionCreator<ChangeCddDocumentPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface ChangeCddDocumentPayload {
     // (undocumented)
     activityId: string;
@@ -250,16 +264,16 @@ interface ChangeCddDocumentPayload {
     preProcessed?: boolean;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function changeCounter<S>(changeLog: ChangeLog<S> | undefined): number;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function changeDocument(document: GroupInstance, docRef: DocRef, dg: DeepReadonly<DocumentGraph>): [DeepReadonly<DocumentGraph>, DgChange[]];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const changeDocument_2: ActionCreator<ChangeDocumentPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface ChangeDocumentPayload extends AbstractPayload {
     // (undocumented)
     document: GroupInstance;
@@ -267,13 +281,13 @@ interface ChangeDocumentPayload extends AbstractPayload {
     elementRef: ElementRef;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const changeLinkDoc: ActionCreator<AbstractPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 type ChangeLinkDocPayload = AbstractPayload;
 
-// @public
+// @public @deprecated @legacy
 export interface ChangeLog<SNAPSHOT_TYPE> {
     // (undocumented)
     readonly changeCounter: number;
@@ -281,35 +295,234 @@ export interface ChangeLog<SNAPSHOT_TYPE> {
     readonly changes: Change<SNAPSHOT_TYPE>[];
 }
 
-// @public (undocumented)
+// @public @experimental
+export interface Changelog {
+    changes: Changelog.Change[];
+}
+
+// @public @experimental (undocumented)
+export namespace Changelog {
+    // @experimental
+    export interface Change {
+        // (undocumented)
+        readonly kind: string;
+    }
+    export interface DocAdded extends Change {
+        // (undocumented)
+        readonly docRef: string;
+        // (undocumented)
+        readonly document: object;
+        // (undocumented)
+        readonly documentModelName: string;
+        readonly inherited?: boolean;
+        // (undocumented)
+        readonly kind: "docAdded";
+    }
+    // @experimental (undocumented)
+    export namespace DocAdded {
+        // @experimental (undocumented)
+        export function isInstance(change: Change): change is DocAdded;
+    }
+    // @experimental
+    export type DocChanged = DocChanged.FieldPatch | DocChanged.DocumentReplacement;
+    // @experimental (undocumented)
+    export namespace DocChanged {
+        // @experimental
+        export interface DocumentReplacement extends Change {
+            // (undocumented)
+            readonly docRef: string;
+            // (undocumented)
+            readonly document: object;
+            // (undocumented)
+            readonly documentModelName: string;
+            readonly inherited?: boolean;
+            // (undocumented)
+            readonly kind: "docChanged";
+            // (undocumented)
+            readonly path?: never;
+            // (undocumented)
+            readonly value?: never;
+        }
+        // (undocumented)
+        export namespace DocumentReplacement {
+            // (undocumented)
+            export function isInstance(change: DocChanged): change is DocumentReplacement;
+        }
+        // @experimental
+        export interface FieldPatch extends Change {
+            // (undocumented)
+            readonly docRef: string;
+            // (undocumented)
+            readonly document?: never;
+            // (undocumented)
+            readonly documentModelName: string;
+            readonly inherited?: boolean;
+            // (undocumented)
+            readonly kind: "docChanged";
+            // (undocumented)
+            readonly path: EntityInstancePath;
+            // (undocumented)
+            readonly value: FieldInstanceValue;
+        }
+        // (undocumented)
+        export namespace FieldPatch {
+            // (undocumented)
+            export function isInstance(change: DocChanged): change is FieldPatch;
+        }
+        // (undocumented)
+        export function isInstance(change: Change): change is DocChanged;
+    }
+    export interface LinkAdded extends Change {
+        readonly inherited?: boolean;
+        // (undocumented)
+        readonly kind: "linkAdded";
+        // (undocumented)
+        readonly linkDocument?: object;
+        // (undocumented)
+        readonly linkId: string;
+        // (undocumented)
+        readonly linkRef: Relationship_2.LinkRef;
+        readonly targetDocument?: object;
+        readonly targetDocumentModelName?: string;
+    }
+    // @experimental (undocumented)
+    export namespace LinkAdded {
+        // @experimental (undocumented)
+        export function isInstance(change: Change): change is LinkAdded;
+    }
+    export interface LinkDeleted extends Change {
+        readonly inherited?: boolean;
+        // (undocumented)
+        readonly kind: "linkDeleted";
+        readonly linkDocument?: object;
+        // (undocumented)
+        readonly linkId: string;
+        // (undocumented)
+        readonly linkRef: Relationship_2.LinkRef;
+    }
+    // @experimental (undocumented)
+    export namespace LinkDeleted {
+        // @experimental (undocumented)
+        export function isInstance(change: Change): change is LinkDeleted;
+    }
+    // @experimental
+    export type LinkDocChanged = LinkDocChanged.FieldPatch | LinkDocChanged.DocumentReplacement;
+    // @experimental (undocumented)
+    export namespace LinkDocChanged {
+        // @experimental
+        export interface DocumentReplacement extends Change {
+            // (undocumented)
+            readonly documentModelName: string;
+            readonly inherited?: boolean;
+            // (undocumented)
+            readonly kind: "linkDocChanged";
+            // (undocumented)
+            readonly linkDocument: object;
+            // (undocumented)
+            readonly linkId: string;
+            // (undocumented)
+            readonly linkRef: Relationship_2.LinkRef;
+            // (undocumented)
+            readonly path?: never;
+            // (undocumented)
+            readonly value?: never;
+        }
+        // (undocumented)
+        export namespace DocumentReplacement {
+            // (undocumented)
+            export function isInstance(change: LinkDocChanged): change is DocumentReplacement;
+        }
+        // @experimental
+        export interface FieldPatch extends Change {
+            // (undocumented)
+            readonly documentModelName: string;
+            readonly inherited?: boolean;
+            // (undocumented)
+            readonly kind: "linkDocChanged";
+            // (undocumented)
+            readonly linkDocument?: never;
+            // (undocumented)
+            readonly linkId: string;
+            // (undocumented)
+            readonly linkRef: Relationship_2.LinkRef;
+            // (undocumented)
+            readonly path: EntityInstancePath;
+            // (undocumented)
+            readonly value: FieldInstanceValue;
+        }
+        // (undocumented)
+        export namespace FieldPatch {
+            // (undocumented)
+            export function isInstance(change: LinkDocChanged): change is FieldPatch;
+        }
+        // (undocumented)
+        export function isInstance(change: Change): change is LinkDocChanged;
+    }
+}
+
+// @public @experimental
+function changelog(activityId: string): Selector<Changelog | undefined>;
+
+declare namespace ChangelogSelectors {
+    export {
+        changelog,
+        changes,
+        deletedLink,
+        deletedLinkByParticipants,
+        DeletedLinkResult,
+        draftingDocs,
+        draftingLinks,
+        DraftingDocumentEntry,
+        DraftingLinkEntry,
+        effectiveChanges,
+        lifecycleStatesByDoc,
+        lifecycleStates,
+        lifecycleStatesByLink,
+        LifecycleSets,
+        LifecycleStates,
+        mergeableChanges
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 export type _ChangeLogT_ = DeepReadonly<DocumentGraph>;
+
+// @public @experimental
+function changes(activityId: string): Selector<readonly Changelog.Change[]>;
+
+// @public @experimental
+export interface ComponentMap {
+    readonly DropDown: React_2.ComponentType<DropDownNG.Props>;
+    readonly DualPane: React_2.ComponentType<DualPaneNG.Props>;
+    readonly TableList: React_2.ComponentType<TableListNG.Props>;
+}
 
 // Warning: (ae-forgotten-export) The symbol "CDDDataProvider" needs to be exported by the entry point index.d.ts
 //
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function createCddDataProvider(options?: {
     requestSelectorMap?: RequestSelectorMap;
 }): CDDDataProvider;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function createCdmMiddlewares(options?: CdmMiddlewareOptions): Middleware[];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function createDG(): DeepReadonly<DocumentGraph>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function createRelationshipFormModelMap(params: CreateRelationshipFormModelMapType): typeof RelationshipFormModelMap;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type CreateRelationshipFormModelMapType = WithComponentProvider;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface DataHolderReducerExtension {
     // (undocumented)
     (dhs: DataHolderTuple, action: UnknownAction): DgClDataHolderShape;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface DataHolderTuple {
     // (undocumented)
     next: DgClDataHolderShape;
@@ -317,13 +530,35 @@ interface DataHolderTuple {
     prev: DgClDataHolderShape;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type DeepReadonly<T> = {
     readonly [P in keyof T]: DeepReadonly<T[P]>;
 };
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export const DefaultRequestSelectorMap: RequestSelectorMap;
+
+// @public
+export const DefaultRequestSelectorMapNG: RequestSelectorMapNG;
+
+// @public @experimental
+function deletedLink(activityId: string, linkId: string): Selector<DeletedLinkResult | undefined>;
+
+// @public @experimental
+function deletedLinkByParticipants(activityId: string, params: FindLinkParams): Selector<DeletedLinkResult | undefined>;
+
+// @public @experimental
+type DeletedLinkResult =
+/** Newest lifecycle entry is a `LinkDeleted`; carries the deleted `linkRef` and its link document — the one captured at deletion time, falling back to in-session history, and `undefined` for relationships with no link document model. */
+    {
+    readonly outcome: "recoverable";
+    readonly linkRef: Relationship_2.LinkRef;
+    readonly linkDocument: object | undefined;
+}
+/** Newest lifecycle entry is a `LinkAdded` — the link is live; restoring it would duplicate it. */
+| {
+    readonly outcome: "existing";
+};
 
 declare namespace DgActions {
     export {
@@ -349,22 +584,22 @@ declare namespace DgActions {
 }
 export { DgActions }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type DgChange = Change<_ChangeLogT_>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type DgChangeLog = ChangeLog<_ChangeLogT_>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DgChangeLogSlice {
     // (undocumented)
     readonly changeLog: DgChangeLog;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 type DgClDataHolderShape = Activity.DataHolder<DgSlice & DgChangeLogSlice>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DgDocs {
     // (undocumented)
     readonly byDocRef: {
@@ -372,7 +607,7 @@ export interface DgDocs {
     };
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type DgDocument = {
     readonly docRef: DocRef;
     readonly document: GroupInstance;
@@ -383,7 +618,7 @@ export type DgDocument = {
     readonly loadingState: Exclude<LoadingState, "loaded">;
 };
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DgLinkInternal {
     // (undocumented)
     readonly linkDocRef?: string | null;
@@ -393,7 +628,7 @@ export interface DgLinkInternal {
     readonly rank: number;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DgLinks {
     // (undocumented)
     readonly byId: DgLinksById;
@@ -403,19 +638,19 @@ export interface DgLinks {
     };
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DgLinksById {
     // (undocumented)
     [id: string]: DgLinkInternal;
 }
 
-// @public
+// @public @deprecated @legacy
 export interface DgMerged {
     // (undocumented)
     readonly kind: "dgMerged";
 }
 
-// @public
+// @public @deprecated @legacy
 export const dgReducerFactory: (observer: DataHolderReducerExtension) => ActivityReducers.DataReducer[];
 
 declare namespace DgReducers {
@@ -440,13 +675,77 @@ declare namespace DgReducers {
 }
 export { DgReducers }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DgSlice {
     // (undocumented)
     readonly documentGraph: DeepReadonly<DocumentGraph>;
 }
 
-// @public (undocumented)
+// @public @experimental
+export type Dialog = Dialog.VariantSelection | Dialog.Edit | null;
+
+// @public @experimental (undocumented)
+export namespace Dialog {
+    // @experimental (undocumented)
+    export interface BaseDialog {
+        // (undocumented)
+        readonly type: Type;
+    }
+    // @experimental (undocumented)
+    export namespace BaseDialog {
+        // @experimental (undocumented)
+        export function isAssignableFrom(o: unknown): o is BaseDialog;
+    }
+    // @experimental
+    export interface Edit extends BaseDialog {
+        readonly activityId: string;
+        readonly checkpointId: string;
+        readonly instanceId: string;
+        // (undocumented)
+        readonly type: Type.EDIT;
+    }
+    // @experimental (undocumented)
+    export namespace Edit {
+        // @experimental (undocumented)
+        export function isAssignableFrom(o: unknown): o is Edit;
+    }
+    // @experimental (undocumented)
+    export enum Type {
+        // (undocumented)
+        EDIT = "edit",
+        // (undocumented)
+        VARIANT_SELECTION = "variantSelection"
+    }
+    // @experimental
+    export interface VariantSelection extends BaseDialog {
+        readonly context: VariantSelection.Context;
+        readonly targetDocumentModelId: string;
+        // (undocumented)
+        readonly type: Type.VARIANT_SELECTION;
+    }
+    // @experimental (undocumented)
+    export namespace VariantSelection {
+        // @experimental (undocumented)
+        export interface Context {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly instanceId: string;
+            // (undocumented)
+            readonly relationshipName: string;
+            // (undocumented)
+            readonly sourceDocRef: string;
+            // (undocumented)
+            readonly sourceRole: string;
+            // (undocumented)
+            readonly targetRole: string;
+        }
+        // @experimental (undocumented)
+        export function isAssignableFrom(o: unknown): o is VariantSelection;
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 export interface DocAdded {
     // (undocumented)
     readonly docRef: DocRef;
@@ -454,7 +753,7 @@ export interface DocAdded {
     readonly kind: "docAdded";
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DocChanged {
     // (undocumented)
     readonly docRef: DocRef;
@@ -462,13 +761,19 @@ export interface DocChanged {
     readonly kind: "docChanged";
 }
 
-// @public
+// @public @deprecated @legacy
 export type DocRef = string;
 
-// @public (undocumented)
+// @public @experimental
+function docRef(activityId: string, entityInstancePath: EntityInstancePath): Selector<DocumentResult | undefined>;
+
+// @public @experimental
+function document_2(activityId: string, docRef: string): Selector<object | undefined>;
+
+// @public @deprecated @legacy (undocumented)
 export type DocumentChange = DocChanged | DocAdded;
 
-// @public
+// @public @deprecated @legacy
 export interface DocumentGraph {
     // (undocumented)
     readonly documents: DgDocs;
@@ -476,9 +781,87 @@ export interface DocumentGraph {
     readonly links: DgLinks;
 }
 
-// @public (undocumented)
+// @public @experimental
+interface DocumentResult {
+    readonly docRef: string;
+    readonly documentModelName: string;
+    readonly targetInstancePath: string;
+}
+
+// @public @experimental
+function documents(activityId: string, sourceDocRef: string, relationshipName?: string, targetRole?: string): Selector<object[]>;
+
+declare namespace DocumentSelectors {
+    export {
+        rootDocRef,
+        document_2 as document,
+        linkDocument,
+        parent_2 as parent,
+        parents,
+        documents,
+        docRef,
+        DocumentResult
+    }
+}
+
+// @public @experimental
+function draftingDocs(activityId: string, sourceDocRef: string | undefined, relationshipName: string, targetRole: string): Selector<readonly DraftingDocumentEntry[]>;
+
+// @public @experimental
+interface DraftingDocumentEntry {
+    // (undocumented)
+    readonly docRef: string;
+    // (undocumented)
+    readonly document: object;
+    // (undocumented)
+    readonly documentModelName: string;
+    readonly linkId?: string;
+}
+
+// @public @experimental
+interface DraftingLinkEntry {
+    // (undocumented)
+    readonly linkId: string;
+    // (undocumented)
+    readonly targetDocRef: string;
+    // (undocumented)
+    readonly targetDocument: object;
+    // (undocumented)
+    readonly targetDocumentModelName: string;
+}
+
+// @public @experimental
+function draftingLinks(activityId: string, sourceDocRef: string | undefined, relationshipName: string, targetRole: string): Selector<readonly DraftingLinkEntry[]>;
+
+// @public @experimental
+interface DropDownItem {
+    readonly docRef: string;
+    readonly document: object;
+    readonly sourceDocRef?: string;
+}
+
+// @public @experimental (undocumented)
+export function DropDownNG(props: DropDownNG.Props): React_2.JSX.Element | null;
+
+// @public @experimental (undocumented)
+export namespace DropDownNG {
+    // @experimental (undocumented)
+    export interface Props {
+        activityId: string;
+        // (undocumented)
+        disabled?: boolean;
+        // (undocumented)
+        readonly?: boolean;
+        // @experimental
+        uiId?: string;
+        uiModel: RelationshipUiModel;
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 export class DropDownSelection extends Component_2<DropDownSelectionProps, DropDownSelectionState> {
     constructor(props: SingleSelectionProps);
+    componentDidUpdate(prevProps: DropDownSelectionProps): void;
     // (undocumented)
     context: React_2.ContextType<typeof LocalizerContext> | undefined;
     // (undocumented)
@@ -487,21 +870,64 @@ export class DropDownSelection extends Component_2<DropDownSelectionProps, DropD
     render(): React_2.ReactNode;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type DropDownSelectionProps = SingleSelectionProps;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DropDownSelectionState {
     // (undocumented)
     currentSearchText: string;
     // (undocumented)
     debouncing: boolean;
+    // (undocumented)
+    itemsResyncNonce: number;
 }
 
-// @public (undocumented)
+declare namespace DropdownSelectors {
+    export {
+        DropDownItem,
+        availableItems,
+        selectedItem
+    }
+}
+
+// @public @experimental
+export function DualPaneNG(props: DualPaneNG.Props): JSX.Element;
+
+// @public @experimental
+export namespace DualPaneNG {
+    // @experimental
+    export type PaneContext = {
+        readonly pane: "availableItems" | "selectedItems";
+    };
+    // @experimental (undocumented)
+    export interface Props {
+        // (undocumented)
+        activityId: string;
+        parentInstanceId?: string;
+        // (undocumented)
+        readonly?: boolean;
+        // @experimental
+        rowActionStyling?: (params: {
+            row: JSONDocument;
+            button: OverviewModel.Button;
+        } & DualPaneNG.PaneContext) => OverviewEngineApi.RowActionStyling.IndividualRowActionState | undefined;
+        // @experimental
+        rowStyling?: (params: {
+            row: JSONDocument;
+            rowIndex: number;
+        } & DualPaneNG.PaneContext) => RowStyles;
+        // @experimental
+        uiId?: string;
+        // (undocumented)
+        uiModel: RelationshipUiModel;
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 export function DualPaneSelection(props: DualPaneSelectionProps): React_2.ReactNode;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface DualPaneSelectionProps extends MultiSelectionProps {
     // (undocumented)
     readonly availableItemsTable?: LocalizedLabelConfig;
@@ -510,7 +936,7 @@ export interface DualPaneSelectionProps extends MultiSelectionProps {
     readonly selectedItemsTable?: LocalizedLabelConfig;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface EditDialogButtonProps extends ModelableEditDialogProps {
     // (undocumented)
     readonly disabled?: boolean;
@@ -530,7 +956,7 @@ export interface EditDialogButtonProps extends ModelableEditDialogProps {
     readonly onOpen: () => void;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface EditDocumentProps<T> {
     // (undocumented)
     readonly editItemDocumentJson?: object;
@@ -544,13 +970,16 @@ export interface EditDocumentProps<T> {
     onSubmitEditItemDocument(documentJson: object): void;
 }
 
-// @public (undocumented)
+// @public @experimental
+function effectiveChanges(activityId: string): Selector<readonly Changelog.Change[]>;
+
+// @public @deprecated @legacy (undocumented)
 export type ElementRef = DocRef | LinkId;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const endTransaction: ActionCreator<EndTransactionPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface EndTransactionPayload extends AbstractPayload {
     // (undocumented)
     readonly outcome: "commit" | "rollback";
@@ -558,43 +987,65 @@ interface EndTransactionPayload extends AbstractPayload {
     readonly setDirty?: true;
 }
 
-// @public
+// @public @deprecated @legacy
 export const EXPERIMENTAL = true;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function extractLinkDocument(input: DeepReadonly<DgLinkInternal>, dg: DeepReadonly<DocumentGraph>): GroupInstance | undefined;
 
-// @public (undocumented)
+// @public @experimental
+interface FindLinkParams {
+    // (undocumented)
+    readonly relationshipName: string;
+    // (undocumented)
+    readonly source: {
+        role: string;
+        docRef: string;
+    };
+    // (undocumented)
+    readonly target: {
+        role: string;
+        docRef: string;
+    };
+}
+
+// @public @experimental
+type FindLinkResult = readonly [linkRef: Relationship_2.LinkRef | undefined, linkDocument: object | undefined];
+
+// @public @deprecated @legacy (undocumented)
 function getDgAndClData(activity: Activity): DgSlice & DgChangeLogSlice;
 
-// @public (undocumented)
+// @public @experimental
+function groupPath(activityId: string, dataHolderDescriptor: Activity.DataHolderDescriptor): Selector<ModelPath | undefined>;
+
+// @public @deprecated @legacy (undocumented)
 function handleAddDocument(observer?: DataHolderReducerExtension): ReducerSignature<AddDocumentPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleAddLink(observer?: DataHolderReducerExtension): ReducerSignature<AddLinkPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleBeginTransaction(observer?: DataHolderReducerExtension): ReducerSignature<BeginTransactionPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleChangeDocument(observer?: DataHolderReducerExtension): ReducerSignature<ChangeDocumentPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleChangeLinkDoc(observer?: DataHolderReducerExtension): ReducerSignature<ChangeLinkDocPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleEndTransaction(observer?: DataHolderReducerExtension): ReducerSignature<EndTransactionPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleMergeDg(observer?: DataHolderReducerExtension): ReducerSignature<MergeDGPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleRemoveLink(observer?: DataHolderReducerExtension): ReducerSignature<RemoveLinkPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function handleSetDg(observer?: DataHolderReducerExtension): ReducerSignature<SetDGPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function initAndLoadCandidates(payload: InitializeAndLoadCandidatesPayload): ReturnType<typeof ActivityActions.loadData>;
 
 // @public (undocumented)
@@ -603,7 +1054,7 @@ namespace initAndLoadCandidates {
     match: (action: UnknownAction) => action is Action<InitializeAndLoadCandidatesPayload>;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface InitializeAndLoadCandidatesPayload extends ActivityActionWithModelsInScenePayload {
     // (undocumented)
     readonly bindings: Relationship.UiConfigurationBinding[];
@@ -611,13 +1062,22 @@ interface InitializeAndLoadCandidatesPayload extends ActivityActionWithModelsInS
     readonly modelGraph: ModelGraph;
 }
 
+// @public @experimental
+function isCdmActivity(activityId: string): Selector<boolean>;
+
+// @public @experimental
+function isExcludeMode(activityId: string, relationshipModel: string): Selector<boolean>;
+
+// @public @experimental
+function isLinkFormRegionOwner(activityId: string): Selector<boolean>;
+
 // @public
 export function isRelationshipUiModel(model: unknown): model is RelationshipUiModel;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 function isSetDgCl(data: unknown): data is DgSlice & DgChangeLogSlice;
 
-// @public
+// @public @deprecated @legacy
 export type Items<T> = {
     readonly loadingState: "loaded";
     readonly data: T;
@@ -625,7 +1085,36 @@ export type Items<T> = {
     readonly loadingState: "missing" | "loading" | "error";
 };
 
-// @public (undocumented)
+// @public @experimental
+interface LifecycleSets {
+    // (undocumented)
+    added: readonly string[];
+    inherited: readonly string[];
+    // (undocumented)
+    removed: readonly string[];
+    // (undocumented)
+    withdrawn: readonly string[];
+}
+
+// @public @experimental
+interface LifecycleStates {
+    readonly byDoc: LifecycleSets;
+    readonly byLink: LifecycleSets;
+}
+
+// @public @experimental
+function lifecycleStates(activityId: string, sourceDocRef: string | undefined, relationshipName: string, targetRole: string): Selector<LifecycleStates>;
+
+// @public @experimental
+function lifecycleStatesByDoc(activityId: string, sourceDocRef: string | undefined, relationshipName: string, targetRole: string): Selector<LifecycleSets>;
+
+// @public @experimental
+function lifecycleStatesByLink(activityId: string, sourceDocRef: string | undefined, relationshipName: string, targetRole: string): Selector<LifecycleSets>;
+
+// @public @experimental
+function link(activityId: string, linkId: string): Selector<FindLinkResult>;
+
+// @public @deprecated @legacy (undocumented)
 export interface LinkAdded {
     // (undocumented)
     readonly kind: "linkAdded";
@@ -633,10 +1122,16 @@ export interface LinkAdded {
     readonly linkId: string;
 }
 
-// @public (undocumented)
+// @public @experimental
+function linkByLinkDocRef(activityId: string, linkDocRef: string): Selector<Relationship_2.LinkRef | undefined>;
+
+// @public @experimental
+function linkByParticipants(activityId: string, params: FindLinkParams): Selector<FindLinkResult>;
+
+// @public @deprecated @legacy (undocumented)
 export type LinkChange = LinkAdded | LinkDeleted | LinkDocChanged;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface LinkDeleted {
     // (undocumented)
     readonly kind: "linkDeleted";
@@ -646,7 +1141,7 @@ export interface LinkDeleted {
     readonly linkRef: Relationship_2.LinkRef;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface LinkDocChanged {
     // (undocumented)
     readonly kind: "linkDocChanged";
@@ -654,10 +1149,50 @@ export interface LinkDocChanged {
     readonly linkId: string;
 }
 
-// @public (undocumented)
+// @public @experimental
+function linkDocument(activityId: string, linkDocRef: string): Selector<object | undefined>;
+
+// @public @experimental
+function linkDocument_2(activityId: string, linkId: string): Selector<object | undefined>;
+
+// @public @experimental
+function linkDocumentModelName(relationshipModelId: string): Selector<string | undefined>;
+
+// @public @experimental
+interface LinkFormModel {
+    // (undocumented)
+    readonly documentModel: DocumentModel;
+    // (undocumented)
+    readonly formModel: FormModel;
+    // (undocumented)
+    readonly validatorProvider: IGeneratedCodeAccessor;
+}
+
+// @public @experimental
+function linkFormModel(activityId: string, dataHolderDescriptor: Activity.DataHolderDescriptor): Selector<LinkFormModel | undefined>;
+
+// @public @experimental
+function linkFormModelByName(linkFormModelName: string | undefined): Selector<LinkFormModel | undefined>;
+
+// @public @deprecated @legacy (undocumented)
 export type LinkId = string;
 
-// @public (undocumented)
+// @public @experimental
+function links(activityId: string, sourceDocRef?: string, relationshipName?: string, targetRole?: string): Selector<readonly FindLinkResult[]>;
+
+declare namespace LinkSelectors {
+    export {
+        FindLinkParams,
+        FindLinkResult,
+        link,
+        links,
+        linkByParticipants,
+        linkByLinkDocRef,
+        linkDocument_2 as linkDocument
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 export interface ListItem {
     readonly documentJson: RelationshipDocument;
     readonly mutation?: Relationship.LinkMutationState;
@@ -666,7 +1201,7 @@ export interface ListItem {
     readonly visible?: boolean;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface ListProps extends LocalizationProps {
     readonly addLabel?: string;
     readonly disabled?: boolean;
@@ -682,21 +1217,21 @@ export interface ListProps extends LocalizationProps {
     readonly thumbnails?: Record<string, string>;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type LoadingState = "missing" | "loading" | "loaded" | "error";
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface LocalizationProps {
     readonly localizableKeyPrefix: string;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface LocalizedLabelConfig {
     // (undocumented)
     readonly label?: LocalizedModelText;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface Marker<SNAPSHOT_TYPE> {
     // (undocumented)
     readonly id: string;
@@ -706,19 +1241,22 @@ export interface Marker<SNAPSHOT_TYPE> {
     readonly snapshot: SNAPSHOT_TYPE;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const merge: ActionCreator<MergePayload>;
 
-// @public (undocumented)
+// @public @experimental
+function mergeableChanges(activityId: string): Selector<readonly Changelog.Change[]>;
+
+// @public @deprecated @legacy (undocumented)
 const mergeDG: ActionCreator<MergeDGPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface MergeDGPayload extends AbstractPayload {
     // (undocumented)
     readonly documentGraph: DeepReadonly<DocumentGraph>;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface MergePayload {
     // (undocumented)
     activityId: string;
@@ -736,7 +1274,7 @@ interface MergePayload {
     selectedLinkId?: string;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface ModelableEditDialogProps {
     // (undocumented)
     readonly editDialogCancelButtonLabel?: LocalizedLabelConfig;
@@ -749,10 +1287,33 @@ export interface ModelableEditDialogProps {
     readonly editDialogWidth?: string;
 }
 
-// @public (undocumented)
+declare namespace ModelSelectors {
+    export {
+        LinkFormModel,
+        linkFormModel,
+        linkFormModelByName,
+        QueryModel,
+        queryModel,
+        RootDocumentModel,
+        rootDocumentModel,
+        sourceDocumentModel,
+        targetDocumentModel,
+        sourceDocumentModelName,
+        relationshipModel,
+        groupPath,
+        uiModels,
+        uiModelByName,
+        linkDocumentModelName,
+        isExcludeMode,
+        isCdmActivity,
+        isLinkFormRegionOwner
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 export function modifyLink(linkDocument: DeepReadonly<GroupInstance>, linkId: string, dg: DeepReadonly<DocumentGraph>): [DeepReadonly<DocumentGraph>, DgChange[]];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface MultiSelectionItem {
     readonly documentJson: RelationshipDocument;
     readonly mutation?: Relationship.LinkMutationState;
@@ -761,7 +1322,7 @@ export interface MultiSelectionItem {
     readonly visible?: boolean;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface MultiSelectionProps extends EditDocumentProps<MultiSelectionItem>, LocalizationProps {
     readonly assignedItemsFullCount?: number;
     readonly assignedItemsPagination?: OverviewEngineApi.Pagination;
@@ -788,10 +1349,13 @@ export interface MultiSelectionProps extends EditDocumentProps<MultiSelectionIte
     readonly thumbnails?: Record<string, string>;
 }
 
-// @public (undocumented)
-function nopObserver(dhs: DataHolderTuple, action: UnknownAction): DgClDataHolderShape;
+// @public @deprecated @legacy (undocumented)
+function nopObserver(dhs: DataHolderTuple, _action: UnknownAction): DgClDataHolderShape;
 
-// @public
+// @public @experimental
+function parent_2(activityId: string, docRef: string, relationshipName: string, role: string): Selector<object | undefined>;
+
+// @public @experimental
 export interface ParentLinkDescriptor {
     readonly parentInstance: string;
     readonly parentRelationshipName: string;
@@ -799,15 +1363,19 @@ export interface ParentLinkDescriptor {
     readonly predecessor?: string;
 }
 
-// @public (undocumented)
+// @public @experimental (undocumented)
 export namespace ParentLinkDescriptor {
+    // @experimental
     export function isAssignableFrom(descriptor: unknown): descriptor is ParentLinkDescriptor;
 }
 
-// @public
+// @public @experimental
+function parents(activityId: string, docRef: string): Selector<object[]>;
+
+// @public @deprecated @legacy
 export type PartialCddState = Omit<CddState, "cachedCdd">;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface PendingCddRelshUsages {
     // (undocumented)
     readonly key: {
@@ -818,7 +1386,7 @@ export interface PendingCddRelshUsages {
     readonly relshUsages: PendingRelshUsage[];
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface PendingRelshUsage {
     // (undocumented)
     readonly loadingState: Exclude<LoadingState, "loaded" | "error">;
@@ -826,9 +1394,9 @@ export interface PendingRelshUsage {
     readonly relshPath: RelshPath;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export namespace ProgressIndicatorContext {
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface Type {
         readonly progressIndicatorDelay?: number;
         readonly progressIndicatorDisableFastAppear?: boolean;
@@ -836,24 +1404,44 @@ export namespace ProgressIndicatorContext {
     }
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export namespace ProgressIndicatorContextProvider {
     // (undocumented)
     export interface Props extends Container, ProgressIndicatorContext.Type {
     }
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export const ProgressIndicatorContextProvider: React_3.FC<ProgressIndicatorContextProvider.Props>;
 
-// @public (undocumented)
+// @public @experimental
+interface QueryModel {
+    // (undocumented)
+    readonly documentModel: DocumentModel;
+    // (undocumented)
+    readonly queryModel: QueryModel_2;
+    // (undocumented)
+    readonly validatorProvider: IGeneratedCodeAccessor;
+}
+
+// @public @experimental
+function queryModel(queryModelName: string): Selector<QueryModel | undefined>;
+
+// @public @deprecated @legacy (undocumented)
 export function queryRootName(documentModel: DocumentModel): string | undefined;
 
-// @public (undocumented)
+declare namespace QueryVariableSelectors {
+    export {
+        values
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 type ReducerSignature<T> = (dataHolder: DgClDataHolderShape, action: Action<T>) => DgClDataHolderShape;
 
-// @public
+// @public @deprecated @legacy
 export namespace Relationship {
+    // @deprecated @legacy
     export interface Candidate {
         // (undocumented)
         readonly document: {
@@ -864,8 +1452,10 @@ export namespace Relationship {
     }
     // (undocumented)
     export namespace CandidateDataHolder {
+        // @deprecated @legacy
         export function isInstance(dataHolder: Activity.DataHolder): dataHolder is Activity.DataHolder<Relationship.CandidateInstance>;
     }
+    // @deprecated @legacy
     export interface CandidateInstance {
         readonly candidatePagination: Pagination;
         readonly candidateQuery: Query;
@@ -874,6 +1464,7 @@ export namespace Relationship {
         readonly sourceEntity: Relationship_2.LinkEntitySpec;
         readonly uiConfiguration: UiConfiguration;
     }
+    // @deprecated @legacy
     export interface ComponentConfiguration {
         readonly candidatePageSize?: number;
         readonly id: string;
@@ -889,6 +1480,7 @@ export namespace Relationship {
     }
     // (undocumented)
     export namespace Error {
+        // @deprecated @legacy
         export interface ServerError extends Activity.Error.Base {
             // (undocumented)
             readonly errorCode: "RELATIONSHIP_SERVER_ERROR";
@@ -897,13 +1489,16 @@ export namespace Relationship {
         }
         // (undocumented)
         export namespace ServerError {
+            // @deprecated @legacy
             export function isInstance(error: unknown): error is ServerError;
         }
     }
+    // @deprecated @legacy
     export interface FilterClause {
         readonly filters?: OverviewEngineApi.FilterMap;
         readonly fulltext?: string;
     }
+    // @deprecated @legacy
     export type FormModels = {
         readonly loadingState: "loaded";
         readonly formModel: FormModel;
@@ -912,15 +1507,21 @@ export namespace Relationship {
     } | {
         readonly loadingState: "missing" | "loading" | "error";
     };
+    // @deprecated @legacy
     export interface Instance extends CandidateInstance, LinkInstance {
     }
+    // @deprecated @legacy
     export function isLinkDescriptorEntityEqual(role: string, linkDescriptor1: Relationship_2.LinkDescriptor, linkDescriptor2: Relationship_2.LinkDescriptor): boolean;
+    // @deprecated @legacy
     export function isLinkDescriptorEqual(linkDescriptor1: Relationship_2.LinkDescriptor, linkDescriptor2: Relationship_2.LinkDescriptor): boolean;
+    // @deprecated @legacy
     export function isRelationshipModel(model: Model): model is RelationshipModel;
     // (undocumented)
     export namespace LinkDataHolder {
+        // @deprecated @legacy
         export function isInstance(dataHolder: Activity.DataHolder): dataHolder is Activity.DataHolder<Relationship.LinkInstance>;
     }
+    // @deprecated @legacy
     export interface LinkInstance {
         readonly componentName?: string;
         readonly editLink?: Relationship.LinkWithDocument;
@@ -931,14 +1532,16 @@ export namespace Relationship {
         readonly sourceEntity: Relationship_2.LinkEntitySpec;
         readonly uiConfiguration: UiConfiguration;
     }
-    // (undocumented)
+    // @experimental (undocumented)
     export interface LinkMutationMetadata {
         readonly modified: boolean;
         // (undocumented)
         readonly mutationState?: LinkMutationState;
         readonly relinked: boolean;
     }
+    // @experimental
     export type LinkMutationState = "added" | "removed" | "withdrawn" | "existing";
+    // @deprecated @legacy
     export interface LinkWithDocument {
         // (undocumented)
         readonly document: {
@@ -947,9 +1550,11 @@ export namespace Relationship {
         // (undocumented)
         readonly linkRef: Relationship_2.LinkRef;
     }
+    // @experimental
     export interface LinkWithMutationMetadata extends LinkMutationMetadata {
         readonly link: Relationship.LinkWithDocument;
     }
+    // @deprecated @legacy
     export interface ModificationConfiguration {
         readonly activityDescriptor?: Activity.Descriptor;
         readonly addButtonLabel?: {
@@ -962,12 +1567,14 @@ export namespace Relationship {
         }[];
         readonly extendParentActivityDescriptor?: true;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export type Mutation = LinkWithMutationMetadata;
     // (undocumented)
     export namespace MutationDataHolder {
+        // @deprecated @legacy
         export function isInstance(dataHolder: Activity.DataHolder): dataHolder is Activity.DataHolder<Relationship.Mutation[]>;
     }
+    // @deprecated @legacy
     export type OverviewModels = {
         readonly loadingState: "loaded";
         readonly overviewModel: OverviewModel;
@@ -976,10 +1583,12 @@ export namespace Relationship {
     } | {
         readonly loadingState: "missing" | "loading" | "error";
     };
+    // @deprecated @legacy
     export interface PageClause {
         readonly limit?: number;
         readonly offset?: number;
     }
+    // @deprecated @legacy
     export interface Pagination {
         readonly fullCount: number;
         readonly limit: number;
@@ -987,15 +1596,18 @@ export namespace Relationship {
         readonly pageNumber: number;
         readonly pageSize: number;
     }
+    // @deprecated @legacy
     export interface Query {
         readonly filter?: FilterClause;
         readonly page: PageClause;
         readonly sorts?: SortClause[];
     }
+    // @deprecated @legacy
     export interface SortClause {
         readonly order: "ASC" | "DESC";
         readonly path: string;
     }
+    // @deprecated @legacy
     export interface UiConfiguration {
         readonly components: ComponentConfiguration[];
         readonly metaInformation: {
@@ -1008,19 +1620,23 @@ export namespace Relationship {
     }
     // (undocumented)
     export namespace UiConfiguration {
+        // @deprecated @legacy
         export function isInstance(config: object): config is UiConfiguration;
     }
+    // @deprecated @legacy
     export type UiConfigurationBinding = Model_2.Binding<"relationship", UiConfiguration>;
     // (undocumented)
     export namespace UiConfigurationBinding {
+        // @deprecated @legacy
         export function isInstance(binding: Model_2.Binding): binding is UiConfigurationBinding;
     }
+    // @deprecated @legacy
     export type UiConfigurationInstance = UiConfiguration & {
         readonly id: string;
     };
 }
 
-// @public
+// @public @deprecated @legacy
 export const RELATIONSHIP_RESOURCE_KEYS: {
     extension: {
         relationship: {
@@ -1059,21 +1675,24 @@ export const RELATIONSHIP_RESOURCE_KEYS: {
     };
 };
 
-// @public
+// @public @deprecated @legacy
 export namespace RelationshipActions {
     export namespace Commands {
-        const setCandidates: ActionCreator<SetCandidatesPayload>;
-        // (undocumented)
+        const // @deprecated @legacy
+        setCandidates: ActionCreator<SetCandidatesPayload>;
+        // @deprecated @legacy (undocumented)
         export interface SetCandidatesPayload extends SetPayloadBase {
             // (undocumented)
             readonly candidates: Relationship_2.Candidate[];
         }
-        const setLinks: ActionCreator<SetLinksPayload>;
-        // (undocumented)
+        const // @deprecated @legacy
+        setLinks: ActionCreator<SetLinksPayload>;
+        // @deprecated @legacy (undocumented)
         export interface SetLinksPayload extends SetPayloadBase {
             // (undocumented)
             readonly links: Relationship.LinkWithDocument[];
         }
+        // @deprecated @legacy
         export interface SetPayloadBase {
             // (undocumented)
             readonly activityId: string;
@@ -1086,7 +1705,7 @@ export namespace RelationshipActions {
     }
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface RelationshipDocument {
     // (undocumented)
     readonly [key: string]: any | undefined;
@@ -1094,11 +1713,161 @@ export interface RelationshipDocument {
     readonly id: string;
 }
 
-// @public
-export interface RelationshipEngineDataProviderOptions {
+// @public @experimental
+export namespace RelationshipEngineActions {
+    export namespace Commands {
+        const // @experimental
+        addChangeLog: ActionCreator<AddChangeLogPayload>;
+        // @experimental
+        export interface AddChangeLogPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly change: Changelog.Change;
+        }
+        const // @experimental
+        addChangeLogs: ActionCreator<AddChangeLogsPayload>;
+        // @experimental
+        export interface AddChangeLogsPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly changes: Changelog.Change[];
+        }
+    }
+    export namespace Events {
+        const // @experimental
+        linkAdded: ActionCreator<LinkAddedPayload>;
+        // @experimental
+        export interface AddDocumentRequestedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly instanceId: string;
+        }
+        const // @experimental
+        linkDeleted: ActionCreator<LinkDeletedPayload>;
+        // @experimental
+        export interface DialogClosedPayload {
+            // (undocumented)
+            readonly activityId: string;
+        }
+        const // @experimental
+        dialogConfirmed: ActionCreator<DialogConfirmedPayload>;
+        // @experimental
+        export interface DialogConfirmedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly selectedDocumentModelId: string;
+        }
+        const // @experimental
+        dialogClosed: ActionCreator<DialogClosedPayload>;
+        // @experimental
+        export interface DropdownItemSelectedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly instanceId: string;
+            // (undocumented)
+            readonly selectedDocRef: string | undefined;
+        }
+        const // @experimental
+        loadDropdownData: ActionCreator<LoadDropdownDataPayload>;
+        // @experimental
+        export interface EditLinkDocumentRequestedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly instanceId: string;
+            // (undocumented)
+            readonly targetDocRef: string;
+        }
+        const // @experimental
+        dropdownItemSelected: ActionCreator<DropdownItemSelectedPayload>;
+        // @experimental
+        export interface EditModalCancelledPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly checkpointId: string;
+        }
+        const // @experimental
+        addDocumentRequested: ActionCreator<AddDocumentRequestedPayload>;
+        // @experimental
+        export interface EditModalConfirmedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly checkpointId: string;
+        }
+        const // @experimental
+        editLinkDocumentRequested: ActionCreator<EditLinkDocumentRequestedPayload>;
+        // @experimental
+        export interface LinkAddedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly docRef: string;
+            // (undocumented)
+            readonly groupPath?: ModelPath;
+            // (undocumented)
+            readonly linkDocument?: object;
+            // (undocumented)
+            readonly linkRef: Relationship_2.LinkRef;
+            readonly targetDocument?: object;
+            readonly targetDocumentModelName?: string;
+        }
+        const // @experimental
+        onDraftingLinkClicked: ActionCreator<OnDraftingLinkClickedPayload>;
+        // @experimental
+        export interface LinkDeletedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly linkDocument?: object;
+            // (undocumented)
+            readonly linkId: string;
+            // (undocumented)
+            readonly linkRef: Relationship_2.LinkRef;
+        }
+        const // @experimental
+        editModalCancelled: ActionCreator<EditModalCancelledPayload>;
+        // @experimental
+        export interface LoadDropdownDataPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly instanceId: string;
+            // (undocumented)
+            readonly pageNumber?: number;
+            // (undocumented)
+            readonly searchText?: string;
+        }
+        const // @experimental
+        editModalConfirmed: ActionCreator<EditModalConfirmedPayload>;
+        // @experimental
+        export interface OnDraftingLinkClickedPayload {
+            // (undocumented)
+            readonly activityId: string;
+            // (undocumented)
+            readonly customEvent?: string;
+            // (undocumented)
+            readonly dataHolderDescriptor: Activity.DataHolderDescriptor;
+            // (undocumented)
+            readonly documentId: string;
+            // (undocumented)
+            readonly linkId: string;
+        }
+    }
 }
 
-// @public
+// @public @experimental
+export interface RelationshipEngineDataProviderOptions {
+    readonly requestSelectorMap?: RequestSelectorMapNG;
+}
+
+// @public @experimental
 export namespace RelationshipEngineFactories {
     // (undocumented)
     export function createDataProviders(options?: DataProviderOptions): DataProvider[];
@@ -1116,9 +1885,10 @@ export namespace RelationshipEngineFactories {
     export type DataProviderOptions = RelationshipEngineDataProviderOptions;
     // (undocumented)
     export type MiddlewareOptions = RelationshipEngineMiddlewareOptions;
+    export function useFormEngineEnablements(activityId: string, base?: FormEngineViews.FormEngineProps["enablements"]): FormEngineViews.FormEngineProps["enablements"];
 }
 
-// @public
+// @public @experimental
 export interface RelationshipEngineFormModelMap extends Partial<FormModelMap> {
     // (undocumented)
     CustomScreenElement: FormModelMap["CustomScreenElement"];
@@ -1128,51 +1898,66 @@ export interface RelationshipEngineFormModelMap extends Partial<FormModelMap> {
     Screen: FormModelMap["Screen"];
 }
 
-// @public
+// @public @experimental
 export interface RelationshipEngineFormModelMapOptions {
+    // @experimental (undocumented)
+    readonly componentMap?: Partial<ComponentMap>;
 }
 
-// @public
+// @public @experimental
 export type RelationshipEngineMiddlewareOptions = Pick<MiddlewareOptions, "kernelOptionsProvider">;
 
-// @public
+// @public @deprecated @legacy
 export namespace RelationshipFactories {
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export function createRelationshipDataProvider(options?: {
         requestSelectorMap?: RequestSelectorMap;
     }): DataProvider;
+    // @deprecated @legacy
     export function createSagas(config: ApplicationSaga.Configuration): (() => SagaGenerator<void>)[];
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export const RelationshipFormModelMap: Pick<FormModelMap, "Control" | "CustomScreenElement" | "DetachedRepeat">;
 
-// @public
+// @public @experimental
+function relationshipModel(relationshipName: string): Selector<RelationshipModel | undefined>;
+
+// @public @deprecated @legacy
 export namespace RelationshipReducers {
-    const dataReducers: ActivityReducers.DataReducer[];
+    const // @deprecated @legacy
+    dataReducers: ActivityReducers.DataReducer[];
 }
 
-// @public
+// @public @deprecated @legacy
 export namespace RelationshipSelectors {
+    // @deprecated @legacy
     export function candidateDataHolder(activityId: string, instanceId: string): Selector<Activity.DataHolder<Relationship.CandidateInstance> | undefined>;
+    // @deprecated @legacy
     export function formModels(componentConfig: Relationship.ComponentConfiguration): Selector<Relationship.FormModels | undefined>;
+    // @deprecated @legacy
     export function linkDataHolder(state: object, activityId: string, instanceId: string): Activity.DataHolder<Relationship.LinkInstance> | undefined;
+    // @deprecated @legacy
     export function linkDataHolders(state: object, activityId: string): Activity.DataHolder<Relationship.LinkInstance>[];
+    // @deprecated @legacy
     export function mutationDataHolder(activityId: string): Selector<Activity.DataHolder<Relationship.Mutation[]> | undefined>;
+    // @deprecated @legacy
     export function mutations(params: {
         activityId: string;
         relationship: string;
         sourceEntity?: Relationship_2.LinkEntitySpec;
     }): Selector<Relationship.Mutation[] | undefined>;
+    // @deprecated @legacy
     export function overviewModels(config: {
         readonly activityId: string;
         readonly componentConfig: Relationship.ComponentConfiguration;
         readonly resultDocumentModelType: "candidate" | "link";
     }): Selector<Relationship.OverviewModels>;
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export function relationshipBindings(input: {
         readonly activityId: string;
     }): Selector<Relationship.UiConfigurationBinding[]>;
+    // @deprecated @legacy
     export function relationshipInstance(activityId: string, instanceId: string): Selector<Relationship.Instance | undefined>;
 }
 
@@ -1205,7 +1990,7 @@ export namespace RelationshipUiModel {
         readonly event: string;
         readonly icon?: ButtonIcon;
         readonly label?: LocalizedModelText;
-        readonly labelHidden?: true;
+        readonly labelHidden?: boolean;
         readonly primary?: boolean;
         readonly styles?: ReadonlyArray<string>;
     }
@@ -1249,31 +2034,48 @@ export namespace RelationshipUiModel {
     }
 }
 
-// @public
+// @public @deprecated @legacy
 export namespace RelationshipViews {
     // Warning: (ae-forgotten-export) The symbol "Provider" needs to be exported by the entry point index.d.ts
+    //
+    // @deprecated @legacy
     export type ComponentProvider = Provider.ComponentProvider;
     const // Warning: (ae-forgotten-export) The symbol "RelationshipEngine" needs to be exported by the entry point index.d.ts
+    //
+    // @deprecated @legacy
     RelationshipEngine: typeof RelationshipEngine;
     // Warning: (ae-forgotten-export) The symbol "ComponentApi" needs to be exported by the entry point index.d.ts
+    //
+    // @deprecated @legacy
     export type Items<T> = ComponentApi.Items<T>;
+    // @deprecated @legacy
     export type ListComponent = Provider.ListComponent;
+    // @deprecated @legacy
     export type ListItem = ComponentApi.ListItem;
+    // @deprecated @legacy
     export type ListProps = ComponentApi.ListProps;
+    // @deprecated @legacy
     export type MultiSelectionComponent = Provider.MultiSelectionComponent;
+    // @deprecated @legacy
     export type MultiSelectionItem = ComponentApi.MultiSelectionItem;
+    // @deprecated @legacy
     export type MultiSelectionProps = ComponentApi.MultiSelectionProps;
     // Warning: (ae-forgotten-export) The symbol "RelationshipEngineProps" needs to be exported by the entry point index.d.ts
+    //
+    // @deprecated @legacy
     export type RelationshipEngineProps = RelationshipEngineProps;
+    // @deprecated @legacy
     export type SingleSelectionComponent = Provider.SingleSelectionComponent;
+    // @deprecated @legacy
     export type SingleSelectionItem = ComponentApi.SingleSelectionItem;
+    // @deprecated @legacy
     export type SingleSelectionProps = ComponentApi.SingleSelectionProps;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export type RelshPath = string;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface RemoveCddLinkPayload {
     // (undocumented)
     readonly activityId: string;
@@ -1283,16 +2085,16 @@ interface RemoveCddLinkPayload {
     readonly setDirty?: true;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const removedCddLink: ActionCreator<RemoveCddLinkPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function removeLink(linkRef: Relationship_2.LinkRef, dg: DeepReadonly<DocumentGraph>): [DeepReadonly<DocumentGraph>, DgChange[]];
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const removeLink_2: ActionCreator<RemoveLinkPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface RemoveLinkPayload extends AbstractPayload {
     // (undocumented)
     readonly linkRef: Relationship_2.LinkRef;
@@ -1300,16 +2102,16 @@ interface RemoveLinkPayload extends AbstractPayload {
     readonly setDirty?: true;
 }
 
-// @public
+// @public @deprecated @legacy
 interface ReplaceCddLinkPayload extends AddCddLinkPayload {
     // (undocumented)
     readonly removeLinkRef: Relationship_2.LinkRef;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const replacedCddLink: ActionCreator<ReplaceCddLinkPayload>;
 
-// @public
+// @public @deprecated @legacy
 export interface RequestSelectorMap {
     // (undocumented)
     addDocument: (config: RequestSelectorMap.AddDocumentConfig) => Selector<DocumentJsonRpc2Request.AddJsonRpc2Request>;
@@ -1328,40 +2130,40 @@ export interface RequestSelectorMap {
     modifyLink: (config: RequestSelectorMap.ModifyLinkConfig) => Selector<RelationshipJsonRpc2request.ModifyLinkJsonRpc2request>;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export namespace RequestSelectorMap {
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface AddDocumentConfig extends BaseConfig {
         // (undocumented)
         document: object;
         // (undocumented)
         modelId: string;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface AddLinkConfig extends BaseConfig {
         // (undocumented)
         linkDocument?: object;
         // (undocumented)
         linkRef: Relationship_2.LinkRef;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface BaseConfig {
         // (undocumented)
         activityId: string;
         // (undocumented)
         id: string;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface DeleteDocumentConfig extends BaseConfig {
         // (undocumented)
         docRef: string;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface DeleteLinkConfig extends BaseConfig {
         // (undocumented)
         linkRef: Relationship_2.LinkRef;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface LoadCandidatesConfig extends BaseConfig {
         // (undocumented)
         constraint?: Query.Operator;
@@ -1378,7 +2180,7 @@ export namespace RequestSelectorMap {
         // (undocumented)
         targetDocumentModel: string;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface LoadDocumentGraphConfig extends BaseConfig {
         // (undocumented)
         constraint?: Query.Operator;
@@ -1389,7 +2191,7 @@ export namespace RequestSelectorMap {
         // (undocumented)
         targetDocumentModel: string;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface LoadLinksConfig extends BaseConfig {
         // (undocumented)
         constraint?: Query.Operator;
@@ -1406,14 +2208,14 @@ export namespace RequestSelectorMap {
         // (undocumented)
         targetDocumentModel: string;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface ModifyDocumentConfig extends BaseConfig {
         // (undocumented)
         docRef: string;
         // (undocumented)
         document: object;
     }
-    // (undocumented)
+    // @deprecated @legacy (undocumented)
     export interface ModifyLinkConfig extends BaseConfig {
         // (undocumented)
         linkDocument?: object;
@@ -1422,10 +2224,148 @@ export namespace RequestSelectorMap {
     }
 }
 
-// @public
-const saveSubActivity: ActionCreator<SaveSubActivityPayload>;
+// @public @experimental
+export interface RequestSelectorMapNG {
+    // (undocumented)
+    addDocument(config: RequestSelectorMapNG.AddDocumentConfig): Selector<DocumentJsonRpc2Request.AddJsonRpc2Request>;
+    // (undocumented)
+    addLink(config: RequestSelectorMapNG.AddLinkConfig): Selector<RelationshipJsonRpc2request.AddLinkJsonRpc2request>;
+    // (undocumented)
+    deleteDocument(config: RequestSelectorMapNG.DeleteDocumentConfig): Selector<DocumentJsonRpc2Request.DeleteJsonRpc2Request>;
+    // (undocumented)
+    deleteLink(config: RequestSelectorMapNG.DeleteLinkConfig): Selector<RelationshipJsonRpc2request.DeleteLinkJsonRpc2request>;
+    // (undocumented)
+    modifyDocument(config: RequestSelectorMapNG.ModifyDocumentConfig): Selector<DocumentJsonRpc2Request.ModifyJsonRpc2Request>;
+    // (undocumented)
+    modifyLink(config: RequestSelectorMapNG.ModifyLinkConfig): Selector<RelationshipJsonRpc2request.ModifyLinkJsonRpc2request>;
+    queryCandidates(config: RequestSelectorMapNG.QueryCandidatesConfig): Selector<QueryJsonRpc2Request>;
+    queryDocument(config: RequestSelectorMapNG.QueryDocumentConfig): Selector<QueryJsonRpc2Request>;
+    queryDocumentGraph(config: RequestSelectorMapNG.QueryDocumentGraphConfig): Selector<QueryJsonRpc2Request>;
+    queryLinks(config: RequestSelectorMapNG.QueryLinksConfig): Selector<QueryJsonRpc2Request>;
+}
 
 // @public (undocumented)
+export namespace RequestSelectorMapNG {
+    // (undocumented)
+    export interface AddDocumentConfig extends BaseConfig {
+        // (undocumented)
+        readonly document: object;
+        // (undocumented)
+        readonly modelId: string;
+    }
+    // (undocumented)
+    export interface AddLinkConfig extends BaseConfig {
+        // (undocumented)
+        readonly linkDocument?: object;
+        // (undocumented)
+        readonly linkRef: Relationship_2.LinkRef;
+    }
+    // (undocumented)
+    export interface BaseConfig {
+        // (undocumented)
+        readonly activityId: string;
+        // (undocumented)
+        readonly id: string;
+    }
+    // (undocumented)
+    export interface DeleteDocumentConfig extends BaseConfig {
+        // (undocumented)
+        readonly docRef: string;
+    }
+    // (undocumented)
+    export interface DeleteLinkConfig extends BaseConfig {
+        // (undocumented)
+        readonly linkRef: Relationship_2.LinkRef;
+    }
+    // (undocumented)
+    export interface ModifyDocumentConfig extends BaseConfig {
+        // (undocumented)
+        readonly docRef: string;
+        // (undocumented)
+        readonly document: object;
+    }
+    // (undocumented)
+    export interface ModifyLinkConfig extends BaseConfig {
+        // (undocumented)
+        readonly linkDocument?: object;
+        // (undocumented)
+        readonly linkRef: Relationship_2.LinkRef;
+    }
+    // (undocumented)
+    export interface QueryCandidatesConfig extends BaseConfig {
+        // (undocumented)
+        readonly constraint?: Query.Operator;
+        readonly context?: "dropdown" | "dropdown-inherited-init" | "dualPane" | "tableList";
+        // (undocumented)
+        readonly fields?: string[];
+        // (undocumented)
+        readonly links?: Query.QueryLink[];
+        // (undocumented)
+        readonly paging: Query.Paging;
+        // (undocumented)
+        readonly sort?: Query.Order[];
+        // (undocumented)
+        readonly targetDocumentModel: string;
+    }
+    // (undocumented)
+    export interface QueryDocumentConfig extends BaseConfig {
+        // (undocumented)
+        readonly constraint?: Query.Operator;
+        // (undocumented)
+        readonly fields?: string[];
+        readonly links?: Query.QueryLink[];
+        // (undocumented)
+        readonly targetDocumentModel: string;
+    }
+    // (undocumented)
+    export interface QueryDocumentGraphConfig extends BaseConfig {
+        // (undocumented)
+        readonly constraint?: Query.Operator;
+        // (undocumented)
+        readonly fields?: string[];
+        // (undocumented)
+        readonly paging: Query.Paging;
+        // (undocumented)
+        readonly targetDocumentModel: string;
+    }
+    // (undocumented)
+    export interface QueryLinksConfig extends BaseConfig {
+        // (undocumented)
+        readonly constraint?: Query.Operator;
+        readonly context?: "dualPane" | "tableList" | "dropdown";
+        // (undocumented)
+        readonly exclude?: boolean;
+        // (undocumented)
+        readonly fields?: string[];
+        // (undocumented)
+        readonly links?: Query.QueryLink[];
+        // (undocumented)
+        readonly paging: Query.Paging;
+        // (undocumented)
+        readonly sort?: Query.Order[];
+        // (undocumented)
+        readonly targetDocumentModel: string;
+    }
+}
+
+// @public @experimental
+function rootDocRef(activityId: string): Selector<string | undefined>;
+
+// @public @experimental
+interface RootDocumentModel {
+    // (undocumented)
+    readonly documentModel: DocumentModel;
+    // (undocumented)
+    readonly validatorProvider: IGeneratedCodeAccessor;
+}
+
+// @public @experimental
+function rootDocumentModel(activityId: string): Selector<RootDocumentModel | undefined>;
+
+// @public @deprecated @legacy (undocumented)
+const saveSubActivity: ActionCreator<SaveSubActivityPayload>;
+
+// @public @deprecated @legacy (undocumented)
 interface SaveSubActivityPayload {
     // (undocumented)
     activityId: string;
@@ -1439,10 +2379,13 @@ interface SaveSubActivityPayload {
     thumbnailSlice?: Record<string, string>;
 }
 
-// @public (undocumented)
+// @public @experimental
+function selectedItem(activityId: string, sourceDocRef: string | undefined, relationshipName: string, targetRole: string): Selector<DropDownItem | undefined>;
+
+// @public @deprecated @legacy (undocumented)
 const setDg: ActionCreator<SetDGPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface SetDGPayload extends AbstractPayload {
     // (undocumented)
     readonly changeLog?: ChangeLog<DeepReadonly<DocumentGraph>>;
@@ -1452,10 +2395,10 @@ interface SetDGPayload extends AbstractPayload {
     readonly setDirty?: true;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 const setSubActivityData: ActionCreator<SetSubActivityDataPayload>;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 interface SetSubActivityDataPayload extends ActivityActions.ActivityActionPayload {
     // (undocumented)
     readonly cdm: DocumentModel;
@@ -1469,13 +2412,13 @@ interface SetSubActivityDataPayload extends ActivityActions.ActivityActionPayloa
     readonly selectedLinkId?: string;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface SingleSelectionItem {
     readonly docRef?: string;
     readonly label: string;
 }
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export interface SingleSelectionProps extends EditDocumentProps<SingleSelectionItem>, LocalizationProps {
     readonly disabled?: boolean;
     readonly editItem?: SingleSelectionItem;
@@ -1490,13 +2433,45 @@ export interface SingleSelectionProps extends EditDocumentProps<SingleSelectionI
     readonly selectedItem: Items<SingleSelectionItem | undefined>;
 }
 
+// @public @experimental
+function sourceDocumentModel(activityId: string, descriptor: Activity.DataHolderDescriptor): Selector<DocumentModel | undefined>;
+
+// @public @experimental
+function sourceDocumentModelName(relationshipName: string, sourceRole: string): Selector<string | undefined>;
+
 // @public
 export const SUPPORTED_MODEL_VERSIONS = "^2.0.0";
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function TableList(props: TableListProps): React_2.ReactNode;
 
-// @public (undocumented)
+// @public @experimental
+export function TableListNG(props: TableListNG.Props): JSX.Element;
+
+// @public @experimental
+export namespace TableListNG {
+    // @experimental (undocumented)
+    export interface Props {
+        // (undocumented)
+        activityId: string;
+        // (undocumented)
+        readonly?: boolean;
+        rowActionStyling?: (params: {
+            row: JSONDocument;
+            button: OverviewModel.Button;
+        } & DualPaneNG.PaneContext) => OverviewEngineApi.RowActionStyling.IndividualRowActionState | undefined;
+        rowStyling?: (params: {
+            row: JSONDocument;
+            rowIndex: number;
+        } & DualPaneNG.PaneContext) => RowStyles;
+        // @experimental
+        uiId?: string;
+        // (undocumented)
+        uiModel: RelationshipUiModel;
+    }
+}
+
+// @public @deprecated @legacy (undocumented)
 export interface TableListProps extends ListProps, ModelableEditDialogProps, Pick<EditDialogButtonProps, "editLabel"> {
     // (undocumented)
     readonly editComponent?: React_2.ComponentType<Record<string, unknown>>;
@@ -1511,34 +2486,66 @@ export interface TableListProps extends ListProps, ModelableEditDialogProps, Pic
     readonly onFinishEdit?: (cancel: boolean) => void;
 }
 
-// @public
+// @public @experimental
+function targetDocumentModel(activityId: string, descriptor: Activity.DataHolderDescriptor): Selector<DocumentModel | undefined>;
+
+// @public @experimental
+function uiModelByName(modelName: string): Selector<RelationshipUiModel | undefined>;
+
+// @public @experimental
+function uiModels(activityId: string): Selector<RelationshipUiModel[]>;
+
+// @public @experimental (undocumented)
+export namespace UiStateSelectors {
+    // @experimental
+    export function dialog(activityId: string): Selector<Dialog>;
+    // @experimental
+    export function selectedItem(activityId: string): Selector<SelectedItemRef | undefined>;
+    // @experimental
+    export interface SelectedItemRef {
+        // (undocumented)
+        readonly docRef: string;
+        // (undocumented)
+        readonly linkId: string;
+    }
+}
+
+// @public @deprecated @legacy
 export function useIsBoundModelElement(modelElementId: string): boolean;
 
-// @public (undocumented)
+// @public @deprecated @legacy (undocumented)
 export function useProgressIndicatorContext<T>(selector: (context: ProgressIndicatorContext.Type) => T): T;
 
-// @public (undocumented)
+// @public @experimental
+function values(activityId: string, descriptor: Activity.DataHolderDescriptor | undefined): Selector<Readonly<Record<string, string | number>>>;
+
+// @public @experimental
+export interface WidgetMap extends WidgetMap_2 {
+    readonly Autocomplete: React_2.ComponentType<AutocompleteProps>;
+}
+
+// @public @deprecated @legacy (undocumented)
 export interface WithComponentProvider {
     // (undocumented)
     componentProvider?: RelationshipViews.ComponentProvider;
 }
 
-// @public
+// @public @experimental
 export function withRelationshipEngine<T extends ApplicationWithNewREConfig>(cfg: T): ApplicationWithConfiguredFeature<T, "relationshipEngine">;
 
-// @public
+// @public @deprecated @legacy
 export const withRelationshipEngineDataHandlers: <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => T;
 
-// @public
+// @public @deprecated @legacy
 export const withRelationshipEngineDataReducers: <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => T;
 
-// @public
+// @public @deprecated @legacy
 export const withRelationshipEngineMiddlewares: <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => T;
 
-// @public
+// @public @deprecated @legacy
 export const withRelationshipEngineSagas: <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => T;
 
-// @public
+// @public @deprecated @legacy
 export const withRelationshipFormEngine: <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => ApplicationWithConfiguredFeature<T, "formEngine" | "relationshipEngine">;
 
 // (No @packageDocumentation comment for this package)

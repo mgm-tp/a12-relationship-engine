@@ -34,10 +34,10 @@ import type { Middleware } from "redux";
 
 import { Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { Dialog } from "../state.js";
 import { RelationshipEngineActions } from "../actions.js";
-import { UiStateSelectors } from "../selectors/uiState.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { UiStateSelectors } from "../selectors/uiState.js";
+import { Dialog } from "../state.js";
 import { newChildInstanceDocRef } from "../utils/newChildDocRef.js";
 
 export const onDialogConfirmedMiddleware: Middleware = (store) => (next) => (action) => {

@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type {
 	DocumentModel,
 	GroupInstance,
@@ -39,8 +39,8 @@ import type {
 	FieldInstanceValue
 } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { DocumentUtils } from "../../shared/utils.js";
 import { assertObjectType } from "../../shared/assertion.js";
+import { DocumentUtils } from "../../shared/utils.js";
 import { findModelElementByPath } from "../commons/modelUtils.js";
 
 import type { CdmData } from "./cdmData.js";

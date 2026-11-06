@@ -33,36 +33,22 @@
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { ModelSelectors } from "../model.js";
-import type { Changelog } from "../../state.js";
+import { Changelog } from "../../state.js";
+import { findDistinctTargetEntity } from "../../utils/linkParticipantPredicate.js";
 import { createSelector } from "../selector.js";
 
-import { changelogReselect } from "./changelog.js";
+import { changelog } from "./changelog.js";
 
-/** Parameters identifying a link target within a relationship. */
-export interface LinkTargetParams {
-	readonly relationshipModel: string;
-	readonly sourceDocRef?: string;
-	readonly targetRole: string;
-}
-
-/** Aggregated counts of link lifecycle states for rendering indicator badges. */
-export interface LinkIndicatorCounts {
-	readonly addedCount: number;
-	readonly removedAndWithdrawnCount: number;
-}
-
-/** Details of a single effectively added link entry. */
-export interface AddedLinkDetail {
-	readonly linkId: string;
-	readonly linkRef: Relationship.LinkRef;
-	readonly linkDocument: object | undefined;
-}
-
-/** Possible lifecycle states for a link or target doc reference. */
+/**
+ * Possible lifecycle states for a link or target doc reference.
+ * @internal
+ */
 export type LifecycleState = "added" | "removed" | "withdrawn";
 
-/** Partitioned arrays of target docRefs by their effective lifecycle state. */
+/**
+ * Partitioned arrays of target docRefs by their effective lifecycle state.
+ * @experimental
+ */
 export interface LifecycleSets {
 	added: readonly string[];
 	removed: readonly string[];
@@ -72,426 +58,217 @@ export interface LifecycleSets {
 }
 
 /**
- * Derives lifecycle sets (added/removed/withdrawn/inherited) for link targets filtered by relationship model, source, and target role.
+ * Derives lifecycle sets (added/removed/withdrawn/inherited) for link targets matching the given relationship model,
+ * optional source, and target role. Keyed by target docRef.
  *
- * Resolution path:
- * - RE changelog in the current activity;
- * - filters by `params.relationshipModel`;
- * - if `params.sourceDocRef` is set, only links involving that source are considered;
- * - target role (`params.targetRole`) is used to identify the target entity in the link descriptor.
+ * `sourceDocRef` scopes matching to the links of one source document. Passed as `undefined`, it widens the match to
+ * every link of `relationshipName`/`targetRole` in the whole activity — a deliberate, activity-wide query, not an
+ * omission. Both forms agree outside Composed Document Model repeats; under nested repeats, `undefined` attributes
+ * sibling instances' links to this one.
+ * @experimental
  */
-export function lifecycleStates(activityId: string, params: LinkTargetParams): Selector<LifecycleSets> {
-	return (state) =>
-		lifecycleStatesReselect(state, activityId, params.relationshipModel, params.sourceDocRef, params.targetRole);
+export function lifecycleStatesByDoc(
+	activityId: string,
+	sourceDocRef: string | undefined,
+	relationshipName: string,
+	targetRole: string
+): Selector<LifecycleSets> {
+	return (state) => lifecycleStatesByDocReselect(state, activityId, relationshipName, sourceDocRef, targetRole);
 }
 
-export const lifecycleStatesReselect = createSelector(
+const lifecycleStatesByDocReselect = createSelector(
 	[
-		(state: object, activityId: string) => changelogReselect(state, activityId),
-		(_state: object, _activityId: string, relationshipModel: string) => relationshipModel,
-		(_state: object, _activityId: string, _relationshipModel: string, sourceDocRef: string | undefined) => sourceDocRef,
+		(state: object, activityId: string) => changelog(activityId)(state),
+		(_state: object, _activityId: string, relationshipName: string) => relationshipName,
+		(_state: object, _activityId: string, _relationshipName: string, sourceDocRef: string | undefined) => sourceDocRef,
 		(
 			_state: object,
 			_activityId: string,
-			_relationshipModel: string,
+			_relationshipName: string,
 			_sourceDocRef: string | undefined,
 			targetRole: string
 		) => targetRole
 	],
-	(changelog, relationshipModel, sourceDocRef, targetRole): LifecycleSets => {
-		const added = new Set<string>();
-		const removed = new Set<string>();
-		const withdrawn = new Set<string>();
-		const inherited = new Set<string>();
-
-		if (!changelog) {
-			return { added: [], removed: [], withdrawn: [], inherited: [] };
-		}
-
-		const acc = new Map<string, LinkLifecycleAccumulator>();
-		const lastLinkAddedInheritedByTarget = new Map<string, boolean>();
-
-		for (const change of changelog.changes) {
-			if (change.kind !== "linkAdded" && change.kind !== "linkDeleted") {
-				continue;
-			}
-
-			const { linkDescriptor } = change.linkRef;
-
-			if (linkDescriptor.relationshipModel !== relationshipModel) {
-				continue;
-			}
-
-			const entities = linkDescriptor.entities;
-			let targetDocRef: string | null | undefined;
-
-			if (sourceDocRef) {
-				if (!entities.some((e) => e.docRef === sourceDocRef)) {
-					continue;
-				}
-
-				if (targetRole) {
-					targetDocRef = entities.find((e) => e.role === targetRole)?.docRef;
-				} else {
-					targetDocRef = entities.find((e) => e.docRef !== sourceDocRef)?.docRef;
-				}
-			} else if (targetRole) {
-				targetDocRef = entities.find((e) => e.role === targetRole)?.docRef;
-			} else {
-				targetDocRef = entities[1]?.docRef;
-			}
-
-			if (!targetDocRef) {
-				continue;
-			}
-
-			const prev = acc.get(targetDocRef);
-			const next = classifyNext(prev, change.kind);
-			acc.set(targetDocRef, next);
-
-			if (change.kind === "linkAdded") {
-				lastLinkAddedInheritedByTarget.set(targetDocRef, change.inherited ?? false);
-			}
-		}
-
-		for (const [target, { state }] of acc) {
-			if (state === "added") {
-				added.add(target);
-
-				if (lastLinkAddedInheritedByTarget.get(target)) {
-					inherited.add(target);
-				}
-			} else if (state === "withdrawn") {
-				withdrawn.add(target);
-			} else {
-				removed.add(target);
-			}
-		}
-
-		return {
-			added: Array.from(added),
-			removed: Array.from(removed),
-			withdrawn: Array.from(withdrawn),
-			inherited: Array.from(inherited)
-		};
-	}
+	(changelogEntry, relationshipName, sourceDocRef, targetRole): LifecycleSets =>
+		foldLifecycleStates(changelogEntry, relationshipName, (change) =>
+			resolveTargetDocRef(change.linkRef.linkDescriptor.entities, sourceDocRef, targetRole)
+		)
 );
 
 /** @internal */
 interface LinkLifecycleAccumulator {
-	state: LifecycleState;
-	addedCount: number;
-	deletedCount: number;
+	readonly state: LifecycleState;
+	readonly hasPriorAdd: boolean;
 }
 
 function classifyNext(
 	prev: LinkLifecycleAccumulator | undefined,
 	changeKind: "linkAdded" | "linkDeleted"
 ): LinkLifecycleAccumulator {
-	if (!prev) {
-		return changeKind === "linkAdded"
-			? { state: "added", addedCount: 1, deletedCount: 0 }
-			: { state: "removed", addedCount: 0, deletedCount: 1 };
-	}
-
 	if (changeKind === "linkAdded") {
-		const addedCount = prev.addedCount + 1;
-
-		return { state: "added", addedCount, deletedCount: prev.deletedCount };
+		return { state: "added", hasPriorAdd: true };
 	}
 
-	const deletedCount = prev.deletedCount + 1;
-
-	if (prev.addedCount > 0) {
-		return { state: "withdrawn", addedCount: prev.addedCount, deletedCount };
-	}
-
-	return { state: "removed", addedCount: prev.addedCount, deletedCount };
+	return prev?.hasPriorAdd ? { state: "withdrawn", hasPriorAdd: true } : { state: "removed", hasPriorAdd: false };
 }
 
 /**
- * Per-`linkId` lifecycle sets for exclude-mode row consumers.
- *
- * Like {@link lifecycleStates}, but the accumulator is keyed by `change.linkId`
- * instead of the target docRef. Each entry in the returned sets is a `linkId`,
- * preserving per-link granularity when multiple links share a target docRef
- * (only possible when the SelectedItemsOverview query model carries
- * `exclude: true`).
- *
- * Use this selector when the row consumer matches against a row's `linkId`
- * sidecar field (exclude mode). Use {@link lifecycleStates} when matching
- * against the row's plain `id` (docRef).
+ * Resolves the target docRef for a link's entities given the caller's source/role filter, or `undefined` if no match.
+ * A falsy `sourceDocRef` skips the source check entirely (activity-wide contract — see `lifecycleStatesByDoc`),
+ * falling back to the conventional entity-order heuristic (`entities[1]`) when no `targetRole` is given either.
+ * When both `sourceDocRef` and `targetRole` are given, delegates to `linkParticipantPredicate.ts`'s
+ * `findDistinctTargetEntity` — the source and target participant must be two different
+ * entities of the link (see that module's docs for why).
  */
-export function lifecycleStatesByLink(activityId: string, params: LinkTargetParams): Selector<LifecycleSets> {
-	return (state) =>
-		lifecycleStatesByLinkReselect(state, activityId, params.relationshipModel, params.sourceDocRef, params.targetRole);
-}
-
-const lifecycleStatesByLinkReselect = createSelector(
-	[
-		(state: object, activityId: string) => changelogReselect(state, activityId),
-		(_state: object, _activityId: string, relationshipModel: string) => relationshipModel,
-		(_state: object, _activityId: string, _relationshipModel: string, sourceDocRef: string | undefined) => sourceDocRef,
-		(
-			_state: object,
-			_activityId: string,
-			_relationshipModel: string,
-			_sourceDocRef: string | undefined,
-			targetRole: string
-		) => targetRole
-	],
-	(changelog, relationshipModel, sourceDocRef, targetRole): LifecycleSets => {
-		const added = new Set<string>();
-		const removed = new Set<string>();
-		const withdrawn = new Set<string>();
-		const inherited = new Set<string>();
-
-		if (!changelog) {
-			return { added: [], removed: [], withdrawn: [], inherited: [] };
+function resolveTargetDocRef(
+	entities: Relationship.LinkDescriptor["entities"],
+	sourceDocRef: string | undefined,
+	targetRole: string
+): string | undefined {
+	if (sourceDocRef) {
+		if (!entities.some((e) => e.docRef === sourceDocRef)) {
+			return undefined;
 		}
 
-		const acc = new Map<string, LinkLifecycleAccumulator>();
-		const lastLinkAddedInheritedByLinkId = new Map<string, boolean>();
-
-		for (const change of changelog.changes) {
-			if (change.kind !== "linkAdded" && change.kind !== "linkDeleted") {
-				continue;
-			}
-
-			const { linkDescriptor } = change.linkRef;
-
-			if (linkDescriptor.relationshipModel !== relationshipModel) {
-				continue;
-			}
-
-			const entities = linkDescriptor.entities;
-
-			if (sourceDocRef) {
-				if (!entities.some((e) => e.docRef === sourceDocRef)) {
-					continue;
-				}
-
-				if (targetRole) {
-					const targetEntity = entities.find((e) => e.role === targetRole);
-
-					if (!targetEntity?.docRef) {
-						continue;
-					}
-				} else {
-					const otherEntity = entities.find((e) => e.docRef !== sourceDocRef);
-
-					if (!otherEntity?.docRef) {
-						continue;
-					}
-				}
-			} else if (targetRole) {
-				const targetEntity = entities.find((e) => e.role === targetRole);
-
-				if (!targetEntity?.docRef) {
-					continue;
-				}
-			} else if (!entities[1]?.docRef) {
-				continue;
-			}
-
-			const linkId = change.linkId;
-			const prev = acc.get(linkId);
-			const next = classifyNext(prev, change.kind);
-			acc.set(linkId, next);
-
-			if (change.kind === "linkAdded") {
-				lastLinkAddedInheritedByLinkId.set(linkId, change.inherited ?? false);
-			}
+		if (!targetRole) {
+			return entities.find((e) => e.docRef !== sourceDocRef)?.docRef;
 		}
 
-		for (const [linkId, { state }] of acc) {
-			if (state === "added") {
-				added.add(linkId);
-
-				if (lastLinkAddedInheritedByLinkId.get(linkId)) {
-					inherited.add(linkId);
-				}
-			} else if (state === "withdrawn") {
-				withdrawn.add(linkId);
-			} else {
-				removed.add(linkId);
-			}
-		}
-
-		return {
-			added: Array.from(added),
-			removed: Array.from(removed),
-			withdrawn: Array.from(withdrawn),
-			inherited: Array.from(inherited)
-		};
+		return findDistinctTargetEntity(
+			entities,
+			(e) => e.docRef === sourceDocRef,
+			(e) => e.role === targetRole
+		)?.docRef;
 	}
-);
 
-/**
- * Returns added target docRefs, or `[]` when the overview is in exclude mode.
- */
-export function selectingDocs(activityId: string, params: LinkTargetParams): Selector<string[] | undefined> {
-	return (state) =>
-		selectingDocsReselect(state, activityId, params.relationshipModel, params.sourceDocRef, params.targetRole);
+	return targetRole ? entities.find((e) => e.role === targetRole)?.docRef : entities[1]?.docRef;
 }
 
-const selectingDocsReselect = createSelector(
-	[
-		(state: object, activityId: string, relationshipModel: string) =>
-			ModelSelectors.isExcludeMode(activityId, relationshipModel)(state),
-		(
-			state: object,
-			activityId: string,
-			relationshipModel: string,
-			sourceDocRef: string | undefined,
-			targetRole: string
-		) => lifecycleStatesReselect(state, activityId, relationshipModel, sourceDocRef, targetRole)
-	],
-	(isExclude, lifecycle): string[] | undefined => {
-		if (isExclude) {
-			return [];
-		}
+/**
+ * Shared fold walker for both lifecycle views: walks matching `LinkAdded`/`LinkDeleted` changelog entries and
+ * classifies each by the caller-supplied grouping key (target docRef for `lifecycleStatesByDoc`, linkId for
+ * `lifecycleStatesByLink`). `keyOf` returning `undefined` skips the entry (no match for the caller's filter).
+ */
+function foldLifecycleStates(
+	changelogEntry: { readonly changes: readonly Changelog.Change[] } | undefined,
+	relationshipName: string,
+	keyOf: (change: Changelog.LinkAdded | Changelog.LinkDeleted) => string | undefined
+): LifecycleSets {
+	const added = new Set<string>();
+	const removed = new Set<string>();
+	const withdrawn = new Set<string>();
+	const inherited = new Set<string>();
 
-		return lifecycle.added.slice();
+	if (!changelogEntry) {
+		return { added: [], removed: [], withdrawn: [], inherited: [] };
 	}
-);
 
-/**
- * Derives aggregated counts of added and removed/withdrawn link targets for indicator badges.
- */
-export function indicatorCounts(activityId: string, params: LinkTargetParams): Selector<LinkIndicatorCounts> {
-	return (state) =>
-		indicatorCountsReselect(state, activityId, params.relationshipModel, params.sourceDocRef, params.targetRole);
-}
+	const acc = new Map<string, LinkLifecycleAccumulator>();
+	const lastLinkAddedInheritedByKey = new Map<string, boolean>();
 
-const indicatorCountsReselect = createSelector(
-	[
-		(
-			state: object,
-			activityId: string,
-			relationshipModel: string,
-			sourceDocRef: string | undefined,
-			targetRole: string
-		) => lifecycleStatesReselect(state, activityId, relationshipModel, sourceDocRef, targetRole)
-	],
-	(lifecycle): LinkIndicatorCounts => ({
-		addedCount: lifecycle.added.length,
-		removedAndWithdrawnCount: lifecycle.removed.length + lifecycle.withdrawn.length
-	})
-);
-
-/**
- * Returns the set of pending added target docRefs for the given relationship and params.
- */
-export function pendingAdded(activityId: string, params: LinkTargetParams): Selector<readonly string[]> {
-	return (state) =>
-		pendingAddedReselect(state, activityId, params.relationshipModel, params.sourceDocRef, params.targetRole);
-}
-
-const pendingAddedReselect = createSelector(
-	[
-		(
-			state: object,
-			activityId: string,
-			relationshipModel: string,
-			sourceDocRef: string | undefined,
-			targetRole: string
-		) => lifecycleStatesReselect(state, activityId, relationshipModel, sourceDocRef, targetRole)
-	],
-	(lifecycle) => lifecycle.added
-);
-
-/**
- * Returns details (linkId, linkRef, linkDocument) for all net-added links matching the given relationship model.
- */
-export function addedLinks(activityId: string, relationshipModel: string): Selector<AddedLinkDetail[]> {
-	return (state) => addedLinksReselect(state, activityId, relationshipModel);
-}
-
-const addedLinksReselect = createSelector(
-	[
-		(state: object, activityId: string) => changelogReselect(state, activityId),
-		(_state: object, _activityId: string, relationshipModel: string) => relationshipModel
-	],
-	(changelog, relationshipModel): AddedLinkDetail[] => {
-		if (!changelog) {
-			return [];
+	for (const change of changelogEntry.changes) {
+		if (!Changelog.LinkAdded.isInstance(change) && !Changelog.LinkDeleted.isInstance(change)) {
+			continue;
 		}
 
-		const addedById = new Map<string, Changelog.LinkAdded>();
+		if (change.linkRef.linkDescriptor.relationshipModel !== relationshipName) {
+			continue;
+		}
 
-		for (const change of changelog.changes) {
-			if (change.kind === "linkAdded" && change.linkRef.linkDescriptor.relationshipModel === relationshipModel) {
-				addedById.set(change.linkId, change);
-			} else if (
-				change.kind === "linkDeleted" &&
-				change.linkRef.linkDescriptor.relationshipModel === relationshipModel
-			) {
-				addedById.delete(change.linkId);
+		const key = keyOf(change);
+
+		if (!key) {
+			continue;
+		}
+
+		const prev = acc.get(key);
+		acc.set(key, classifyNext(prev, change.kind));
+
+		if (Changelog.LinkAdded.isInstance(change)) {
+			lastLinkAddedInheritedByKey.set(key, change.inherited ?? false);
+		}
+	}
+
+	for (const [key, { state }] of acc) {
+		if (state === "added") {
+			added.add(key);
+
+			if (lastLinkAddedInheritedByKey.get(key)) {
+				inherited.add(key);
 			}
+		} else if (state === "withdrawn") {
+			withdrawn.add(key);
+		} else {
+			removed.add(key);
 		}
-
-		return Array.from(addedById.values()).map(toAddedLinkDetail);
 	}
-);
 
-function toAddedLinkDetail(change: Changelog.LinkAdded): AddedLinkDetail {
 	return {
-		linkId: change.linkId,
-		linkRef: change.linkRef,
-		linkDocument: change.linkDocument
+		added: Array.from(added),
+		removed: Array.from(removed),
+		withdrawn: Array.from(withdrawn),
+		inherited: Array.from(inherited)
 	};
 }
 
 /**
- * For single-selection relationships, returns the effective target docRef considering pending changelog changes.
+ * Combined lifecycle sets for both doc-keyed and link-keyed views of the same relationship params.
+ * @experimental
  */
-export function selectedTarget(
-	activityId: string,
-	params: LinkTargetParams,
-	persistedTargetDocRef: string | undefined
-): Selector<string | undefined> {
-	return (state) =>
-		selectedTargetReselect(
-			state,
-			activityId,
-			params.relationshipModel,
-			params.sourceDocRef,
-			params.targetRole,
-			persistedTargetDocRef
-		);
+export interface LifecycleStates {
+	/** Lifecycle sets keyed by target docRef. */
+	readonly byDoc: LifecycleSets;
+	/** Lifecycle sets keyed by link ID. */
+	readonly byLink: LifecycleSets;
 }
 
-const selectedTargetReselect = createSelector(
+/**
+ * Returns combined lifecycle sets keyed by target docRef (`byDoc`) and by linkId (`byLink`).
+ * Same `sourceDocRef` contract as `lifecycleStatesByDoc` — omit (pass `undefined`) only for intentional
+ * activity-wide matching.
+ * @experimental
+ */
+export function lifecycleStates(
+	activityId: string,
+	sourceDocRef: string | undefined,
+	relationshipName: string,
+	targetRole: string
+): Selector<LifecycleStates> {
+	return (state) => ({
+		byDoc: lifecycleStatesByDocReselect(state, activityId, relationshipName, sourceDocRef, targetRole),
+		byLink: lifecycleStatesByLinkReselect(state, activityId, relationshipName, sourceDocRef, targetRole)
+	});
+}
+
+/**
+ * Per-`linkId` lifecycle sets for exclude-mode row consumers. Like `ChangelogSelectors.lifecycleStatesByDoc`
+ * (same `sourceDocRef` widening contract) but keyed by `change.linkId`.
+ * @experimental
+ */
+export function lifecycleStatesByLink(
+	activityId: string,
+	sourceDocRef: string | undefined,
+	relationshipName: string,
+	targetRole: string
+): Selector<LifecycleSets> {
+	return (state) => lifecycleStatesByLinkReselect(state, activityId, relationshipName, sourceDocRef, targetRole);
+}
+
+const lifecycleStatesByLinkReselect = createSelector(
 	[
-		(
-			state: object,
-			activityId: string,
-			relationshipModel: string,
-			sourceDocRef: string | undefined,
-			targetRole: string
-		) => lifecycleStatesReselect(state, activityId, relationshipModel, sourceDocRef, targetRole),
+		(state: object, activityId: string) => changelog(activityId)(state),
+		(_state: object, _activityId: string, relationshipName: string) => relationshipName,
+		(_state: object, _activityId: string, _relationshipName: string, sourceDocRef: string | undefined) => sourceDocRef,
 		(
 			_state: object,
 			_activityId: string,
-			_relationshipModel: string,
+			_relationshipName: string,
 			_sourceDocRef: string | undefined,
-			_targetRole: string,
-			persistedTargetDocRef: string | undefined
-		) => persistedTargetDocRef
+			targetRole: string
+		) => targetRole
 	],
-	(lifecycle, persistedTargetDocRef): string | undefined => {
-		if (lifecycle.added.length > 0) {
-			return lifecycle.added[lifecycle.added.length - 1];
-		}
-
-		if (
-			persistedTargetDocRef &&
-			(lifecycle.removed.includes(persistedTargetDocRef) || lifecycle.withdrawn.includes(persistedTargetDocRef))
-		) {
-			return undefined;
-		}
-
-		return persistedTargetDocRef;
-	}
+	(changelogEntry, relationshipName, sourceDocRef, targetRole): LifecycleSets =>
+		foldLifecycleStates(changelogEntry, relationshipName, (change) =>
+			resolveTargetDocRef(change.linkRef.linkDescriptor.entities, sourceDocRef, targetRole) ? change.linkId : undefined
+		)
 );

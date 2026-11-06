@@ -1,0 +1,111 @@
+////
+SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+Copyright (c) 2012-2026 mgm technology partners GmbH
+Dual License
+This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
+1. Open-Source License - EUPL v1.2
+You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
+2. Commercial License
+Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
+
+Please contact a12-license@mgm-tp.com for more information.
+
+You must select and comply with exactly one of the above license options.
+
+Warranty Disclaimer (applies to either option)
+THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+////
+[#_query_variables]
+= Query Variables
+
+A Query Model rarely makes sense in isolation: the candidates for "products in this category" depend on which category the user is currently editing. Query Models therefore carry variables placeholders inside their constraints, which the engine substitutes at runtime with values taken from the document the activity is editing.
+
+The indirection is deliberate. It keeps Query Models reusable across activities, keeps the constraint declarative, and isolates the substitution to a single layer of the engine.
+
+== Syntax and placement
+
+A placeholder is written `${DocumentModelName, [/field/path]}` and stands where a literal value would stand. `DocumentModelName` names the Document Model the value is read from; the path addresses a field inside it. The pseudo-path `/__meta/docRef` addresses the document's own reference rather than one of its fields, which is how a query says "linked to the document I am editing".
+
+Placeholders are recognised in the query's `constraint`, in the constraint of every `link`, in nested links, and in a link's `linkDocumentConstraint`.
+
+== When substitution happens
+
+Substitution runs while a request is built, after the Request Selector Map has produced the query and before the request leaves the client.
+
+That ordering has one consequence worth stating plainly: a custom Request Selector Map always observes **unresolved placeholder strings** in the `constraint` and `links` it receives. Customize at that point, and treat a placeholder value as opaque — the substituted value does not exist yet, so branching on it is not possible.
+
+It has a second consequence: a loaded list carries the values the parent document held when the request went out. The engine does not re-run the query when the parent field changes afterwards. See <<_reloading_on_a_parent_field_change>>.
+
+== The variables map and its keys
+
+Substitution reads a flat map. Its keys are `` `${documentModelName}${fieldPath}` `` — the same shape the placeholder spells, without the `${` … `}` wrapper, so `${Product-document, [/Properties/type]}` reads the key `Product-document/Properties/type`.
+
+The document's own reference, under `Product-document/__meta/docRef`, is present only when a query names it — `QueryVariableSelectors.values` filters the map down to the keys the holder's queries actually reference.
+
+== What resolves, and what does not
+
+[cols="2,3", options="header"]
+|===
+| Field in the parent document | Result
+
+| A scalar field that holds a value
+| Substituted with the value.
+
+| A `DateRangeType` field
+| Substituted with the single literal the pre-save conversion produces from its two dates, for example `2026-01-01 - 2026-02-01`.
+
+| An empty field
+| No entry. The placeholder keeps its literal text.
+
+| A field inside a repeatable group
+| No entry. A repetition holds one value per repetition, and there is no defined rule for which one a variable would take.
+
+| A multi-value field
+| No entry, for the same reason.
+
+| A field of a document model other than the parent's
+| No entry.
+|===
+
+A placeholder with no entry stays in the query as written. The server receives `value: "${Product-document, [/Properties/type]}"`, nothing matches it, and the list comes back empty — narrowing the query to no result, not leaving it unaffected. This is the current, interim behavior for A12RE-309; whether an empty parent field should instead widen the query (return everything) rather than narrow it to nothing is tracked as a follow-up in A12RE-323. The Query Editor documents the current rule from its side (A12SME-5877): "A Variable that receives no value stays in the Query as its placeholder text, so the Query does not filter as modeled."
+
+[NOTE]
+====
+One operator does not follow the rule. `QueryIntrospection.replaceVariables` drops an unresolved bound of a `double_range` instead of keeping the placeholder, which widens the range rather than emptying it. `exact_match`, `date_range` and `datefragment_range` keep theirs. A12SME-5877 treats a range-bound variable on a field that can be empty as a modelling error.
+====
+
+Date values are formatted with the conversion that runs before a save, so a date comparison in a query uses the literal format data services stores.
+
+== Reading the values
+
+`QueryVariableSelectors` publishes what the engine resolves, so an application can tell a loaded list from a stale one:
+
+`values(activityId, descriptor)`::
+What the placeholders of one data holder resolve to right now. Memoized, so it is safe to read from a component.
+
+The descriptor is what makes the map answer "is this list stale". It names the holder, so the map carries a key per placeholder that holder's queries reference — and nothing else. A field of the parent document no query names is absent, and editing it leaves the map untouched. Pass `undefined` for "no holder yet", and nothing is reported.
+
+The values come from the document the engine substitutes that holder from: its own source document and source Document Model, not the activity's root document. The two are the same whenever the root document is the source, and differ for a holder under a nested repeat or a child of a Composed Document Model.
+
+[#_reloading_on_a_parent_field_change]
+== Reloading on a parent field change
+
+Whether a later edit to a parent field should reload a list, and when, is a decision only the application can make. The engine ships no policy.
+
+Compare the map captured when the list loaded against `values(activityId, descriptor)`: equal means up to date, different means stale. Reloading is an ordinary `ActivityActions.loadData` dispatch carrying the descriptors of the specific data holders the application cares about — a real project knows which lists depend on a given parent field and lists them directly, rather than deriving them from a generic selector. An empty `dataHolderDescriptors` reloads every data holder of the activity, so name the holder(s) explicitly instead.
+
+`values` is a plain read, so a policy is not tied to observing actions. It reports what the placeholders resolve to now, never what they resolved to when the list loaded — the engine records nothing about that, so the comparison is the application's to keep. Reloading whenever the values change is an effect on the value itself:
+
+[source,typescript]
+----
+include::assets/typescript/new-architecture/engine-events.ts[tags=reloadOnValuesChange]
+----
+
+The same selector writes any other policy -- a reload button, a reload on navigation, a reload only while a pane is visible. A saga-driven variant, triggered on demand rather than by observing the changelog, looks like this:
+
+[source,typescript]
+----
+include::assets/typescript/new-architecture/engine-events.ts[tags=customReload]
+----
+
+Whatever the trigger, the policy owns what the engine does not do for it: debouncing a burst of edits, handling `Commands.addChangeLogs` as well as `Commands.addChangeLog` if it observes the changelog, and ignoring changes that name no field or belong to a link document.

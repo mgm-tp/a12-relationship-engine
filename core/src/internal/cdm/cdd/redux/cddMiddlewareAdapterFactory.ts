@@ -53,8 +53,8 @@ import {
 	getAllCommandActions
 } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { toChangeMap } from "../../commons/utils.js";
 import { assertObject } from "../../../shared/assertion.js";
+import { toChangeMap } from "../../commons/utils.js";
 
 import * as CddActions from "./actions.js";
 import { CddSelectors } from "./selectors.js";
@@ -209,6 +209,8 @@ function activitySelector(activityId: string): Selector<Activity> {
  *
  * Views can pass the activity from props to this function, so that it also
  * works for animations when closing the activity.
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export function cddActivityStateAdapter(activity: Activity): Selector<object> {
 	return (state) => {

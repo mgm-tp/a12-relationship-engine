@@ -33,8 +33,8 @@
 import React from "react";
 import { useSelector } from "react-redux";
 
-import type { RowStyleGetter } from "@com.mgmtp.a12.widgets/widgets-core";
 import type { JSONDocument } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { RowStyleGetter } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import { UiStateSelectors, type ChangelogSelectors } from "../../../../store/index.js";
 

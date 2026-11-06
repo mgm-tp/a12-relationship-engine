@@ -38,16 +38,15 @@
 
 import type { UnknownAction } from "redux";
 
-import type { Change, ReadonlyObjectMap } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { DocumentModel, GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import { type Action, actionCreatorFactory } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { ActivityActions, type ActivityActionWithModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
+import { type Action, actionCreatorFactory } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import type {
 	ModelGraph,
 	Relationship as RelationshipServerApi
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { Change, ReadonlyObjectMap } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel, GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { Relationship } from "../../../relationship/relationship.js";
 import type {
 	DocRef,
 	ChangeLog,
@@ -56,9 +55,14 @@ import type {
 	DeepReadonly,
 	DocumentGraph
 } from "../../../documentGraph/core/index.js";
+import type { Relationship } from "../../../relationship/relationship.js";
 
 const acf = actionCreatorFactory("cdd");
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function initAndLoadCandidates(
 	payload: InitializeAndLoadCandidatesPayload
 ): ReturnType<typeof ActivityActions.loadData> {
@@ -69,13 +73,25 @@ initAndLoadCandidates.match = (action: UnknownAction): action is Action<Initiali
 	return ActivityActions.loadData.match(action) && "bindings" in action.payload && "modelGraph" in action.payload;
 };
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface InitializeAndLoadCandidatesPayload extends ActivityActionWithModelsInScenePayload {
 	readonly modelGraph: ModelGraph;
 	readonly bindings: Relationship.UiConfigurationBinding[];
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export const merge = acf<MergePayload>("MERGE");
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface MergePayload {
 	cdm: DocumentModel;
 	documentGraph: DeepReadonly<DocumentGraph>;
@@ -86,8 +102,16 @@ export interface MergePayload {
 	selectedLinkId?: string;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export const setSubActivityData = acf<SetSubActivityDataPayload>("SET_SUB_ACTIVITY_DATA");
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface SetSubActivityDataPayload extends ActivityActions.ActivityActionPayload {
 	readonly cdm: DocumentModel;
 	readonly rootDoc: DocRef;
@@ -98,8 +122,16 @@ export interface SetSubActivityDataPayload extends ActivityActions.ActivityActio
 
 //#region ===== Link =====
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export const addCddLink = acf<AddCddLinkPayload>("ADD_LINK");
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface AddCddLinkPayload {
 	readonly activityId: string;
 	readonly targetRole: string;
@@ -115,19 +147,34 @@ export interface AddCddLinkPayload {
 	readonly setDirty?: true;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export const removedCddLink = acf<RemoveCddLinkPayload>("REMOVE_LINK");
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface RemoveCddLinkPayload {
 	readonly activityId: string;
 	readonly linkRef: RelationshipServerApi.LinkRef;
 	readonly setDirty?: true;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export const replacedCddLink = acf<ReplaceCddLinkPayload>("REPLACE_LINK");
 
 /**
  * Atomic replace in one reduction: computations never observe the
  * removed-but-not-yet-added intermediate state.
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export interface ReplaceCddLinkPayload extends AddCddLinkPayload {
 	readonly removeLinkRef: RelationshipServerApi.LinkRef;
@@ -146,9 +193,16 @@ export interface ReplaceCddLinkPayload extends AddCddLinkPayload {
  * data graph. For the productive release, the changes should be used to only
  * change individual documents and links in the data graph. However, this is a
  * lot more difficult and only partly solved in CDD Timo's prototype.
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export const changeCddDocument = acf<ChangeCddDocumentPayload>("CHANGE_DOCUMENT");
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface ChangeCddDocumentPayload {
 	activityId: string;
 	document: object;
@@ -163,8 +217,16 @@ export interface ChangeCddDocumentPayload {
  * Action to save the changes in a CDM sub activity back into its parent
  * activity.
  */
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export const saveSubActivity = acf<SaveSubActivityPayload>("SAVE_SUB_ACTIVITY");
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface SaveSubActivityPayload {
 	activityId: string;
 	documentGraph: DeepReadonly<DocumentGraph>;

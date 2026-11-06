@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { pipe } from "../lenses/lensUtils.js";
 import { DocumentGraph, type Changelog } from "../../state.js";
 import { byIdLens, byDocRefLens, linkIdsByDocIdLens } from "../lenses/documentGraphLenses.js";
+import { pipe } from "../lenses/lensUtils.js";
 
 /** @internal */
 export function applySubDocumentGraphAdded(

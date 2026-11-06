@@ -32,8 +32,8 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { LegacyGeneratedDocumentModel } from "../../../../../../src/models/legacy-generated-document-model.js";
 import { analyzeGeneratedDocumentModel } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/generated-doc-analyzer.js";
+import type { LegacyGeneratedDocumentModel } from "../../../../../../src/models/legacy-generated-document-model.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

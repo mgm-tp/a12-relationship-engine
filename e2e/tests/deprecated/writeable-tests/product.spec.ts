@@ -48,7 +48,7 @@ test.describe("Product bindings", () => {
 
 	test.describe("Create a new product and link to a brand by using the Save button", () => {
 		test("The candidate and link list should be loaded properly (A12RE-178)", async ({ page }) => {
-			await page.getByRole("button", { name: "Add" }).click();
+			await page.getByRole("button", { name: "Add", exact: true }).click();
 			await expect(page.getByText("Please select variant")).toBeVisible();
 			await page.locator(`${Selector.MODAL_OVERLAY}`).getByText("Product").click();
 

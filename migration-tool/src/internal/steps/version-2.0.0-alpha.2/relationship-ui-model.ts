@@ -53,7 +53,7 @@ export namespace RelationshipUiModel {
 		readonly icon?: ButtonIcon;
 		readonly destructive?: boolean;
 		readonly primary?: boolean;
-		readonly labelHidden?: true;
+		readonly labelHidden?: boolean;
 		readonly confirmation?: ButtonConfirmation;
 		readonly styles?: ReadonlyArray<string>;
 		readonly annotations?: ReadonlyArray<Record<string, unknown>>;

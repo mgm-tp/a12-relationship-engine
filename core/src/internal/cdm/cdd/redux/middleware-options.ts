@@ -43,8 +43,10 @@ import type { MiddlewareOptions, FormEngineSelectors } from "@com.mgmtp.a12.form
  * the new document.
  * Please refer to the form-engine documentation
  * for more information about these parameters.
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
-
 export interface CdmMiddlewareOptions extends Pick<MiddlewareOptions, "kernelOptionsProvider"> {
 	readonly engineStateSelector?: FormEngineSelectors.EngineStateSelector;
 }

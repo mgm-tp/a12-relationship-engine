@@ -27,8 +27,8 @@ The Relationship Engine is registered alongside Form Engine and Overview Engine 
 Changelog as the single source of truth for changes::
 Every user-visible change, whether adding or removing a link, editing a link document, drafting a new child document, or editing a field on an existing Composed Document Model document, is recorded as an entry in an append-only changelog. The changelog is held in a dedicated data holder per activity. Selectors derive everything else (effective changes for save, drafting rows, lifecycle badges, link indicator counts) from this single log.
 
-Document Graph for Composed Document Model::
-Composed Document Model activities additionally maintain an immutable Document Graph: the tree of documents and links rooted at the Composed Document Model root. Each changelog entry is folded into a fresh Document Graph instance. Activities outside Composed Document Model do not have a Document Graph; their Relationship UI Models work directly against Overview Engine data holders, with the changelog tracking only link additions and deletions.
+Document Graph::
+All activities maintain an immutable Document Graph: the tree of documents and links reachable from the activity root. Each changelog entry is folded into a fresh Document Graph instance. Composed Document Model activities carry the full CDM tree including child documents and link documents. Non-CDM activities carry a simplified graph consisting of the root document and its direct links only.
 
 Standalone Relationship UI Model, not annotation::
 Relationship configuration lives in standalone A12 models, namely a Relationship UI Model per relationship UI (Dual Pane, Table List, or Dropdown), a Query Model per data fetch and (for pane-based Relationship UI Models) an Overview Model per pane. Components, queries and panes reference these models by name. The previous approach of stringified JSON inside Form Engine annotations is no longer used.
@@ -38,19 +38,19 @@ Relationship configuration lives in standalone A12 models, namely a Relationship
 The runtime decomposes into three layers:
 
 . *Application setup*, which registers the Relationship Engine artefacts next to those of Form Engine and Overview Engine. Each registration is additive.
-. *Redux store*, which holds the changelog, the optional Document Graph, the selected items and available items data holders (which are Overview Engine compatible), and the dropdown selection state. Selectors expose a stable read interface to the view layer.
-. *View layer*, a context-driven `ComponentMap` and `WidgetMap`. Default implementations of `DualPane`, `TableList`, `DropDownSelection`, the Overview Engine wrapper and supporting widgets ship with the package and can be replaced individually.
+. *Redux store*, which holds the changelog, the Document Graph, the selected items and available items data holders (which are Overview Engine compatible), and the dropdown selection state. Selectors expose a stable read interface to the view layer.
+. *View layer*, a context-driven `ComponentMap` and `WidgetMap`. Default implementations of `DualPane`, `TableList`, `DropDown`, the Overview Engine wrapper and supporting widgets ship with the package and can be replaced individually.
 
-The flow of a change through these layers is consistent: a UI event is observed by a middleware, the middleware (or a saga it kicks off) appends a changelog entry, the entry is folded into the Document Graph in Composed Document Model activities, and selectors recompute so React re-renders only the affected components. On save, a save handler reads the deduplicated effective changes from the changelog and routes them either as a merge into a parent activity's changelog or as a persist call to DataServices.
+The flow of a change through these layers is consistent: a UI event is observed by a middleware, the middleware (or a saga it kicks off) appends a changelog entry, the entry is folded into the Document Graph, and selectors recompute so React re-renders only the affected components. On save, a save handler reads the deduplicated effective changes from the changelog and routes them either as a merge into a parent activity's changelog or as a persist call to DataServices.
 
 == Changelog based state management
 
+// TODO: update architecture diagram image — verify it reflects that the Document Graph is present for both CDM and non-CDM activities
 .Architecture comparison: legacy dual-path implementation versus the new unified changelog pipeline. The legacy side is shown for reference; the new architecture collapses both CDM and non-CDM paths into a single Changelog and DocumentGraph.
 image::assets/images/new-architecture/architecture-overview.png[Unified changelog architecture diagram showing legacy dual-path versus new single pipeline]
 
 The same machinery serves both Composed Document Model and non-Composed Document Model activities. The differences are limited to:
 
-* whether a Document Graph data holder is present,
 * which changelog entry kinds can occur (activities outside Composed Document Model only ever produce link-add and link-delete entries; Composed Document Model activities additionally produce document-add, document-change, and the cached transient entries used by SCDM and sub-document-graph loading),
 * whether a child activity's changelog is seeded from a parent activity (a Composed Document Model feature for editing a drafting sub CDM tree).
 

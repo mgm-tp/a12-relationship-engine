@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { ModelNotFoundError } from "../model-not-found-error.js";
-import { isRelationshipModel } from "../model-accessors/type-guards.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
+import { isRelationshipModel } from "../model-accessors/type-guards.js";
+import { ModelNotFoundError } from "../model-not-found-error.js";
 
 import type { OverviewContext, OverviewStructureFinalRuM } from "./types.js";
 

@@ -70,6 +70,7 @@ type IndexedFormModelNode =
 
 /**
  * Builds an index for a given FormModel. Safe to call multiple times; no mutation of the original model.
+ * @internal
  */
 export function buildFormModelIndex(formModel: FormModel): FormModelIndex {
 	const byId: Record<string, IndexedFormModelNode> = {};
@@ -206,6 +207,7 @@ export function buildFormModelIndex(formModel: FormModel): FormModelIndex {
 
 /**
  * Convenience lookup by id. Returns undefined if not found.
+ * @internal
  */
 export function findFormElementById(formModel: FormModel, id: string): IndexedFormModelNode | undefined {
 	return buildFormModelIndex(formModel).byId[id];
@@ -214,6 +216,7 @@ export function findFormElementById(formModel: FormModel, id: string): IndexedFo
 /**
  * Resolves the form model path (as a ModelPath string) for the element identified by `elementId`.
  * Returns null when no matching element is found in the given form model.
+ * @internal
  */
 export function findFormModelElementPath(formModel: FormModel, elementId: string): string | null {
 	return buildFormModelIndex(formModel).pathById[elementId] ?? null;
@@ -223,6 +226,7 @@ export function findFormModelElementPath(formModel: FormModel, elementId: string
  * Finds a form element by relationship UI model reference.
  * Supports `CustomScreenElement.reference` (first) and annotation matches (fallback).
  * Returns the element or undefined if not found.
+ * @internal
  */
 export function findFormElementByUiModelId(
 	formModel: FormModel,

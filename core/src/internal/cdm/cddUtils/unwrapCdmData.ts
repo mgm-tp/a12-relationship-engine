@@ -32,9 +32,9 @@
 
 import type { DocumentModel, GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { assertObject } from "../../shared/assertion.js";
-import type { DeepReadonly } from "../../documentGraph/core/utilityTypes.js";
 import type { DocumentGraph } from "../../documentGraph/core/documentGraph.js";
+import type { DeepReadonly } from "../../documentGraph/core/utilityTypes.js";
+import { assertObject } from "../../shared/assertion.js";
 
 import type { CdmData } from "./cdmData.js";
 

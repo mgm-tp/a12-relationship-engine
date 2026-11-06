@@ -34,9 +34,6 @@
  * @module relationship
  */
 
-import { isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import { isOverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	Model,
 	type Activity,
@@ -46,19 +43,28 @@ import {
 	ActivitySelectors,
 	type ApplicationModel
 } from "@com.mgmtp.a12.client/client-core";
+import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import { isOverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
 import { assertCondition } from "../shared/assertion.js";
 import { InternalModelSelectors } from "../shared/selectors.js";
 
-import { Relationship } from "./relationship.js";
 import { BindingsSelectors } from "./bindings.js";
 import { TABLE_LIST, ComponentName, DEFAULT_PAGE_SIZE } from "./constants.js";
+import { Relationship } from "./relationship.js";
 
 /**
  * All relationship related selectors.
+ * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+ * @legacy
  */
 export namespace RelationshipSelectors {
-	/** Selects mutations for a given activity id, relationship, and source entry */
+	/**
+	 * Selects mutations for a given activity id, relationship, and source entry
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
+	 */
 	export function mutations(params: {
 		activityId: string;
 		relationship: string;
@@ -100,7 +106,11 @@ export namespace RelationshipSelectors {
 			);
 	}
 
-	/** Selects relationship instance for a given activity id and instance id. */
+	/**
+	 * Selects relationship instance for a given activity id and instance id.
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
+	 */
 	export function relationshipInstance(
 		activityId: string,
 		instanceId: string
@@ -148,7 +158,11 @@ export namespace RelationshipSelectors {
 		};
 	}
 
-	/** Selects the mutation data holder for a given activity id. */
+	/**
+	 * Selects the mutation data holder for a given activity id.
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
+	 */
 	export function mutationDataHolder(
 		activityId: string
 	): Selector<Activity.DataHolder<Relationship.Mutation[]> | undefined> {
@@ -165,7 +179,11 @@ export namespace RelationshipSelectors {
 		};
 	}
 
-	/** Selects the relationship candidate data holder for a given activity id and instance id. */
+	/**
+	 * Selects the relationship candidate data holder for a given activity id and instance id.
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
+	 */
 	export function candidateDataHolder(
 		activityId: string,
 		instanceId: string
@@ -183,7 +201,11 @@ export namespace RelationshipSelectors {
 		};
 	}
 
-	/** Selects the relationship link data holder for a given activity id and instance id. */
+	/**
+	 * Selects the relationship link data holder for a given activity id and instance id.
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
+	 */
 	export function linkDataHolder(
 		state: object,
 		activityId: string,
@@ -194,7 +216,11 @@ export namespace RelationshipSelectors {
 		return activity?.dataHolders?.find(Relationship.LinkDataHolder.isInstanceById(instanceId));
 	}
 
-	/** Selects all relationship link data holders for a given activity id. */
+	/**
+	 * Selects all relationship link data holders for a given activity id.
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
+	 */
 	export function linkDataHolders(state: object, activityId: string): Activity.DataHolder<Relationship.LinkInstance>[] {
 		const activity = ActivitySelectors.activityById(activityId)(state);
 
@@ -271,6 +297,8 @@ export namespace RelationshipSelectors {
 	/**
 	 * Selects an {@link Relationship.OverviewModels} bundle for candidates or links by a given
 	 * activity id and component configuration.
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
 	 */
 	export function overviewModels(config: {
 		readonly activityId: string;
@@ -330,6 +358,8 @@ export namespace RelationshipSelectors {
 	/**
 	 * Selects a {@link Relationship.FormModels} bundle for links by a given activity id and
 	 * component configuration.
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
 	 */
 	export function formModels(
 		componentConfig: Relationship.ComponentConfiguration
@@ -386,6 +416,10 @@ export namespace RelationshipSelectors {
 		return [...onEnter, ...onExit, ...cases.map(collectAllDirectives).flat()];
 	}
 
+	/**
+	 * @deprecated Use the new architecture's `ChangelogSelectors`, `LinkSelectors`, or `DocumentSelectors` instead.
+	 * @legacy
+	 */
 	export function relationshipBindings({
 		activityId
 	}: {

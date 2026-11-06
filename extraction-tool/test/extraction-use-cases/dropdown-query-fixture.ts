@@ -34,10 +34,10 @@ import { vi } from "vitest";
 
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
+import { FORM_MODEL_VERSION, DOCUMENT_MODEL_VERSION } from "../../src/internal/steps/RuM/extraction/constants.js";
 import { extractionTransform } from "../../src/internal/steps/RuM/extraction/index.js";
 import { loadFixtureModel, createFixtureContext } from "../internal/test-support/fixture-context-factory.js";
 import { buildModelIndex, type ModelIndex, type IndexedModel } from "../internal/test-support/model-index.js";
-import { FORM_MODEL_VERSION, DOCUMENT_MODEL_VERSION } from "../../src/internal/steps/RuM/extraction/constants.js";
 
 import { isRecord } from "./fixture-utils.js";
 

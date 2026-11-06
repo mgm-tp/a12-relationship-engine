@@ -32,13 +32,13 @@
 
 import { test, expect, describe } from "vitest";
 
-import type { Change, ChangeLog } from "../../../../../internal/documentGraph/core/index.js";
 import {
 	trim,
 	findMarker,
 	clearMarker,
 	newChangeLog
 } from "../../../../../internal/documentGraph/core/changeLog/changeLogImpl.js";
+import type { Change, ChangeLog } from "../../../../../internal/documentGraph/core/index.js";
 
 /**
  * Tests for changelog marker operations. Uses an utility function makeLog to

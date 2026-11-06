@@ -97,8 +97,8 @@ test.describe("Business Partner CDM", () => {
 		await page.getByRole("button", { name: "Edit", exact: true }).click(); //Edit/Add link to company location
 		await expect(page.locator(`${Selector.MODAL_OVERLAY}`)).toBeVisible();
 
-		// Left panel is labeled "Address Overview" (the candidate overview title), right is "Selected Elements"
-		const candidates = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Address Overview" }).last();
+		// Left panel is labeled "Available addresses" (the candidate overview title), right is "Selected Elements"
+		const candidates = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Available addresses" }).last();
 		await expect(candidates).toBeVisible();
 		const links = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Items" }).last();
 		await expect(links).toBeVisible();

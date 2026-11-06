@@ -30,8 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-export * from "./parent.js";
+export * from "./parentActivityContext.js";
 export * from "./changelog.js";
+export * from "./changes.js";
+export * from "./deletedLink.js";
 export * from "./drafting.js";
 export * from "./effectiveChanges.js";
 export * from "./lifecycle.js";
+export * from "./selectionState.js";
+export * from "./mergeableChanges.js";

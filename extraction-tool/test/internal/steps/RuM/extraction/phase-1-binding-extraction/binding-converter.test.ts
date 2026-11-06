@@ -34,11 +34,11 @@ import { it, expect, describe } from "vitest";
 
 import type { Header } from "@com.mgmtp.a12.base/base-model-api";
 
-import type { FormModel } from "../../../../../../src/models/form-model.js";
-import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
 import type { BindingModel } from "../../../../../../src/internal/steps/binding/binding-model.js";
-import type { PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
+import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
 import { convertLegacyBinding } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/binding-converter.js";
+import type { PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
+import type { FormModel } from "../../../../../../src/models/form-model.js";
 
 type BindingDetails = BindingModel["details"];
 

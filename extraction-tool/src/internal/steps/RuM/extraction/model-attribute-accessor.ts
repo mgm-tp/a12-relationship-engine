@@ -32,9 +32,9 @@
 
 import type { ModelAttributeAccessor } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import { LEGACY_BINDING_FORM_MODEL_VERSION } from "./versions.js";
 import { getHeader } from "./model-accessors/header-accessors.js";
 import { hasBindingAnnotation } from "./model-accessors/type-guards.js";
+import { LEGACY_BINDING_FORM_MODEL_VERSION } from "./versions.js";
 
 export const extractionModelAttributeAccessor: ModelAttributeAccessor = {
 	isTargetModel(model) {

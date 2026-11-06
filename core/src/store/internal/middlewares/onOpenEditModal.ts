@@ -35,10 +35,10 @@ import type { Middleware } from "redux";
 import { OverviewEngineActions } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import { Events as OverviewEvents } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import { Dialog } from "../state.js";
+import { RelationshipEngineEvents } from "../../../models/index.js";
 import { RelationshipEngineActions } from "../actions.js";
 import { UiStateSelectors } from "../selectors/uiState.js";
-import { RelationshipEngineEvents } from "../../../models/index.js";
+import { Dialog } from "../state.js";
 
 const EDIT_MODAL_SCOPE = "editModal" as const;
 

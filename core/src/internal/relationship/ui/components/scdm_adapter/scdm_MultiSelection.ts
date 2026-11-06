@@ -37,17 +37,17 @@
  */
 import { connect } from "react-redux";
 
+import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { OverviewEngineApi, OverviewEngineState } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import type { MultiSelectionProps } from "../api.js";
-import { RelationshipActions } from "../../../actions.js";
-import { RelationshipSelectors } from "../../../selectors.js";
 import { CddActions } from "../../../../cdm/cdd/redux/index.js";
-import { MultiSelectionWrapper } from "../adapter/MultiSelection.js";
+import { RelationshipActions } from "../../../actions.js";
 import type { Relationship as RelationshipClientApi } from "../../../relationship.js";
+import { RelationshipSelectors } from "../../../selectors.js";
+import { MultiSelectionWrapper } from "../adapter/MultiSelection.js";
+import type { MultiSelectionProps } from "../api.js";
 import { getFilterProps, getSortingProps, getCandidatePaginationProps } from "../util.js";
 
 import * as ScdmRelationshipUiAdapter from "./scdm_adapter.js";

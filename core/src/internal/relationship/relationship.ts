@@ -36,16 +36,16 @@
  */
 import deepEqual from "fast-deep-equal";
 
-import type { Model, Activity } from "@com.mgmtp.a12.client/client-core";
-import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
-import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import type { OverviewModel, OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { Model, Activity } from "@com.mgmtp.a12.client/client-core";
 import type {
 	RelationshipModel,
 	JsonRpc2ResponseError,
 	Relationship as RelationshipServerApi
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { OverviewModel, OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
 import { isRecord } from "../shared/utils.js";
 
@@ -55,8 +55,14 @@ const NativeError = Error;
 
 /**
  * Relationship specific typings.
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export namespace Relationship {
+	/**
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export type Mutation = LinkWithMutationMetadata;
 
 	/**
@@ -95,6 +101,8 @@ export namespace Relationship {
 	 * Copy of Data Services LinkWithDocument interface
 	 * but without `modelName` in linkDescriptor entities
 	 * and linkRef instead of linkRefResponse
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export interface LinkWithDocument {
 		readonly linkRef: RelationshipServerApi.LinkRef;
@@ -105,6 +113,8 @@ export namespace Relationship {
 	 * Copy of Data Services Candidate interface
 	 * but without `modelName` in linkDescriptor entities
 	 * and linkRef instead of linkRefResponse
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export interface Candidate {
 		readonly linkRef: RelationshipServerApi.LinkRef;
@@ -114,12 +124,18 @@ export namespace Relationship {
 	/**
 	 * Determines for a given model if it is a relationship model.
 	 * @param model The model to be checked
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export function isRelationshipModel(model: ModelAPI): model is RelationshipModel {
 		return model.header.modelType === "relationship";
 	}
 
-	/** Returns true if both descriptors are deep equal. */
+	/**
+	 * Returns true if both descriptors are deep equal.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export function isLinkDescriptorEqual(
 		linkDescriptor1: RelationshipServerApi.LinkDescriptor,
 		linkDescriptor2: RelationshipServerApi.LinkDescriptor
@@ -130,7 +146,11 @@ export namespace Relationship {
 		);
 	}
 
-	/** Returns true if both descriptors point to the same document for the given role. */
+	/**
+	 * Returns true if both descriptors point to the same document for the given role.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export function isLinkDescriptorEntityEqual(
 		role: string,
 		linkDescriptor1: RelationshipServerApi.LinkDescriptor,
@@ -143,7 +163,11 @@ export namespace Relationship {
 	}
 
 	export namespace MutationDataHolder {
-		/** Returns true if the given data holder holds mutation data. */
+		/**
+		 * Returns true if the given data holder holds mutation data.
+		 * @deprecated Use the new architecture instead.
+		 * @legacy
+		 */
 		export function isInstance(
 			dataHolder: Activity.DataHolder
 		): dataHolder is Activity.DataHolder<Relationship.Mutation[]> {
@@ -152,7 +176,11 @@ export namespace Relationship {
 	}
 
 	export namespace CandidateDataHolder {
-		/** Returns true if the given data holder holds candidate instance data. */
+		/**
+		 * Returns true if the given data holder holds candidate instance data.
+		 * @deprecated Use the new architecture instead.
+		 * @legacy
+		 */
 		export function isInstance(
 			dataHolder: Activity.DataHolder
 		): dataHolder is Activity.DataHolder<Relationship.CandidateInstance> {
@@ -176,7 +204,11 @@ export namespace Relationship {
 	}
 
 	export namespace LinkDataHolder {
-		/** Returns true if the given data holder holds link instance data. */
+		/**
+		 * Returns true if the given data holder holds link instance data.
+		 * @deprecated Use the new architecture instead.
+		 * @legacy
+		 */
 		export function isInstance(
 			dataHolder: Activity.DataHolder
 		): dataHolder is Activity.DataHolder<Relationship.LinkInstance> {
@@ -202,6 +234,8 @@ export namespace Relationship {
 	/**
 	 * Part of an {@link Relationship.Instance} responsible for link data.
 	 * It is managed in a separate data holder {@link Relationship.LinkDataHolder}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export interface LinkInstance {
 		/** Unique identifier for this instance */
@@ -224,6 +258,8 @@ export namespace Relationship {
 	/**
 	 * Part of an {@link Relationship.Instance} responsible for candidate data.
 	 * It is managed in a separate data holder {@link Relationship.CandidateDataHolder}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export interface CandidateInstance {
 		/** Unique identifier for this instance */
@@ -240,10 +276,18 @@ export namespace Relationship {
 		readonly candidatePagination: Pagination;
 	}
 
-	/** A data container collecting all information required to visualize a relationship between documents. */
+	/**
+	 * A data container collecting all information required to visualize a relationship between documents.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface Instance extends CandidateInstance, LinkInstance {}
 
-	/** Query information for list and candidates */
+	/**
+	 * Query information for list and candidates
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface Query {
 		/** Page information about the query */
 		readonly page: PageClause;
@@ -253,7 +297,11 @@ export namespace Relationship {
 		readonly sorts?: SortClause[];
 	}
 
-	/** Page information about the query */
+	/**
+	 * Page information about the query
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface PageClause {
 		/** Index of the first item needs to be fetched */
 		readonly offset?: number;
@@ -261,7 +309,11 @@ export namespace Relationship {
 		readonly limit?: number;
 	}
 
-	/** Filter information about the query */
+	/**
+	 * Filter information about the query
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface FilterClause {
 		/** Fulltext search string used to filter over all document fields */
 		readonly fulltext?: string;
@@ -269,7 +321,11 @@ export namespace Relationship {
 		readonly filters?: OverviewEngineApi.FilterMap;
 	}
 
-	/** Sorting information about the query */
+	/**
+	 * Sorting information about the query
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface SortClause {
 		/** The path to the field which shall be sorted */
 		readonly path: string;
@@ -281,7 +337,11 @@ export namespace Relationship {
 		readonly order: "ASC" | "DESC";
 	}
 
-	/** Data holder's complete pagination configuration */
+	/**
+	 * Data holder's complete pagination configuration
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface Pagination {
 		/** Number of the current page (zero-index) */
 		readonly pageNumber: number;
@@ -299,6 +359,8 @@ export namespace Relationship {
 	 * Relationship {@link Model#Binding} that describes the binding of elements to
 	 * the relationship data context. A common example for this is the binding
 	 * of a Form-Engine section to a dual pane.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type UiConfigurationBinding = Model.Binding<"relationship", UiConfiguration>;
 	export namespace UiConfigurationBinding {
@@ -308,13 +370,19 @@ export namespace Relationship {
 		 * @throws `Error` if the details of the binding is {@link Relationship#UiConfiguration}
 		 *         alike but the version in its meta information does not equal
 		 *         ` 1.0.0`.
+		 * @deprecated Use the new architecture instead.
+		 * @legacy
 		 */
 		export function isInstance(binding: Model.Binding): binding is UiConfigurationBinding {
 			return binding.type === "relationship" && UiConfiguration.isInstance(binding.details);
 		}
 	}
 
-	/** The configuration used to render the relationship UI */
+	/**
+	 * The configuration used to render the relationship UI
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface UiConfiguration {
 		/** Additional meta information for the ui model. */
 		readonly metaInformation: {
@@ -350,6 +418,8 @@ export namespace Relationship {
 		 *
 		 * @throws `Error` if the config is {@link Relationship#UiConfiguration} alike but the
 		 *         version in its meta information does not equal `1.0.0`.
+		 * @deprecated Use the new architecture instead.
+		 * @legacy
 		 */
 		export function isInstance(config: object): config is UiConfiguration {
 			const { name, relationshipName, targetRole, components, metaInformation }: Partial<UiConfiguration> = config;
@@ -377,7 +447,11 @@ export namespace Relationship {
 		}
 	}
 
-	/** Component configuration of a relationship {@link Relationship#UiConfiguration}. */
+	/**
+	 * Component configuration of a relationship {@link Relationship#UiConfiguration}.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface ComponentConfiguration {
 		/** Identifier of the configuration */
 		readonly id: string;
@@ -397,6 +471,8 @@ export namespace Relationship {
 
 	/**
 	 * Configuration of add/edit buttons next to relationship UI components.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export interface ModificationConfiguration {
 		/**
@@ -430,20 +506,32 @@ export namespace Relationship {
 		readonly activityDescriptor?: Activity.Descriptor;
 	}
 
-	/** Relationship related errors. */
+	/**
+	 * Relationship related errors.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export type UiConfigurationInstance = UiConfiguration & {
 		readonly id: string;
 	};
 
 	export namespace Error {
-		/** Error that was caused by the server. */
+		/**
+		 * Error that was caused by the server.
+		 * @deprecated Use the new architecture instead.
+		 * @legacy
+		 */
 		export interface ServerError extends Activity.Error.Base {
 			readonly errorCode: "RELATIONSHIP_SERVER_ERROR";
 			readonly errors: JsonRpc2ResponseError[];
 		}
 
 		export namespace ServerError {
-			/** Returns true if the given error is {@link Relationship.Error#ServerError} alike. */
+			/**
+			 * Returns true if the given error is {@link Relationship.Error#ServerError} alike.
+			 * @deprecated Use the new architecture instead.
+			 * @legacy
+			 */
 			export function isInstance(error: unknown): error is ServerError {
 				return isRecord(error) && error.errorCode === "RELATIONSHIP_SERVER_ERROR";
 			}
@@ -453,6 +541,8 @@ export namespace Relationship {
 	/**
 	 * Bundle of a overview model with the necessary document model and validator provider.
 	 * It can only be accessed when all models are loaded.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type OverviewModels =
 		| {
@@ -468,6 +558,8 @@ export namespace Relationship {
 	/**
 	 * Bundle of a form model with the necessary document model and validator provider.
 	 * It can only be accessed when all models are loaded.
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export type FormModels =
 		| {

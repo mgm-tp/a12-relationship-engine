@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { createPlatformServerModelLoader } from "@com.mgmtp.a12.client/client-core/modelLoader";
 import { ApplicationFactories, type ApplicationSetup, type ApplicationModel } from "@com.mgmtp.a12.client/client-core";
+import { createPlatformServerModelLoader } from "@com.mgmtp.a12.client/client-core/modelLoader";
 // tag::setup[]
 import {
 	cdmSagas,

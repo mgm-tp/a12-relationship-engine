@@ -32,8 +32,6 @@
 
 import { it, vi, expect, describe } from "vitest";
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
-import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 import {
 	migratePageSizes,
 	type OverviewDecorationLogger
@@ -43,6 +41,8 @@ import type {
 	OverviewDecorationState,
 	OverviewDecorationContext
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/types.js";
+import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 import { createOverviewModelFixture } from "./test-helpers.js";
 

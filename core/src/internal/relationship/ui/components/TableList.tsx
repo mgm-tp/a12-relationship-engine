@@ -39,13 +39,13 @@ import type React from "react";
 import { useState, useContext } from "react";
 
 import { AriaLevelContext } from "@com.mgmtp.a12.formengine/formengine-core";
-import { localizableFromModel } from "@com.mgmtp.a12.utils/utils-localization";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	OverviewTable,
 	OverviewEngine,
 	useOverviewEngineContext
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { localizableFromModel } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	Button,
 	addPrefix,
@@ -71,6 +71,10 @@ import { EditDialogVetoComponent } from "./EditDialogVetoComponent.js";
 import { ProgressIndicator as RelshProgressIndicator } from "./ProgressIndicator.js";
 import { normalizeCssLength, omitActionColumnWidth, type LocalizedLabelConfig } from "./util.js";
 
+/**
+ * @deprecated Use {@link TableListNG:function} from the new architecture instead.
+ * @legacy
+ */
 export interface TableListProps extends ListProps, ModelableEditDialogProps, Pick<EditDialogButtonProps, "editLabel"> {
 	readonly editComponent?: React.ComponentType<Record<string, unknown>>;
 	readonly editComponentProps?: Record<string, unknown>;
@@ -84,6 +88,10 @@ export interface TableListProps extends ListProps, ModelableEditDialogProps, Pic
 	readonly height?: string;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface ModelableEditDialogProps {
 	/**
 	 * CSS width applied to the edit dialog modal overlay container. Accepts any CSS length
@@ -103,6 +111,10 @@ export interface ModelableEditDialogProps {
 	readonly editDialogCloseButtonLabel?: LocalizedLabelConfig;
 }
 
+/**
+ * @deprecated Use {@link TableListNG:function} from the new architecture instead.
+ * @legacy
+ */
 export function LinkTableTemplate(props: TableListProps): React.ReactNode {
 	if (props.itemModels.loadingState !== "loaded") {
 		return <RelshProgressIndicator variant="bright" height={200} />;
@@ -192,6 +204,10 @@ function LinkTableFooter(props: TableListProps): React.ReactNode {
 	);
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface EditDialogButtonProps extends ModelableEditDialogProps {
 	readonly editComponent: React.ComponentType<Record<string, unknown>>;
 	readonly editComponentProps: Record<string, unknown>;

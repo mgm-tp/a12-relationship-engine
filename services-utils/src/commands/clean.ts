@@ -32,8 +32,8 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { inspect } from "node:util";
 import { fileURLToPath } from "node:url";
+import { inspect } from "node:util";
 
 import type { CommandModule } from "yargs";
 

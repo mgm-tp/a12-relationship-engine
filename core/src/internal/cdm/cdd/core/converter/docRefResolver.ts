@@ -38,11 +38,10 @@
 import type { DocumentDescriptor } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { DocumentUtils } from "../../../../shared/utils.js";
-import type { CddSlice } from "../../redux/dhReducersImpl.js";
-import { T_DOC_REF } from "../../../cdmCommons/cddTechnical.js";
-import { assertCondition } from "../../../../shared/assertion.js";
 import type { DocRef } from "../../../../documentGraph/core/index.js";
+import { assertCondition } from "../../../../shared/assertion.js";
+import { DocumentUtils } from "../../../../shared/utils.js";
+import { T_DOC_REF } from "../../../cdmCommons/cddTechnical.js";
 import { DOCUMENT_SERVICE } from "../../../cdmCommons/documentService.js";
 import { isRelationshipGroup } from "../../../cdmCommons/relationshipGroup.js";
 import {
@@ -51,6 +50,7 @@ import {
 	findModelElementByPath,
 	assertIsNonRepeatableGroup
 } from "../../../commons/modelUtils.js";
+import type { CddSlice } from "../../redux/dhReducersImpl.js";
 
 /**
  * @internal

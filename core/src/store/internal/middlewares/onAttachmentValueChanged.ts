@@ -32,20 +32,19 @@
 
 import type { Middleware, MiddlewareAPI } from "redux";
 
-import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { Model, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Attachment } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { Events, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
-import { Model, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
+import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { Changelog } from "../state.js";
-import { LinkSelectors } from "../selectors/link.js";
 import { RelationshipEngineActions } from "../actions.js";
-import { DocumentUtils } from "../utils/documentUtils.js";
 import { ChangelogSelectors } from "../selectors/changelog.js";
 import { DataHolderSelectors } from "../selectors/dataHolder.js";
-import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
-
-import { dispatchScdmIfCdm } from "./changeHelpers.js";
+import { DocumentSelectors } from "../selectors/document.js";
+import { LinkSelectors } from "../selectors/link.js";
+import type { Changelog } from "../state.js";
+import { DocumentUtils } from "../utils/documentUtils.js";
+import { dispatchScdmComputation } from "../utils/scdmComputation.js";
 
 /** @internal Middleware that captures attachment value changes into the changelog for CDM activities. */
 export const onAttachmentValueChangedMiddleware: Middleware = (store) => (next) => (action) => {
@@ -88,36 +87,30 @@ function handleAttachmentValueChange(
 	const { documentId, documentModelName, document } = docRefResult;
 
 	const updatedDoc = applyAttachmentToDoc(document, payload.path, payload.value, documentModelName, state);
-	const linkResult = LinkSelectors.findByDocRef(activityId, documentId)(state);
+	const linkRef = LinkSelectors.linkByLinkDocRef(activityId, documentId)(state);
 
-	if (linkResult) {
-		store.dispatch(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: {
-					kind: "linkDocChanged",
-					linkId: linkResult.linkId,
-					linkRef: linkResult.linkRef,
-					documentModelName,
-					linkDocument: updatedDoc
-				}
-			})
-		);
+	if (linkRef) {
+		const linkDocChanged: Changelog.LinkDocChanged = {
+			kind: "linkDocChanged",
+			linkId: linkRef.id,
+			linkRef,
+			documentModelName,
+			linkDocument: updatedDoc
+		};
+
+		store.dispatch(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkDocChanged }));
 	} else {
-		store.dispatch(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: {
-					kind: "docChanged",
-					docRef: documentId,
-					documentModelName,
-					document: updatedDoc
-				}
-			})
-		);
+		const docChanged: Changelog.DocChanged = {
+			kind: "docChanged",
+			docRef: documentId,
+			documentModelName,
+			document: updatedDoc
+		};
+
+		store.dispatch(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: docChanged }));
 	}
 
-	dispatchScdmIfCdm(activityId, state, store);
+	dispatchScdmComputation(activityId, state, store);
 }
 
 function handleMultiFileUpload(
@@ -140,36 +133,40 @@ function handleMultiFileUpload(
 		}
 
 		const { documentId, documentModelName } = docRefResult;
-		const currentDoc = DocumentGraphSelectors.documentByRef(activityId, documentId)(state);
+		const currentDoc = DocumentSelectors.document(activityId, documentId)(state);
 
 		if (!currentDoc) {
 			continue;
 		}
 
 		const updatedDoc = applyAttachmentToDoc(currentDoc, payload.path, itemAttachment, documentModelName, state);
-		const linkResult = LinkSelectors.findByDocRef(activityId, documentId)(state);
+		const linkRef = LinkSelectors.linkByLinkDocRef(activityId, documentId)(state);
 
-		if (linkResult) {
-			changes.push({
+		if (linkRef) {
+			const linkDocChanged: Changelog.LinkDocChanged = {
 				kind: "linkDocChanged",
-				linkId: linkResult.linkId,
-				linkRef: linkResult.linkRef,
+				linkId: linkRef.id,
+				linkRef,
 				documentModelName,
 				linkDocument: updatedDoc
-			});
+			};
+
+			changes.push(linkDocChanged);
 		} else {
-			changes.push({
+			const docChanged: Changelog.DocChanged = {
 				kind: "docChanged",
 				docRef: documentId,
 				documentModelName,
 				document: updatedDoc
-			});
+			};
+
+			changes.push(docChanged);
 		}
 	}
 
 	if (changes.length > 0) {
 		store.dispatch(RelationshipEngineActions.Commands.addChangeLogs({ activityId, changes }));
-		dispatchScdmIfCdm(activityId, state, store);
+		dispatchScdmComputation(activityId, state, store);
 	}
 
 	if (payload.toBeAdded.length > 0) {

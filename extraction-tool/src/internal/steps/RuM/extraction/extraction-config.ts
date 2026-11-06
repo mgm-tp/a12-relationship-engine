@@ -37,8 +37,8 @@ interface ExtractionUserConfig {
 	readonly "keep-models"?: boolean;
 }
 
-import { hasBindingAnnotation } from "./model-accessors/type-guards.js";
 import { getHeader, getModelReferences } from "./model-accessors/header-accessors.js";
+import { hasBindingAnnotation } from "./model-accessors/type-guards.js";
 
 /**
  * Determines whether the extraction step has already been applied to this model.

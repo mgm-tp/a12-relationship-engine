@@ -36,14 +36,6 @@
  */
 
 import {
-	withFormEngineView,
-	withFormModelSupport,
-	withConfiguredFormEngine,
-	type FormEngineSelectors,
-	withFormEngineDataHandlers,
-	withFormEngineDataReducers
-} from "@com.mgmtp.a12.formengine/formengine-core";
-import {
 	addCustomSagas,
 	addDataHandlers,
 	addDataReducers,
@@ -53,15 +45,23 @@ import {
 	type A12ApplicationConfig,
 	type ApplicationWithConfiguredFeature
 } from "@com.mgmtp.a12.client/client-core";
+import {
+	withFormEngineView,
+	withFormModelSupport,
+	withConfiguredFormEngine,
+	type FormEngineSelectors,
+	withFormEngineDataHandlers,
+	withFormEngineDataReducers
+} from "@com.mgmtp.a12.formengine/formengine-core";
 
-/* eslint-disable no-restricted-imports */
-import { RelationshipViews } from "../internal/relationship/views.js";
-import { RelationshipReducers } from "../internal/relationship/reducers.js";
+import { cddReducers, cddDataHolderReducerExtension } from "../internal/cdm/cdd/redux/index.js";
+import type { CdmMiddlewareOptions } from "../internal/cdm/cdd/redux/middleware-options.js";
+import { cdmSagas, createCdmMiddlewares, createCddDataProvider } from "../internal/cdm/index.js";
 import { dgReducerFactory } from "../internal/documentGraph/redux/index.js";
 import { RelationshipFactories } from "../internal/relationship/factories.js";
-import type { CdmMiddlewareOptions } from "../internal/cdm/cdd/redux/middleware-options.js";
-import { cddReducers, cddDataHolderReducerExtension } from "../internal/cdm/cdd/redux/index.js";
-import { cdmSagas, createCdmMiddlewares, createCddDataProvider } from "../internal/cdm/index.js";
+import { RelationshipReducers } from "../internal/relationship/reducers.js";
+/* eslint-disable no-restricted-imports */
+import { RelationshipViews } from "../internal/relationship/views.js";
 import {
 	type RequestSelectorMap,
 	DefaultRequestSelectorMap
@@ -80,7 +80,8 @@ declare module "@com.mgmtp.a12.client/client-core" {
 }
 /**
  * Configuration options for the Relationship Engine.
- * @legacy Use {@link RelationshipEngineFactories} with the new composable `withRelationshipEngine` instead.
+ * @deprecated Use {@link RelationshipEngineFactories} with the new composable `withRelationshipEngine` instead.
+ * @legacy
  */ type RelationshipEngineOptions = {
 	/** Custom request selector map for relationship and CDD data loading */
 	readonly requestSelectorMap?: RequestSelectorMap;
@@ -91,7 +92,8 @@ declare module "@com.mgmtp.a12.client/client-core" {
 /**
  * Type representing configured relationship engine features.
  * Ensures mutual exclusivity with other engine configurations.
- * @legacy Use the new `withRelationshipEngine` composable instead.
+ * @deprecated Use the new `withRelationshipEngine` composable instead.
+ * @legacy
  */
 type RelationshipEngineConfigured = {
 	readonly relationshipEngine?: never;
@@ -101,7 +103,8 @@ type RelationshipEngineConfigured = {
 
 /**
  * Application configuration type with relationship engine features configured.
- * @legacy Use the new `withRelationshipEngine` composable instead.
+ * @deprecated Use the new `withRelationshipEngine` composable instead.
+ * @legacy
  */
 export type ApplicationWithRelationshipEngineConfig = RequireFeatures<
 	A12ApplicationConfig & { configured: { overviewEngine: true } },
@@ -116,8 +119,8 @@ export type ApplicationWithRelationshipEngineConfig = RequireFeatures<
  *
  * @param cfg - Application configuration object
  * @returns Enhanced application configuration with relationship engine data handlers
- * @legacy Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
- * @experimental
+ * @deprecated Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
+ * @legacy
  */
 export const withRelationshipEngineDataHandlers = <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => {
 	const requestSelectorMap = cfg.relationshipEngine?.requestSelectorMap ?? DefaultRequestSelectorMap;
@@ -126,7 +129,7 @@ export const withRelationshipEngineDataHandlers = <T extends ApplicationWithRela
 		createCddDataProvider({ requestSelectorMap })
 	];
 
-	return addDataHandlers<T>(...handlers)(cfg);
+	return addDataHandlers(...handlers)(cfg);
 };
 
 /**
@@ -138,8 +141,8 @@ export const withRelationshipEngineDataHandlers = <T extends ApplicationWithRela
  *
  * @param cfg - Application configuration object
  * @returns Enhanced application configuration with relationship engine data reducers
- * @legacy Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
- * @experimental
+ * @deprecated Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
+ * @legacy
  */
 export const withRelationshipEngineDataReducers = <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => {
 	const reducers = [
@@ -148,7 +151,7 @@ export const withRelationshipEngineDataReducers = <T extends ApplicationWithRela
 		...cddReducers
 	];
 
-	return addDataReducers<T>(...reducers)(cfg);
+	return addDataReducers(...reducers)(cfg);
 };
 
 /**
@@ -157,11 +160,11 @@ export const withRelationshipEngineDataReducers = <T extends ApplicationWithRela
  *
  * @param cfg - Application configuration object
  * @returns Enhanced application configuration with relationship engine middlewares
- * @legacy Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
- * @experimental
+ * @deprecated Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
+ * @legacy
  */
 export const withRelationshipEngineMiddlewares = <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => {
-	return addAdditionalMiddlewares<T>(
+	return addAdditionalMiddlewares(
 		...createCdmMiddlewares({
 			kernelOptionsProvider: cfg.formEngine?.middlewares?.kernelOptionsProvider,
 			engineStateSelector: cfg.relationshipEngine?.engineStateSelector
@@ -177,11 +180,11 @@ export const withRelationshipEngineMiddlewares = <T extends ApplicationWithRelat
  *
  * @param cfg - Application configuration object
  * @returns Enhanced application configuration with relationship engine sagas
- * @legacy Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
- * @experimental
+ * @deprecated Use the new `withRelationshipEngine` composable backed by {@link RelationshipEngineFactories} instead.
+ * @legacy
  */
 export const withRelationshipEngineSagas = <T extends ApplicationWithRelationshipEngineConfig>(cfg: T) => {
-	return addCustomSagas<T>(
+	return addCustomSagas(
 		...RelationshipFactories.createSagas({ dataHandlers: cfg.config.dataHandlers ?? [] }),
 		...cdmSagas(cfg.formEngine?.sagas)
 	)(cfg);
@@ -223,10 +226,10 @@ export const withRelationshipEngineSagas = <T extends ApplicationWithRelationshi
  * );
  * ```
  *
- * @legacy Use `withFormEngine` + `withRelationshipEngine` (new architecture) instead.
+ * @deprecated Use `withFormEngine` + `withRelationshipEngine` (new architecture) instead.
  * This composable bundles old CDM-based RE with Form Engine, which is incompatible with standalone `withFormEngine`.
  * The new `withRelationshipEngine` layers cleanly on top of `withFormEngine` without conflicts.
- * @experimental
+ * @legacy
  */
 export const withRelationshipFormEngine = <T extends ApplicationWithRelationshipEngineConfig>(
 	cfg: T

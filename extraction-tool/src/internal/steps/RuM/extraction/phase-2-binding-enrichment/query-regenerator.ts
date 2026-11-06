@@ -32,8 +32,8 @@
 
 import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
-import { QUERY_MODEL_VERSION } from "../constants.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
+import { QUERY_MODEL_VERSION } from "../constants.js";
 import { isQueryModel, isRelationshipModel } from "../model-accessors/type-guards.js";
 
 import type { BindingResult, EnrichmentContext, QueryRegeneratorResult } from "./types.js";

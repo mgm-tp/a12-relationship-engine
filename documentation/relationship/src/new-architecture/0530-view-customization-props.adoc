@@ -1,0 +1,183 @@
+////
+SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+Copyright (c) 2012-2026 mgm technology partners GmbH
+Dual License
+This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
+1. Open-Source License - EUPL v1.2
+You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
+2. Commercial License
+Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
+
+Please contact a12-license@mgm-tp.com for more information.
+
+You must select and comply with exactly one of the above license options.
+
+Warranty Disclaimer (applies to either option)
+THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+////
+[#_view_customization_patterns]
+= View Customization Patterns and Props Reference
+
+This document complements <<_view_customization,View Customization>>, which covers `ComponentMap` mechanics, `WidgetMap` integration, and the readonly gate. The focus here is on the component props contract for `TableListNG`, `DualPaneNG`, and `DropDownNG`; how to read Redux state via selectors in custom components; and practical patterns for wrapping default components versus replacing them entirely.
+
+== Component Props Reference
+
+The three primary Relationship Engine view components accept a standard set of optional props for customization. While the full type signatures are documented in the link:../assets/generated/typedoc/index.html[TypeDoc reference], the following summary covers the key props most customizations will use:
+
+=== TableListNG Props
+
+`TableListNG` renders a single-pane list with inline add, edit, and delete actions.
+
+uiModel:: The UI model instance describing the list's structure, binding target role and relationship name. Required.
+activityId:: The owning activity ID. Required; used for selector scoping and dialog state management.
+readonly:: Optional boolean gate (`@experimental`). When true, rows become non-interactive and row actions are disabled. Defaults to false. See <<_readonly_and_row_styling_interaction,Readonly and Row Styling Interaction>> for merge semantics.
+rowStyling:: Optional callback (`RowStyleGetter<JSONDocument>`) that returns custom styles per row. Applied uniformly with internal merge precedence (see <<_row_styling,Row styling>> in <<_view_customization,View Customization>>).
+rowActionStyling:: Optional callback to customize row action button state per row. Merged the same way as `rowStyling`.
+uiId:: Optional unique identifier for this component instance, used to scope dropdown and dialog state in CDM repeats.
+
+=== DualPaneNG Props
+
+`DualPaneNG` renders a two-pane selection UI with available items on one side and selected items on the other.
+
+uiModel:: The UI model instance. Required.
+activityId:: The owning activity ID. Required.
+readonly:: Optional boolean gate (`@experimental`). When true, move buttons and row actions are disabled. Defaults to false.
+rowStyling:: Optional callback applied uniformly to both panes. Merged with internal styling per <<_row_styling,Row styling>>.
+rowActionStyling:: Optional callback for row action styling in both panes.
+uiId:: Optional instance identifier for scoping in CDM repeats.
+
+=== DropDownNG Props
+
+`DropDownNG` renders an autocomplete-style single-select dropdown, typically used in modal link-edit forms.
+
+uiModel:: The UI model instance. Required.
+activityId:: The owning activity ID. Required.
+readonly:: Optional boolean gate. When true, the text input, search, and Add/Edit document buttons are disabled. Defaults to false.
+
+For detailed signatures and additional optional props, refer to the link:../assets/generated/typedoc/index.html[TypeDoc reference].
+
+== Reading State via Selectors
+
+Redux selectors provide read-only access to the Relationship Engine state without side effects. Custom components can use selectors to read changelog, link, document, and UI state for rendering conditional UI or analytics.
+
+The following example shows a custom footer component reading the lifecycle state of links in a relationship. This pattern is taken directly from the showcase's `ChangelogBadgePanel` component, which renders one badge per link target, color-coded by lifecycle state (added, removed, or withdrawn):
+
+[source,typescript]
+----
+import { useSelector } from "react-redux";
+import { ChangelogSelectors } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
+
+function MyChangelogFooter({
+  activityId,
+  uiModel
+}: { activityId: string; uiModel: any }): React.ReactNode {
+  const { relationshipName, targetRole } = uiModel.content;
+
+  // Read lifecycle state for all links in this relationship + role
+  const lifecycle = useSelector(
+    ChangelogSelectors.lifecycleStatesByDoc(activityId, undefined, relationshipName, targetRole)
+  );
+
+  // Render badges or counts based on lifecycle state
+  const addedCount = lifecycle.added.size;
+  const removedCount = lifecycle.removed.size;
+  const withdrawnCount = lifecycle.withdrawn.size;
+
+  return (
+    <div>
+      <span>Added: {addedCount}</span>
+      <span>Removed: {removedCount}</span>
+      <span>Withdrawn: {withdrawnCount}</span>
+    </div>
+  );
+}
+----
+
+To scope this query to a specific source document (in Composed Document Model repeats), pass `sourceDocRef` as the selector's second parameter:
+
+[source,typescript]
+----
+const lifecycle = useSelector(
+  ChangelogSelectors.lifecycleStatesByDoc(
+    activityId,
+    sourceDocRef,  // Scopes to this document's links only
+    relationshipName,
+    targetRole
+  )
+);
+----
+
+For more selector namespaces (`LinkSelectors`, `DocumentSelectors`, `UiStateSelectors`, `DropdownSelectors`, `ModelSelectors`) and their available methods, see <<_redux_selectors,Redux Selectors>>.
+
+== Wrapping vs. Replacing Components
+
+When customizing a Relationship Engine component, you have two strategies: *wrap* the default implementation to add behavior, or *replace* it entirely with a custom implementation.
+
+=== Wrapping: Add behavior without reimplementing
+
+Wrapping is the lighter-weight approach. Create a wrapper component that renders the default component and adds custom UI or side effects around it. This preserves all built-in behavior (readonly gate, inherited-row protocol, lifecycle styling) while layering on custom features.
+
+The showcase's `CustomizationFormEngine` demonstrates this pattern. Both `StyledTableList` and `StyledDualPane` wrap the default components, apply a shared row-styling hook, and include a custom footer panel:
+
+[source,typescript]
+----
+function StyledTableList(props: TableListNG.Props): React.ReactNode {
+  const rowStyling = useLocationRowStyling();
+
+  return (
+    <>
+      <TableListNG {...props} rowStyling={rowStyling} />
+      <CustomizationFooter {...props} />
+    </>
+  );
+}
+
+function CustomizationFooter({ activityId, uiModel }: TableListNG.Props | DualPaneNG.Props): React.ReactNode {
+  const activity = useSelector(ActivitySelectors.activityById(activityId));
+  const sourceDocRef = activity?.descriptor.instance ?? "";
+  const { relationshipName, targetRole } = uiModel.content;
+
+  // Render custom footer UI, reading selectors independently
+  return (
+    <div>
+      <ChangelogBadgePanel activityId={activityId} relationshipName={relationshipName} targetRole={targetRole} />
+      <QuickAddLocationButton activityId={activityId} sourceDocRef={sourceDocRef} />
+    </div>
+  );
+}
+----
+
+Wrapping is recommended when you need to:
+- Add a footer, header, or sidebar to the component
+- Apply row styling without changing behavior
+- Read additional state (selectors) for conditional rendering
+- Attach analytics or logging without reimplementing the component
+
+=== Replacing: Full custom implementation
+
+Replacing means building a custom component from scratch with no reuse of the default. This is heavier-weight but offers complete control over rendering and behavior.
+
+Replacing is appropriate when you need to:
+- Change the layout fundamentally (e.g., from list to grid)
+- Implement entirely different interaction patterns
+- Integrate with a third-party UI library that conflicts with the default
+
+To replace, provide your custom component in the `ComponentMap` via `RelationshipEngineFactories.createFormModelMap({ componentMap })`, just as you would for a wrap. The factory merges your entry onto the defaults, so you only need to specify the entries you override.
+
+[IMPORTANT]
+====
+If you replace a component entirely, you become responsible for handling all the built-in behavior: the readonly gate, inherited-row action hiding, lifecycle styling merge precedence, and source document identity scoping for selectors. Wrapping avoids this burden by delegating to the default implementation.
+====
+
+== Readonly and Row Styling Interaction
+
+The `readonly` prop on `TableListNG` and `DualPaneNG` acts as an outermost gate on row styling and row actions. When `readonly` is true, the merge precedence rules described in <<_row_styling,Row styling>> are still enforced, but all row action states (except hidden) are forced `disabled: true`, and the `interactive` property on `RowStyles` is forced `false`.
+
+In practical terms:
+- A row with `rowStyling` getter returning `{ className: "active" }` still gets that class, but it becomes non-interactive and unclickable.
+- A row action with state `{ disabled: false }` in the getter is forced to `{ disabled: true }` by the readonly gate, preserving lifecycle toggles like `RESTORE_LINK` and `DELETE_LINK` that are always marked `hidden` when not applicable.
+- The consumer's getter cannot re-enable disabled actions or make rows interactive while `readonly` is true.
+
+This design prevents accidental interaction while maintaining the visual consistency of the readonly state. If your custom component needs conditional styling based on readonly, you can inspect `props.readonly` in your wrapper and apply additional styles or logic accordingly.
+
+For detailed merge semantics, see <<_row_styling,Row styling>> and <<_readonly_while_a_child_activity_is_open,Readonly while a child Activity is open>> in <<_view_customization,View Customization>>.

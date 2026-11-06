@@ -30,7 +30,6 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
 import { Query } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
@@ -38,6 +37,7 @@ import {
 	type OverviewModel,
 	FieldBasedFiltering
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
 
 import type { Relationship } from "../relationship/index.js";
 
@@ -49,7 +49,7 @@ const EMPTY_OVERVIEW_MODEL: OverviewModel = {} as unknown as OverviewModel;
 export function createFilterOperand(
 	linkQuery: Relationship.Query,
 	documentModel: DocumentModel,
-	locale: Locale
+	_locale: Locale
 ): Query.Operator | undefined {
 	const filters = FieldBasedFiltering.toOperators(linkQuery.filter?.filters ?? {}, {
 		overviewModel: EMPTY_OVERVIEW_MODEL,

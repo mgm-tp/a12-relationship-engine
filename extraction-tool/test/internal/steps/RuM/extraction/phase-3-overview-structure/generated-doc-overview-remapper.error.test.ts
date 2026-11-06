@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import { DOCUMENT_MODEL_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
 import { OVERVIEW_MODEL_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
 import type { ModelNotFoundError } from "../../../../../../src/internal/steps/RuM/extraction/model-not-found-error.js";
-import type { OverviewContext } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
 import { remapOverviewWithGeneratedDoc } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/generated-doc-overview-remapper.js";
+import type { OverviewContext } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 function createOverview(id: string, documentId: string): OverviewModel {
 	return {

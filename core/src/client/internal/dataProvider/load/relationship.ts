@@ -32,25 +32,17 @@
 
 import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
-import { type Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import type { Activity } from "@com.mgmtp.a12.client/client-core";
 
+import { DocumentSelectors } from "../../../../store/index.js";
 import { SourceEntitySelectors } from "../../../../store/index.js";
-import { DocumentGraphSelectors } from "../../../../store/index.js";
 import { RelationshipEngineActions } from "../../../../store/index.js";
 import { RelationshipEngineDataHolder } from "../../../../store/index.js";
 import type { SourceEntityHolder, SourceEntityUpdate } from "../../../../store/index.js";
 
 /**
- * Pre-processes data holders by resolving source entity docRefs.
- *
- * For overview data holders (selected and available items) and dropdown selection data holders,
- * this function:
- * 1. Resolves the document graph snapshot (from store).
- * 2. Resolves the source entity docRef for each dataHolder using the document graph.
- * 3. Dispatches source entity updates to the store.
- * 4. Returns the full list of data holders with updated holders substituted.
- *
- * Non-overview / non-dropdown data holders are passed through unchanged.
+ * Resolves and dispatches source entity docRefs for overview and dropdown-selection data holders
+ * (returns them with updates substituted); other data holders pass through unchanged.
  */
 export function* prepareOverviewDataHolders(
 	activityId: string,
@@ -63,10 +55,7 @@ export function* prepareOverviewDataHolders(
 		return dataHolders;
 	}
 
-	const rootDocRef = yield* select(DocumentGraphSelectors.rootDocRef(activityId));
-	const activityInstanceDocRef = yield* select(
-		ActivitySelectors.activityPropById(activityId, (activity) => activity?.descriptor.instance)
-	);
+	const rootDocRef = yield* select(DocumentSelectors.rootDocRef(activityId));
 
 	// Resolve source entities for all holders that have sourceEntity
 	const allHolders: SourceEntityHolder[] = [...overviewDataHolders, ...dropdownDataHolders];
@@ -74,8 +63,7 @@ export function* prepareOverviewDataHolders(
 	const { preparedDataHolders: preparedHolders, sourceEntityUpdates } = yield* call(prepareSourceEntities, {
 		activityId,
 		dataHolders: allHolders,
-		rootDocRef: rootDocRef ?? undefined,
-		activityInstanceDocRef: activityInstanceDocRef ?? undefined
+		rootDocRef: rootDocRef ?? undefined
 	});
 
 	if (sourceEntityUpdates.length > 0) {
@@ -109,7 +97,6 @@ interface PrepareSourceEntitiesParams {
 	readonly activityId: string;
 	readonly dataHolders: SourceEntityHolder[];
 	readonly rootDocRef?: string;
-	readonly activityInstanceDocRef?: string;
 }
 
 interface PrepareSourceEntitiesResult {
@@ -118,13 +105,13 @@ interface PrepareSourceEntitiesResult {
 }
 
 function* prepareSourceEntities(params: PrepareSourceEntitiesParams): SagaGenerator<PrepareSourceEntitiesResult> {
-	const { activityId, dataHolders, rootDocRef, activityInstanceDocRef } = params;
+	const { activityId, dataHolders, rootDocRef } = params;
 
 	const preparedDataHolders: SourceEntityHolder[] = [];
 	const updates: SourceEntityUpdate[] = [];
 
 	for (const dataHolder of dataHolders) {
-		const fallbackDocRef = dataHolder.slices.sourceEntity.docRef ?? rootDocRef ?? activityInstanceDocRef ?? undefined;
+		const fallbackDocRef = dataHolder.slices.sourceEntity.docRef ?? rootDocRef ?? undefined;
 		const resolvedDocRef = yield* select(SourceEntitySelectors.resolvedDocRef(activityId, dataHolder, fallbackDocRef));
 
 		if (resolvedDocRef && dataHolder.slices.sourceEntity.docRef !== resolvedDocRef) {

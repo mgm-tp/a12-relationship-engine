@@ -34,27 +34,27 @@ import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
-import { FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import type { Changelog } from "../../../../store/index.js";
-import { ChangelogSelectors } from "../../../../store/index.js";
-import { RelationshipEngineActions } from "../../../../store/index.js";
-import { isDraftingDocRef, nextDraftingDocRef } from "../../../../store/index.js";
-import { ModelSelectors, DocumentGraphSelectors } from "../../../../store/index.js";
+import {
+	ChangelogSelectors,
+	Changelog,
+	DocumentGraph,
+	DocumentSelectors,
+	RelationshipEngineActions,
+	isDraftingDocRef,
+	nextDraftingDocRef
+} from "../../../../store/index.js";
 
-import type { SaveState } from "./types.js";
 import { finalizeSave } from "./finalizeSave.js";
+import { isLinkChange, type LinkChange } from "./linkChange.js";
+import { resolvePreviouslyMergedDocRef } from "./resolvePreviouslyMergedDocRef.js";
+import type { SaveState } from "./types.js";
 
 /**
- * Handles the "merge" save case: the child activity's effective changes are merged
- * into the parent activity's changelog, then the child's changelog is cleared.
+ * Handles the "merge" save case: merges the child activity's effective changes into the
+ * parent activity's changelog, then clears the child's changelog.
  *
- * For create flows (drafting `descriptor.instance`): a unique docRef is generated to replace the
- * drafting placeholder in the child's effective changes (avoiding collisions when multiple children
- * merge into the same parent). A fat `docAdded` replaces the original `docAdded` + `docChanged`
- * sequence. The inherited `linkAdded` from init carries the link — no synthesis is needed here.
- *
- * For edit flows: the full changelog sequence is forwarded (excluding root CDM document changes).
+ * @see buildMergeChanges
  */
 export function* handleMergeSave(
 	params: DataProvider.SaveConfig,
@@ -75,68 +75,136 @@ export function* handleMergeSave(
 /**
  * Builds the changelog entries to merge from the child activity into the parent.
  *
- * For create flows (drafting `descriptor.instance`): selects the latest fully-populated document
- * and produces a single fat `docAdded` (replacing the original `docAdded` + `docChanged` sequence),
- * then remaps all drafting docRef occurrences to a unique drafting ref to avoid collisions when
- * multiple children merge into the same parent.
- * The inherited `linkAdded` injected at init already carries the correct link — no synthesis needed.
+ * The child's drafting docRef may be the shared `NEW_INSTANCE_IDENTIFIER` constant rather than a
+ * counter-assigned value; the remap below assigns a fresh one so sibling merges never collide.
  *
- * For edit flows: the changes are forwarded unchanged.
+ * @see buildCondensedChanges
+ * @see resolvePreviouslyMergedDocRef
+ * @internal
  */
-function* buildMergeChanges(saveState: Extract<SaveState, { kind: "merge" }>): SagaGenerator<Changelog.Change[]> {
+export function* buildMergeChanges(
+	saveState: Extract<SaveState, { kind: "merge" }>
+): SagaGenerator<Changelog.Change[]> {
+	const parentContext = yield* select(ChangelogSelectors.parentActivityContext(saveState.activityId));
+	const parentRootDocRef = parentContext?.rootDocRef;
+	const parentDocumentGraph = parentContext?.documentGraph;
+	const fullChangelog = yield* select(ChangelogSelectors.changelog(saveState.activityId));
+	const inheritedSentinelLinkIds = parentRootDocRef
+		? collectInheritedSentinelLinkIds(fullChangelog?.changes ?? [])
+		: new Set<string>();
+
 	const activity = yield* select(ActivitySelectors.activityById(saveState.activityId));
 	const descriptor = activity?.descriptor;
+	const draftingDocRef =
+		descriptor?.instance && isDraftingDocRef(descriptor.instance) ? descriptor.instance : undefined;
 
-	if (!descriptor?.instance || !isDraftingDocRef(descriptor.instance)) {
-		return saveState.changes;
+	if (!descriptor || !draftingDocRef) {
+		return restoreParentRootDocRefs(saveState.changes, parentRootDocRef, parentDocumentGraph, inheritedSentinelLinkIds);
 	}
 
-	const draftingDocRef = descriptor.instance;
 	const documentModelName = descriptor.model;
 
 	if (!documentModelName) {
 		throw new Error(`Model descriptor is required for drafting docRef saves (activity ${saveState.activityId})`);
 	}
 
-	const parentChangelog = yield* select(ChangelogSelectors.changelog(saveState.parentActivityId));
-	const uniqueDocRef = nextDraftingDocRef(documentModelName, parentChangelog);
+	const uniqueDocRef =
+		resolvePreviouslyMergedDocRef({
+			descriptor,
+			draftingDocRef,
+			changes: saveState.changes,
+			activityChangelogChanges: fullChangelog?.changes ?? [],
+			parentDocumentGraph,
+			parentRootDocRef
+		}) ?? nextDraftingDocRef(documentModelName);
 	const latestDocument = yield* selectLatestDocument(saveState.activityId, draftingDocRef);
 	const condensedChanges = buildCondensedChanges(saveState.changes, draftingDocRef, latestDocument, documentModelName);
 	const withInstanceRemap = remapDocRefs(condensedChanges, draftingDocRef, uniqueDocRef);
 
-	return withInstanceRemap;
+	return restoreParentRootDocRefs(withInstanceRemap, parentRootDocRef, parentDocumentGraph, inheritedSentinelLinkIds);
+}
+
+function collectInheritedSentinelLinkIds(changes: readonly Changelog.Change[]): ReadonlySet<string> {
+	const linkIds = new Set<string>();
+
+	for (const change of changes) {
+		if (isLinkChange(change) && change.inherited && referencesRootDocRef(change)) {
+			linkIds.add(change.linkId);
+		}
+	}
+
+	return linkIds;
+}
+
+function referencesRootDocRef(change: LinkChange): boolean {
+	return change.linkRef.linkDescriptor.entities.some((e) => e.docRef === DocumentGraph.ROOT_DOC_REF);
+}
+
+// Must run after the drafting remap: the parent root can itself be NEW_INSTANCE_IDENTIFIER.
+function restoreParentRootDocRefs(
+	changes: readonly Changelog.Change[],
+	parentRootDocRef: string | undefined,
+	parentDocumentGraph: DocumentGraph | undefined,
+	inheritedSentinelLinkIds: ReadonlySet<string>
+): Changelog.Change[] {
+	if (!parentRootDocRef) {
+		return [...changes];
+	}
+
+	function qualifiesForRootRestore(linkId: string): boolean {
+		return (
+			inheritedSentinelLinkIds.has(linkId) ||
+			(parentDocumentGraph?.links.byId[linkId]?.linkRef.linkDescriptor.entities.some(
+				(e) => e.docRef === parentRootDocRef
+			) ??
+				false)
+		);
+	}
+
+	return changes.map((change) =>
+		isLinkChange(change) && qualifiesForRootRestore(change.linkId)
+			? remapLinkEntityDocRef(change, DocumentGraph.ROOT_DOC_REF, parentRootDocRef)
+			: change
+	);
+}
+
+function remapLinkEntityDocRef<T extends LinkChange>(change: T, fromDocRef: string, toDocRef: string): T {
+	const entities = change.linkRef.linkDescriptor.entities;
+	const needsRemap = entities.some((e) => e.docRef === fromDocRef);
+
+	if (!needsRemap) {
+		return change;
+	}
+
+	return {
+		...change,
+		linkRef: {
+			...change.linkRef,
+			linkDescriptor: {
+				...change.linkRef.linkDescriptor,
+				entities: entities.map((e) => (e.docRef === fromDocRef ? { ...e, docRef: toDocRef } : e))
+			}
+		}
+	};
 }
 
 /**
- * Selects the latest document for the new entity from the child activity's state.
+ * Selects the latest document for the new entity from the child activity's DocumentGraph state.
  */
 function* selectLatestDocument(activityId: string, draftingDocRef: string): SagaGenerator<object> {
-	if (yield* select(ModelSelectors.isCdmActivity(activityId))) {
-		const document = yield* select(DocumentGraphSelectors.documentByRef(activityId, draftingDocRef));
-
-		if (!document) {
-			throw new Error(
-				`CDM document missing from DocumentGraph for docRef "${draftingDocRef}" (activity ${activityId})`
-			);
-		}
-
-		return document;
-	}
-
-	const engineState = yield* select(FormEngineSelectors.engineState(activityId));
-	const document = engineState?.data?.document;
+	const document = yield* select(DocumentSelectors.document(activityId, draftingDocRef));
 
 	if (!document) {
-		throw new Error(`No document in FormEngine state for activity ${activityId} — FormEngine invariant violation`);
+		throw new Error(`Document missing from DocumentGraph for docRef "${draftingDocRef}" (activity ${activityId})`);
 	}
 
 	return document;
 }
 
 /**
- * Produces the condensed changelog for the "create new" case: a single `docAdded` carrying
- * the fully-populated document (selected from state) replaces the original `docAdded` +
- * `docChanged` sequence. All non-document changes (link changes, etc.) are kept as-is.
+ * Produces the condensed changelog for the create-flow case: a single `docAdded` with the
+ * fully-populated document replaces the original `docAdded` + `docChanged` pair; other changes
+ * pass through unchanged.
  */
 function buildCondensedChanges(
 	changes: readonly Changelog.Change[],
@@ -145,18 +213,25 @@ function buildCondensedChanges(
 	documentModelName: string
 ): Changelog.Change[] {
 	const nonDocChanges = changes.filter(
-		(change) => !((change.kind === "docAdded" || change.kind === "docChanged") && change.docRef === newDocRef)
+		(change) =>
+			!(
+				(Changelog.DocAdded.isInstance(change) || Changelog.DocChanged.isInstance(change)) &&
+				change.docRef === newDocRef
+			)
 	);
 
 	const originalDocAdded = changes.find(
-		(change): change is Changelog.DocAdded => change.kind === "docAdded" && change.docRef === newDocRef
+		(change): change is Changelog.DocAdded => Changelog.DocAdded.isInstance(change) && change.docRef === newDocRef
 	);
 
 	if (originalDocAdded) {
-		return [
-			{ ...originalDocAdded, document: latestDocument ?? originalDocAdded.document, documentModelName },
-			...nonDocChanges
-		];
+		const condensedDocAdded: Changelog.DocAdded = {
+			...originalDocAdded,
+			document: latestDocument ?? originalDocAdded.document,
+			documentModelName
+		};
+
+		return [condensedDocAdded, ...nonDocChanges];
 	}
 
 	if (!latestDocument) {
@@ -185,38 +260,30 @@ function remapDocRefs(
 	return changes.map(remapSingleChange);
 
 	function remapSingleChange(change: Changelog.Change): Changelog.Change {
-		switch (change.kind) {
-			case "docAdded":
-				return change.docRef === originalDocRef ? { ...change, docRef: newDocRefValue } : change;
-			case "docChanged":
-				return change.docRef === originalDocRef ? { ...change, docRef: newDocRefValue } : change;
-			case "linkAdded":
-			case "linkDeleted":
-			case "linkDocChanged":
-				return remapLinkChangeDocRefs(change);
-			case "cdmRootComputed":
-			case "subDocumentGraphAdded":
+		if (Changelog.DocAdded.isInstance(change)) {
+			if (change.docRef !== originalDocRef) {
 				return change;
-		}
-	}
-
-	function remapLinkChangeDocRefs<T extends { linkRef: Changelog.LinkAdded["linkRef"] }>(change: T): T {
-		const entities = change.linkRef.linkDescriptor.entities;
-		const needsRemap = entities.some((e) => e.docRef === originalDocRef);
-
-		if (!needsRemap) {
-			return change;
-		}
-
-		return {
-			...change,
-			linkRef: {
-				...change.linkRef,
-				linkDescriptor: {
-					...change.linkRef.linkDescriptor,
-					entities: entities.map((e) => (e.docRef === originalDocRef ? { ...e, docRef: newDocRefValue } : e))
-				}
 			}
-		};
+
+			const remapped: Changelog.DocAdded = { ...change, docRef: newDocRefValue };
+
+			return remapped;
+		}
+
+		if (Changelog.DocChanged.isInstance(change)) {
+			if (change.docRef !== originalDocRef) {
+				return change;
+			}
+
+			const remapped: Changelog.DocChanged = { ...change, docRef: newDocRefValue };
+
+			return remapped;
+		}
+
+		if (isLinkChange(change)) {
+			return remapLinkEntityDocRef(change, originalDocRef, newDocRefValue);
+		}
+
+		return change;
 	}
 }

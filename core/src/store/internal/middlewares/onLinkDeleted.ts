@@ -34,11 +34,11 @@ import type { Middleware } from "redux";
 
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { LinkSelectors } from "../selectors/link.js";
-import { ModelSelectors } from "../selectors/model.js";
+import { RelationshipEngineEvents } from "../../../models/index.js";
 import { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
-import { RelationshipEngineEvents } from "../../../models/index.js";
+import { LinkSelectors } from "../selectors/link.js";
+import { ModelSelectors } from "../selectors/model.js";
 
 import { extractEventRowClickParams } from "./helpers/rowClickParams.js";
 
@@ -76,22 +76,30 @@ export const onLinkDeletedMiddleware: Middleware = (store) => (next) => (action)
 	const { relationshipName, targetRole } = linkDataHolder.slices.uiConfiguration;
 	const excludeMode = ModelSelectors.isExcludeMode(activityId, relationshipName)(state);
 
-	const [foundLinkRef] =
+	const [foundLinkRef, foundLinkDocument] =
 		excludeMode && linkId
-			? LinkSelectors.findLinkById(activityId, linkId)(state)
-			: LinkSelectors.findLink(activityId, {
-					relationshipModel: relationshipName,
+			? LinkSelectors.link(activityId, linkId)(state)
+			: LinkSelectors.linkByParticipants(activityId, {
+					relationshipName,
 					source: { role: sourceEntity.role, docRef: sourceEntity.docRef },
 					target: { role: targetRole, docRef: documentId }
 				})(state);
 
 	if (!foundLinkRef) {
+		// Stale/duplicate DELETE_LINK dispatch (e.g. a double click): this middleware's own
+		// downstream dispatch below is the only code path that removes a link, so a fresh click
+		// always finds it here — silently no-op-ing is intentional, not a bug.
 		return result;
 	}
 
 	// Dispatch the event — linkDeletedSaga handles changelog, DH reload, source entities, and SCDM
 	store.dispatch(
-		RelationshipEngineActions.Events.linkDeleted({ activityId, linkId: foundLinkRef.id, linkRef: foundLinkRef })
+		RelationshipEngineActions.Events.linkDeleted({
+			activityId,
+			linkId: foundLinkRef.id,
+			linkRef: foundLinkRef,
+			linkDocument: foundLinkDocument
+		})
 	);
 
 	return result;

@@ -33,12 +33,12 @@
 import type { MigrationStepContext } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
 import type { ExtractionState } from "../extraction-state.js";
-import { ModelNotFoundError } from "../model-not-found-error.js";
 import { isOverviewModel } from "../model-accessors/type-guards.js";
+import { ModelNotFoundError } from "../model-not-found-error.js";
 
+import { remapAvailableOverviewRefs, resolveCandidateAvailableCloneId } from "./overview-migration-id-remapper.js";
 import type { OverviewStructureResult } from "./types.js";
 import type { OverviewStructureFinalRuM } from "./types.js";
-import { remapAvailableOverviewRefs, resolveCandidateAvailableCloneId } from "./overview-migration-id-remapper.js";
 
 /**
  * Collects overview IDs that currently exist for guarded keepModels remapping.

@@ -34,11 +34,11 @@ import React, { useContext } from "react";
 import { useSelector } from "react-redux";
 
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { JsonRpc2Response, type JsonRpc2ResponseError } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { Relationship } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
 import type { Localizer } from "@com.mgmtp.a12.utils/utils-localization";
 import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import { Relationship } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
 import { Icon, List, MessageBox, TextOutput } from "@com.mgmtp.a12.widgets/widgets-core";
-import { JsonRpc2Response, type JsonRpc2ResponseError } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
 /** @internal */
 export function ErrorPanel({ activityId }: { activityId: string }): React.ReactNode {

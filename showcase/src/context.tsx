@@ -31,15 +31,16 @@
  */
 
 import * as React from "react";
+
 import { createContext, useContextSelector } from "use-context-selector";
 
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	Locale,
 	defaultDataFormats,
 	defaultValueConversion,
 	defaultLocalizerFactory
 } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	flatTheme,
 	compactTheme,

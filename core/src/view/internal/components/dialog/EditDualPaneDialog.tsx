@@ -31,24 +31,25 @@
  */
 
 import * as React from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useMemo, useContext, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import { LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
 import { AriaLevelContext } from "@com.mgmtp.a12.formengine/formengine-core";
 import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import { ButtonGroup, ModalOverlay, ActionContentbox, ContentBoxElements } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import type { DualPane } from "../dualPane/DualPane.js";
+import type { RelationshipUiModel } from "../../../../models/index.js";
+import { RelationshipEngineEvents } from "../../../../models/index.js";
 import type { Dialog } from "../../../../store/index.js";
 import { ModelSelectors } from "../../../../store/index.js";
 import { serializeInstanceId } from "../../../../store/index.js";
-import type { RelationshipUiModel } from "../../../../models/index.js";
-import { RelationshipEngineEvents } from "../../../../models/index.js";
 import { RelationshipEngineActions } from "../../../../store/index.js";
-import { RESOURCE_KEYS, createLocalizable, pickLocalizedText } from "../../languages/index.js";
 // eslint-disable-next-line no-restricted-imports
 import { useRelationshipEngineContext } from "../../../internal/context/RelationshipEngineContext.js";
+import { RESOURCE_KEYS, createLocalizable, pickLocalizedText } from "../../languages/index.js";
+import type { DualPaneNG } from "../dualPane/DualPane.js";
+import { useEffectiveReadonly } from "../shared/useEffectiveReadonly.js";
 
 import { resolveDialogContainerStyle } from "./utils.js";
 
@@ -88,7 +89,7 @@ export function EditDualPaneDialog({ dialog }: EditDualPaneDialog.Props): React.
 
 	const editConfig = uiModel?.content.component.editConfiguration;
 
-	const dualPaneProps: DualPane.Props | undefined = useMemo(() => {
+	const dualPaneProps: DualPaneNG.Props | undefined = useMemo(() => {
 		if (!uiModel || !editConfig) {
 			return undefined;
 		}
@@ -136,7 +137,9 @@ export function EditDualPaneDialog({ dialog }: EditDualPaneDialog.Props): React.
 		};
 	}, [editConfig?.dialogMaxHeight, editConfig?.dialogMaxWidth, editConfig?.dialogWidth]);
 
-	const DualPane = useRelationshipEngineContext((ctx) => ctx.componentMap.DualPane);
+	const DualPaneComponent = useRelationshipEngineContext((ctx) => ctx.componentMap.DualPane);
+
+	const effectiveReadonly = useEffectiveReadonly(activityId, undefined);
 
 	if (!dualPaneProps) {
 		return null;
@@ -145,8 +148,12 @@ export function EditDualPaneDialog({ dialog }: EditDualPaneDialog.Props): React.
 	const footer = (
 		<ContentBoxElements.Footer>
 			<ButtonGroup alignment="right">
-				{cancelButtonElement && <Button buttonElement={cancelButtonElement} onClick={handleCancel} />}
-				{closeButtonElement && <Button buttonElement={closeButtonElement} onClick={handleClose} />}
+				{cancelButtonElement && (
+					<Button buttonElement={cancelButtonElement} onClick={handleCancel} disabled={effectiveReadonly} />
+				)}
+				{closeButtonElement && (
+					<Button buttonElement={closeButtonElement} onClick={handleClose} disabled={effectiveReadonly} />
+				)}
 			</ButtonGroup>
 		</ContentBoxElements.Footer>
 	);
@@ -155,7 +162,7 @@ export function EditDualPaneDialog({ dialog }: EditDualPaneDialog.Props): React.
 		<ModalOverlay containerAttributes={containerAttributes} onClose={handleClose} closeOnEsc closeOnOutsideClick>
 			<ActionContentbox headingElements={<ContentBoxElements.Title text={dialogTitle} ariaLevel={1} />} footer={footer}>
 				<AriaLevelContext.Provider value={{ ariaLevel: 2 }}>
-					<DualPane {...dualPaneProps} />
+					<DualPaneComponent {...dualPaneProps} />
 				</AriaLevelContext.Provider>
 			</ActionContentbox>
 		</ModalOverlay>

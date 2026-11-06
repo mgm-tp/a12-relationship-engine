@@ -34,19 +34,9 @@ import { test, expect, describe, beforeEach } from "vitest";
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 
-import { createActivity, createDataHolder } from "../../../utils/activity.js";
-import { dhReducersFactory } from "../../../../internal/documentGraph/redux/dhReducers.js";
-import type { DeepReadonly } from "../../../../internal/documentGraph/core/utilityTypes.js";
-import { createLinkRef, createLinkDescriptor } from "../../../mocks/relationships/mocks.js";
-import mockDocumentGraph from "../../../mocks/scdm/loadDG/emptyDg.json" with { type: "json" };
-import { resetAddedLinkIndexForTesting } from "../../../../internal/documentGraph/core/index.js";
-import googleDocumentGraph from "../../../mocks/scdm/loadDG/dg-google.json" with { type: "json" };
 import type { DgDocs, DocumentGraph } from "../../../../internal/documentGraph/core/documentGraph.js";
-import {
-	nopObserver,
-	handleAddDocument,
-	type DgClDataHolderShape
-} from "../../../../internal/documentGraph/redux/dhReducersImpl.js";
+import { resetAddedLinkIndexForTesting } from "../../../../internal/documentGraph/core/index.js";
+import type { DeepReadonly } from "../../../../internal/documentGraph/core/utilityTypes.js";
 import {
 	setDg,
 	addLink,
@@ -57,6 +47,16 @@ import {
 	endTransaction,
 	beginTransaction
 } from "../../../../internal/documentGraph/redux/actions.js";
+import { dhReducersFactory } from "../../../../internal/documentGraph/redux/dhReducers.js";
+import {
+	nopObserver,
+	handleAddDocument,
+	type DgClDataHolderShape
+} from "../../../../internal/documentGraph/redux/dhReducersImpl.js";
+import { createLinkRef, createLinkDescriptor } from "../../../mocks/relationships/mocks.js";
+import googleDocumentGraph from "../../../mocks/scdm/loadDG/dg-google.json" with { type: "json" };
+import mockDocumentGraph from "../../../mocks/scdm/loadDG/emptyDg.json" with { type: "json" };
+import { createActivity, createDataHolder } from "../../../utils/activity.js";
 
 describe("document graph change handling reducer", () => {
 	const dgReducers = dhReducersFactory(nopObserver);

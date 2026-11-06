@@ -17,5 +17,7 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 == Relationship Engine & CDM Actions
 
+NOTE: This chapter documents the legacy architecture. See the <<new-arch-getting-started,New Architecture>> section for the recommended approach.
+
 For the current stage, Relationship Engine & CDM actions are internal, it is not encouraged
 for developers have access to these actions.

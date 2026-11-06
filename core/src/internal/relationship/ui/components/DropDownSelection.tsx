@@ -47,9 +47,9 @@ import {
 	descriptorMinSearchLength
 } from "../../localization.js";
 
+import type { SingleSelectionItem, SingleSelectionProps } from "./api.js";
 import FormEngineModal from "./FormEngineModal.js";
 import { ProgressIndicator } from "./ProgressIndicator.js";
-import type { SingleSelectionItem, SingleSelectionProps } from "./api.js";
 
 interface SingleSelectionDropDownItem extends DropDownItem {
 	readonly item: SingleSelectionItem;
@@ -59,13 +59,26 @@ function isSingleSelectionDropDownItem(dropDownItem: DropDownItem): dropDownItem
 	return (dropDownItem as SingleSelectionDropDownItem).item !== undefined;
 }
 
+/**
+ * @deprecated Use the new architecture's `DropDownNG` instead.
+ * @legacy
+ */
 export type DropDownSelectionProps = SingleSelectionProps;
 
+/**
+ * @deprecated Use the new architecture's `DropDownNG` instead.
+ * @legacy
+ */
 export interface DropDownSelectionState {
 	debouncing: boolean;
 	currentSearchText: string;
+	itemsResyncNonce: number;
 }
 
+/**
+ * @deprecated Use the new architecture's `DropDownNG` instead.
+ * @legacy
+ */
 export class DropDownSelection extends Component<DropDownSelectionProps, DropDownSelectionState> {
 	static contextType: React.Context<any> = LocalizerContext;
 	declare context: React.ContextType<typeof LocalizerContext> | undefined;
@@ -77,8 +90,27 @@ export class DropDownSelection extends Component<DropDownSelectionProps, DropDow
 		super(props);
 		this.state = {
 			debouncing: false,
-			currentSearchText: ""
+			currentSearchText: "",
+			itemsResyncNonce: 0
 		};
+	}
+
+	/**
+	 * Forces an extra render after deselect or after item loading settles (nonce-bump ensures
+	 * a fresh `items` reference). The widget only re-syncs when `items` changes AND it isn't
+	 * loading — if selection clears mid-load, the sync is silently skipped and never retried.
+	 */
+	componentDidUpdate(prevProps: DropDownSelectionProps): void {
+		const previousSelected = prevProps.selectedItem.loadingState === "loaded" ? prevProps.selectedItem.data : undefined;
+		const currentSelected =
+			this.props.selectedItem.loadingState === "loaded" ? this.props.selectedItem.data : undefined;
+		const becameDeselected = !!previousSelected && !currentSelected;
+
+		const finishedLoading = prevProps.items.loadingState === "loading" && this.props.items.loadingState !== "loading";
+
+		if (becameDeselected || finishedLoading) {
+			this.setState((state) => ({ itemsResyncNonce: state.itemsResyncNonce + 1 }));
+		}
 	}
 
 	private handleOnValueChange = (dropDownItem: DropDownItem) => {

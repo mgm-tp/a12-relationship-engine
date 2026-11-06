@@ -48,12 +48,12 @@ export type SaveState =
 			activityId: string;
 			parentActivityId: string;
 			/** Full changelog changes excluding root CDM document, preserving the original sequence. */
-			changes: Changelog.Change[];
+			changes: readonly Changelog.Change[];
 	  }
 	| {
 			kind: "persist";
 			activityId: string;
-			effectiveChanges: Changelog.Change[];
+			effectiveChanges: readonly Changelog.Change[];
 			changelog: Changelog;
 			parentActivityId?: string;
 	  };

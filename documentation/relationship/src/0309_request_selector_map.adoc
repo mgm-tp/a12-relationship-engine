@@ -18,6 +18,8 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 [#request-selector-map]
 == Custom RequestSelectorMap
 
+NOTE: This chapter documents the legacy architecture. See the <<new-arch-getting-started,New Architecture>> section for the recommended approach.
+
 [NOTE]
 ====
 This API is marked as experimental. Breaking changes *might* happen even in minor releases.
@@ -69,6 +71,15 @@ include::assets/typescript/features/custom-request-selector-map.ts[tags=requestS
 Always spread `DefaultRequestSelectorMap` when customizing.
 ====
 
+=== Query variable substitution does not happen here
+
+A Base Query or Filter may reference fields of the parent document in context via
+`${DocumentModelName, [/field/path]}` placeholders. Substituting those placeholders is
+done by the new-architecture engines, which run `QueryIntrospection.replaceVariables` on
+the query after their own `RequestSelectorMap` has built the request.
+
+This does not happen for this `RequestSelectorMap` or its data providers: a placeholder in
+a constraint reaching this map is passed through to the server unresolved.
 
 === Request Filters
 

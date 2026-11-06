@@ -32,13 +32,13 @@
 
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import * as DocOps from "../../documentGraph/core/impl/docs.js";
+import { createDG, type DgSlice, type DgChangeLogSlice } from "../../documentGraph/core/index.js";
+import { addDocument } from "../../documentGraph/core/reducers.js";
 import { toCdd } from "../cdd/core/adapter/toCdd.js";
 import type { CddState } from "../cdd/core/cddState.js";
-import { CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
 import { newCddState } from "../cdd/core/impl/cddStateImpl.js";
-import * as DocOps from "../../documentGraph/core/impl/docs.js";
-import { addDocument } from "../../documentGraph/core/reducers.js";
-import { createDG, type DgSlice, type DgChangeLogSlice } from "../../documentGraph/core/index.js";
+import { CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
 
 /**
  * Data structure for the data of a cdm activity consisting of the document graph,

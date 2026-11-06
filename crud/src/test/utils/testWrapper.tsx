@@ -31,16 +31,17 @@
  */
 
 import type { PropsWithChildren } from "react";
+
 import { ThemeProvider, StyleSheetManager } from "styled-components";
 
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import type { LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	type Locale,
 	defaultDataFormats,
 	defaultValueConversion,
 	defaultLocalizerFactory
 } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import type { LocalizerContextProps } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	SizeContext,
 	GlobalStyles,

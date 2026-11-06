@@ -34,13 +34,13 @@ import { test, expect, describe } from "vitest";
 
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { createLinkDescriptor } from "../../mocks/relationships/mocks.js";
 import {
 	addCddLink,
 	changeCddDocument,
 	type AddCddLinkPayload,
 	type ChangeCddDocumentPayload
 } from "../../../internal/cdm/cdd/redux/actions.js";
+import { createLinkDescriptor } from "../../mocks/relationships/mocks.js";
 
 describe("Change cdd actions", () => {
 	describe("addCddLink is an ActionCreator which", () => {

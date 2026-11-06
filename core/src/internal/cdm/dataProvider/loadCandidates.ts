@@ -38,15 +38,15 @@
 
 import { put, call, select, takeEvery, type SagaGenerator } from "typed-redux-saga";
 
+import { StoreSagas, ModelSelectors, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { isFormModel, type FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import { StoreSagas, ModelSelectors, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { CddActions } from "../cdd/redux/index.js";
-import { assertObject } from "../../shared/assertion.js";
 import type { Relationship } from "../../relationship/index.js";
+import { assertObject } from "../../shared/assertion.js";
 import { InternalModelSelectors } from "../../shared/selectors.js";
 import { type MergePayload, initAndLoadCandidates } from "../cdd/redux/actions.js";
+import { CddActions } from "../cdd/redux/index.js";
 
 export function* createCandidateDataHoldersSaga(): SagaGenerator<void> {
 	yield* takeEvery([CddActions.merge, CddActions.setSubActivityData], initializeAndLoadCandidateDataHolders);

@@ -36,9 +36,15 @@
  * @experimental
  */
 import * as CddActions from "./actions.js";
-import { CddSelectors } from "./selectors.js";
-import { dhReducers as cddReducers } from "./dhReducers.js";
 import { cddActivityStateAdapter } from "./cddMiddlewareAdapterFactory.js";
-import { dataHolderReducerExtension as cddDataHolderReducerExtension } from "./dhReducersImpl.js";
+import { dhReducers as cddReducers } from "./dhReducers.js";
+import { dataHolderReducerExtension } from "./dhReducersImpl.js";
+import { CddSelectors } from "./selectors.js";
 
-export { cddReducers, cddDataHolderReducerExtension, CddSelectors, CddActions, cddActivityStateAdapter };
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
+export const cddDataHolderReducerExtension = dataHolderReducerExtension;
+
+export { cddReducers, CddSelectors, CddActions, cddActivityStateAdapter };

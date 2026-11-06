@@ -37,11 +37,15 @@
  */
 import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { DgChange } from "../slices.js";
-import type { DocumentGraph } from "../documentGraph.js";
-import type { DocRef, DeepReadonly } from "../utilityTypes.js";
 import { assertObject, assertCondition } from "../../../shared/assertion.js";
+import type { DocumentGraph } from "../documentGraph.js";
+import type { DgChange } from "../slices.js";
+import type { DocRef, DeepReadonly } from "../utilityTypes.js";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function addDocument(
 	document: GroupInstance,
 	docRef: DocRef,
@@ -57,6 +61,10 @@ export function addDocument(
 	return [newDg, [change]];
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function changeDocument(
 	document: GroupInstance,
 	docRef: DocRef,

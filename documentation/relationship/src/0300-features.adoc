@@ -24,3 +24,5 @@ include::0305_cdm.adoc[]
 include::0308_actions.adoc[]
 
 include::0309_request_selector_map.adoc[]
+
+include::0310_error_handling.adoc[]

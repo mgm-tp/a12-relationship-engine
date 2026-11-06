@@ -34,7 +34,7 @@ import { put, takeLatest, type SagaGenerator } from "typed-redux-saga";
 
 import { ActivityActions, NEW_INSTANCE_IDENTIFIER } from "@com.mgmtp.a12.client/client-core";
 import { Events, OverviewEngineActions } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import type { ParentLinkDescriptor } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core/store";
+import type { ParentLinkDescriptor } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
 
 export function* addChildCategorySaga(): SagaGenerator<void> {
 	yield* takeLatest((action: unknown) => {

@@ -33,23 +33,23 @@
 import type { Middleware } from "redux";
 
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
+import { ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
+import { type Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { FormEngineActions, FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
+import { UiStateSelectors, Events as FormEngineEvents } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import { OverviewEngineActions } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
 import { Events as OverviewEvents } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { FormEngineActions, FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
-import { type Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import { UiStateSelectors, Events as FormEngineEvents } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { Dialog } from "../state.js";
-import { ModelSelectors } from "../selectors/model.js";
-import { RelationshipEngineActions } from "../actions.js";
-import { RelationshipEngineDataHolder } from "../dataHolder.js";
-import { newChildInstanceDocRef } from "../utils/newChildDocRef.js";
 import type { RelationshipUiModel } from "../../../models/index.js";
 import { RelationshipEngineEvents } from "../../../models/index.js";
+import { RelationshipEngineActions } from "../actions.js";
+import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { ModelSelectors } from "../selectors/model.js";
+import { Dialog } from "../state.js";
+import { newChildInstanceDocRef } from "../utils/newChildDocRef.js";
 import { getEntityByRole } from "../utils/relationshipModelUtils.js";
-import { hasVariants, getSingleConcreteModel } from "../utils/variantUtils.js";
 
 import { makeRowsPathForRepeat } from "./helpers/repeatPathUtils.js";
 
@@ -280,4 +280,63 @@ function extractAddDocumentParams(action: unknown, state: object): AddDocumentPa
 	}
 
 	return undefined;
+}
+
+/**
+ * Checks if there are multiple non-abstract variants for a document model.
+ *
+ * * documentModel is concrete and has at least one concrete subType
+ * * documentModel is abstract and has at least two concrete subTypes
+ */
+function hasVariants(documentModel: ModelGraph.DocumentModel, modelGraph: ModelGraph): boolean {
+	const nonAbstractSubTypes = findNonAbstractSubTypesRecursively(documentModel, modelGraph);
+
+	return (
+		(!documentModel.abstractModel && nonAbstractSubTypes.length >= 1) ||
+		(!!documentModel.abstractModel && nonAbstractSubTypes.length >= 2)
+	);
+}
+
+/**
+ * Gets the concrete document model to use when variants are not applicable.
+ * Returns undefined if the model is abstract with no concrete subtypes.
+ */
+function getSingleConcreteModel(documentModel: ModelGraph.DocumentModel, modelGraph: ModelGraph): string | undefined {
+	if (!documentModel.abstractModel) {
+		return documentModel.modelId;
+	}
+
+	// For abstract models, find the first concrete subtype
+	const concreteSubtypes = findNonAbstractSubTypesRecursively(documentModel, modelGraph);
+
+	return concreteSubtypes.length === 1 ? concreteSubtypes[0].modelId : undefined;
+}
+
+/**
+ * Recursively finds all non-abstract subtypes of a document model.
+ */
+function findNonAbstractSubTypesRecursively(
+	startType: ModelGraph.DocumentModel,
+	modelGraph: ModelGraph
+): ModelGraph.DocumentModel[] {
+	const subTypes: ModelGraph.DocumentModel[] = [];
+
+	if (startType.subTypes !== null && startType.subTypes.length > 0) {
+		for (const subTypeRef of startType.subTypes) {
+			const subType = modelGraph.documentModels.find((dm) => dm.modelId === subTypeRef);
+
+			if (!subType) {
+				// Skip missing subtypes instead of crashing
+				continue;
+			}
+
+			if (!subType.abstractModel) {
+				subTypes.push(subType);
+			}
+
+			subTypes.push(...findNonAbstractSubTypesRecursively(subType, modelGraph));
+		}
+	}
+
+	return subTypes;
 }

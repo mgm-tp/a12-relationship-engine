@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Product-form",
 		"modelType": "form",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.3.0",
 		"locales": [
 			{
 				"code": "de"
@@ -93,6 +93,11 @@
 				"purpose": "relationship-ui",
 				"modelType": "relationship-ui",
 				"reference": "Product-form-binding-Relations-section-eb522_RuM"
+			},
+			{
+				"purpose": "relationship-ui",
+				"modelType": "relationship-ui",
+				"reference": "Product-form-binding-Relations-section-cat01_RuM"
 			}
 		]
 	},
@@ -204,6 +209,31 @@
 							"priority": "SECONDARY"
 						},
 						"target": "screen-ed9d5",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "NAVIGATION",
+						"id": "button-cat01",
+						"name": "btnCategoryDualPane",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Kategorie (Dual)"
+										},
+										{
+											"locale": "en",
+											"text": "Category (Dual)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen-cat01",
 						"scope": "ALWAYS"
 					}
 				]
@@ -762,6 +792,118 @@
 						"id": "section-eb522",
 						"name": "Relations",
 						"reference": "Product-form-binding-Relations-section-eb522_RuM"
+					}
+				]
+			},
+			{
+				"id": "screen-cat01",
+				"name": "dualPaneCategory",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "de",
+								"text": "Kategorie (Dual Pane)"
+							},
+							{
+								"locale": "en",
+								"text": "Category (Dual Pane)"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-cat01",
+						"name": "cg-cat",
+						"layout": {
+							"lg": "12"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-cat01-text",
+								"name": "row-cat-text",
+								"cell": [
+									{
+										"type": "TextCell",
+										"id": "textcell-cat01",
+										"content": {
+											"text": [
+												{
+													"locale": "de",
+													"text": "<font size=\"2\" color=\"blue\">Diese Ansicht zeigt eine Query-Variable, die an ein editierbares Feld des übergeordneten Dokuments gebunden ist. Die Kandidatenliste enthält nur Kategorien, deren akzeptierte Produktarten die unten gewählte Art enthalten. Ist die Art leer, bleibt der Platzhalter unaufgelöst und keine Kategorie passt. Die Engine lädt nicht von selbst neu; jeder Eintrag wählt seine eigene Strategie: unter RELATIONSHIPS &gt; Form lädt eine Saga die Liste neu, unter RELATIONSHIPS &gt; Customization &gt; Parent field reload wartet sie auf die Schaltfläche neben der Art.</font>"
+												},
+												{
+													"locale": "en",
+													"text": "<font size=\"2\" color=\"blue\">This view demonstrates a query variable bound to an editable parent field. The candidate list shows only categories whose accepted product types contain the type selected below. While the type is empty its placeholder stays unresolved, so no category matches. The engine ships no automatic reload, so each entry picks its own policy: under RELATIONSHIPS &gt; Form the list reloads itself through a saga, and under RELATIONSHIPS &gt; Customization &gt; Parent field reload it waits for the button beside the type.</font>"
+												}
+											]
+										},
+										"name": "text"
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-cat02",
+						"name": "cg-cat-fields",
+						"layout": {
+							"lg": "4-4-4"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-cat01-fields",
+								"name": "row-cat-fields",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-cat-name",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F4"
+									},
+									{
+										"type": "Control",
+										"id": "control-cat-type",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "field_ptype1"
+									},
+									{
+										"type": "TextCell",
+										"id": "textcell-cat01-reload",
+										"name": "reloadCategories",
+										"content": {
+											"text": [
+												{
+													"locale": "de",
+													"text": "<div style=\"margin-top: 38px\"><font size=\"2\" color=\"gray\"><i>Lädt automatisch neu</i></font></div>"
+												},
+												{
+													"locale": "en",
+													"text": "<div style=\"margin-top: 38px\"><font size=\"2\" color=\"gray\"><i>Reloads automatically</i></font></div>"
+												}
+											]
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-cat01",
+						"name": "Relations",
+						"height": 300,
+						"reference": "Product-form-binding-Relations-section-cat01_RuM"
 					}
 				]
 			}

@@ -48,13 +48,13 @@ import {
 	type LoadThumbnailUrlsJsonRpc2
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
+import type { RelshPath } from "../../documentGraph/core/index.js";
+import { isValidLink } from "../../relationship/platform/relationshipDataProvider/server/utils.js";
+import type { RequestSelectorMap } from "../../server-connectors/request-selector-map.js";
+import { RequestBuilder } from "../../server-connectors/requestBuilder.js";
+import { assertObject, assertNotNullish } from "../../shared/assertion.js";
 import { relshPathToModelPath } from "../cdd/core/index.js";
 import type { QueryPath } from "../cdmCommons/queryPath.js";
-import type { RelshPath } from "../../documentGraph/core/index.js";
-import { assertObject, assertNotNullish } from "../../shared/assertion.js";
-import { RequestBuilder } from "../../server-connectors/requestBuilder.js";
-import type { RequestSelectorMap } from "../../server-connectors/request-selector-map.js";
-import { isValidLink } from "../../relationship/platform/relationshipDataProvider/server/utils.js";
 
 /** @internal */
 export interface CDDQuery {

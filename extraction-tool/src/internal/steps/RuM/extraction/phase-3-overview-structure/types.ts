@@ -30,11 +30,11 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 import type { Query } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
-import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import type { OverviewModel } from "../../../../../models/overview-model.js";
+import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 
 /**
  * A narrow constraint type anchored to `Query.DocRefExactMatchOperator`.

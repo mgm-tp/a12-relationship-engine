@@ -33,18 +33,18 @@
 import * as TypeMoq from "typemoq";
 
 import type { Model, Header } from "@com.mgmtp.a12.base/base-model-api";
-import type { Models, FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { OverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import type { Activity, ActivityMap, ApplicationModel } from "@com.mgmtp.a12.client/client-core";
-import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { ModelGraph, Relationship, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { Models, FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { OverviewModel } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import type { ModelState } from "../../utils/models.js";
-import { createActivity, createDataHolder, setupActivityMap } from "../../utils/activity.js";
 import type {
 	RelationshipActions,
 	Relationship as RelationshipClientApi
 } from "../../../internal/relationship/index.js";
+import { createActivity, createDataHolder, setupActivityMap } from "../../utils/activity.js";
+import type { ModelState } from "../../utils/models.js";
 
 export const ACTIVITY_ID = "1";
 
@@ -431,29 +431,23 @@ export function createRelationshipModel(): RelationshipModel {
 					role: "Parent",
 					documentModel: "MY_MOCKED_MODEL",
 					ordered: false,
-					navigable: true,
 					linkConstraints: {
 						multiplicity: {
-							lowerLimit: 0,
 							unbounded: true,
 							upperLimit: null
 						}
-					},
-					candidateConstraints: null
+					}
 				},
 				{
 					role: "Child",
 					documentModel: "MY_MOCKED_MODEL",
 					ordered: true,
-					navigable: true,
 					linkConstraints: {
 						multiplicity: {
-							lowerLimit: 0,
 							unbounded: false,
 							upperLimit: 1
 						}
-					},
-					candidateConstraints: null
+					}
 				}
 			]
 		}

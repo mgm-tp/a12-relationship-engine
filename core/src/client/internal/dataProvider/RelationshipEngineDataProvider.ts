@@ -34,30 +34,30 @@ import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
 import { type Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import { executeQueryPlan, type QueryExecutionPlan } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import { ActivityActions, ReferencedModel, extractModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
+import { executeQueryPlan, type QueryExecutionPlan } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
 import { RelationshipEngineActions } from "../../../store/index.js";
 import { RelationshipEngineDataHolder } from "../../../store/index.js";
 import {
-	type RequestSelectorMap as RERequestSelectorMap,
-	DefaultRequestSelectorMap as REDefaultRequestSelectorMap
+	type RequestSelectorMapNG as RERequestSelectorMap,
+	DefaultRequestSelectorMapNG as REDefaultRequestSelectorMap
 } from "../requestSelectorMap.js";
 
+import { DefaultDocumentHandler } from "./load/DefaultDocumentHandler.js";
+import { DropdownSelectionHandler } from "./load/DropdownSelectionHandler.js";
 import { initDataHolders } from "./load/init.js";
+import { LoadSubDocumentGraphHandler, isLoadSubDocumentGraphPayload } from "./load/LoadSubDocumentGraphHandler.js";
+import { prepareOverviewDataHolders } from "./load/relationship.js";
+import { createOERelationshipRequestSelectorMap } from "./overview/OERequestSelectorMapFactory.js";
+import { OverviewEngineHandler } from "./overview/OverviewEngineHandler.js";
 import { SaveHandler } from "./save/SaveHandler.js";
 import type { DataProviderHandler } from "./types.js";
 import { waitUntilModelsAreResolved } from "./utils.js";
-import { prepareOverviewDataHolders } from "./load/relationship.js";
-import { DefaultDocumentHandler } from "./load/DefaultDocumentHandler.js";
-import { OverviewEngineHandler } from "./overview/OverviewEngineHandler.js";
-import { DropdownSelectionHandler } from "./load/DropdownSelectionHandler.js";
-import { createOERelationshipRequestSelectorMap } from "./overview/OERequestSelectorMapFactory.js";
-import { LoadSubDocumentGraphHandler, isLoadSubDocumentGraphPayload } from "./load/LoadSubDocumentGraphHandler.js";
 
 /**
  * Orchestrates RE data loading: initializes holders, runs DefaultDocumentHandler first,
- * then OverviewEngine / DropdownSelection handlers, and dispatches a single setThumbnails.
+ * then OverviewEngine / DropdownSelection / LoadSubDocumentGraph handlers, and dispatches a single setThumbnails.
  */
 class RelationshipEngineDataProvider implements DataProvider {
 	name = "RelationshipEngineDataProvider";
@@ -70,13 +70,14 @@ class RelationshipEngineDataProvider implements DataProvider {
 	constructor(options?: RelationshipEngineDataProviderOptions) {
 		const rsm = options?.requestSelectorMap ?? REDefaultRequestSelectorMap;
 		this.defaultDocumentHandler = new DefaultDocumentHandler(rsm);
+		this.loadSubDocumentGraphHandler = new LoadSubDocumentGraphHandler(rsm);
 		this.loadHandlers = [
 			this.defaultDocumentHandler,
 			new OverviewEngineHandler({ requestSelectorMap: createOERelationshipRequestSelectorMap(rsm) }),
-			new DropdownSelectionHandler(rsm)
+			new DropdownSelectionHandler(rsm),
+			this.loadSubDocumentGraphHandler
 		];
 		this.saveHandler = new SaveHandler(rsm);
-		this.loadSubDocumentGraphHandler = new LoadSubDocumentGraphHandler(rsm);
 	}
 
 	canHandle(params: DataProvider.CanHandleConfig): boolean {
@@ -281,13 +282,11 @@ function* applyQueryPlansAndDispatchThumbnails(
  * Options for creating a Relationship Engine data provider.
  */
 export interface RelationshipEngineDataProviderOptions {
-	/**
-	 * Custom request selector map for customizing how RE builds server requests.
-	 * @internal
-	 **/
+	/** Overrides how RE builds server requests. Defaults to `DefaultRequestSelectorMapNG`. */
 	readonly requestSelectorMap?: RERequestSelectorMap;
 }
 
+/** @internal */
 export const createRelationshipEngineDataProvider = (options?: RelationshipEngineDataProviderOptions): DataProvider => {
 	return new RelationshipEngineDataProvider(options);
 };

@@ -34,10 +34,6 @@ import { it, expect, describe } from "vitest";
 
 import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
-import type {
-	QueryStrategy,
-	TypedGeneratedDocAnalysis
-} from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
 import {
 	getLinkQueryModelId,
 	resolveQueryStrategy,
@@ -45,6 +41,10 @@ import {
 	generateCandidateQueryModel,
 	generateLinkOverviewQueryModel
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/query-model-generator.js";
+import type {
+	QueryStrategy,
+	TypedGeneratedDocAnalysis
+} from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/types.js";
 
 function createAnalysis(overrides?: Partial<TypedGeneratedDocAnalysis>): TypedGeneratedDocAnalysis {
 	return {

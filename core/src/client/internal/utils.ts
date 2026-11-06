@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { ModelGraph, QueryJsonRpc2Response } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 /* @internal */
 export function getLink(links: QueryJsonRpc2Response.Link[], linkId: string): QueryJsonRpc2Response.Link | undefined {
@@ -57,13 +57,8 @@ export function isValidLink(link: QueryJsonRpc2Response.Link): link is QueryJson
 }
 
 /**
- * Returns the document model for the superType of given `dmName`, if exists.
- *
- * 1. Lookup supertype via modelgraph
- * 2. If one exists:
- *    a. and the model is loaded, return it
- *    b. otherwise: recurse (supertype might also be a subtype)
- * 3. No supertype exists, return undefined
+ * Returns the document model for the nearest loaded supertype of `dmName`, recursing up the
+ * model graph until one is found or none exists.
  *
  * @internal
  */

@@ -32,9 +32,9 @@
 
 import { it, expect, describe } from "vitest";
 
+import { QUERY_MODEL_VERSION } from "../../src/internal/steps/RuM/extraction/constants.js";
 import { assertDeletionSafety } from "../internal/test-support/graph-validators.js";
 import type { ModelIndex, IndexedModel } from "../internal/test-support/model-index.js";
-import { QUERY_MODEL_VERSION } from "../../src/internal/steps/RuM/extraction/constants.js";
 import { assertOverviewTopology } from "../internal/test-support/overview-topology-validator.js";
 
 import { getRowActivation } from "./fixture-utils.js";

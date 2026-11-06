@@ -34,15 +34,8 @@ import deepEqual from "fast-deep-equal";
 import type { SagaGenerator } from "typed-redux-saga";
 import { put, call, select, takeEvery } from "typed-redux-saga";
 
-import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { Model, Activity, ModelSelectors, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import type {
-	DocumentModel,
-	GroupInstance,
-	EntityInstancePath,
-	FieldInstanceValue
-} from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import {
 	Change,
 	DocumentPath,
@@ -56,17 +49,25 @@ import {
 	type ReadonlyObjectMap,
 	Commands as FormEngineCommands
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import type {
+	DocumentModel,
+	GroupInstance,
+	EntityInstancePath,
+	FieldInstanceValue
+} from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 
-import { toCdd } from "../utils/toCdd.js";
 import { RelationshipEngineActions } from "../actions.js";
-import { DocumentUtils } from "../utils/documentUtils.js";
-import { DocumentGraph, type Changelog } from "../state.js";
-import { isDraftingDocRef } from "../utils/linkIdAndDocRef.js";
-import { DOCUMENT_SERVICE } from "../utils/documentService.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
-import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
-import { ModelSelectors as REModelSelectors } from "../selectors/model.js";
 import type { RelationshipEngineMiddlewareOptions } from "../middlewares/types.js";
+import { DocumentSelectors } from "../selectors/document.js";
+import { ModelSelectors as REModelSelectors } from "../selectors/model.js";
+import { DocumentGraph, type Changelog } from "../state.js";
+import { DOCUMENT_SERVICE } from "../utils/documentService.js";
+import { DocumentUtils } from "../utils/documentUtils.js";
+import { isDraftingDocRef } from "../utils/linkIdAndDocRef.js";
+import { runScdmComputation } from "../utils/scdmComputation.js";
+import { toCdd } from "../utils/toCdd.js";
 
 const logger = LoggerFactory.getLogger("RelationshipEngine.cdm.computation");
 
@@ -83,14 +84,14 @@ function* handleMergeChangelog(
 	action: Action<RelationshipEngineActions.Commands.MergeChangelogPayload>
 ): SagaGenerator<void> {
 	const { activityId } = action.payload;
-	yield* put(RelationshipEngineActions.Events.scdmComputation.started({ activityId }));
+	yield* runScdmComputation(activityId);
 }
 
 function* handleSetDataHolders(
 	action: Action<RelationshipEngineActions.Commands.SetDataHoldersPayload>
 ): SagaGenerator<void> {
 	if (hasDocumentGraphDataUpdate(action.payload)) {
-		yield* put(RelationshipEngineActions.Events.scdmComputation.started({ activityId: action.payload.activityId }));
+		yield* runScdmComputation(action.payload.activityId);
 	}
 }
 
@@ -113,7 +114,7 @@ function* handleScdmComputationStarted(
 		return;
 	}
 
-	yield* call(runScdmComputation, activityId, options);
+	yield* call(executeScdmComputation, activityId, options);
 }
 
 function hasDocumentGraphDataUpdate(payload: RelationshipEngineActions.Commands.SetDataHoldersPayload): boolean {
@@ -127,9 +128,10 @@ function isDocumentGraphUpdate(update: RelationshipEngineActions.Commands.Update
 	return update.descriptor.feature === "relationship" && update.descriptor.type === "document_graph";
 }
 
-/** SCDM computation */
-
-function* runScdmComputation(activityId: string, options?: RelationshipEngineMiddlewareOptions): SagaGenerator<void> {
+function* executeScdmComputation(
+	activityId: string,
+	options?: RelationshipEngineMiddlewareOptions
+): SagaGenerator<void> {
 	try {
 		const activity = yield* select(ActivitySelectors.activityById(activityId));
 
@@ -163,11 +165,7 @@ function* runScdmComputation(activityId: string, options?: RelationshipEngineMid
 			RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance
 		);
 
-		if (
-			!documentGraphDataHolder ||
-			documentGraphDataHolder.loadingState !== "loaded" ||
-			!documentGraphDataHolder.slices.rootDocRef
-		) {
+		if (!documentGraphDataHolder || documentGraphDataHolder.loadingState !== "loaded") {
 			logger.error(`Error during SCDM computation for activity ${activityId}: Document graph data holder not ready`);
 			yield* put(
 				RelationshipEngineActions.Events.scdmComputation.failed({
@@ -179,9 +177,21 @@ function* runScdmComputation(activityId: string, options?: RelationshipEngineMid
 			return;
 		}
 
-		const cdmModel = yield* select(
-			ModelSelectors.modelByName(documentGraphDataHolder.slices.cdmName, Model.isDocumentModel)
-		);
+		const { cdmName } = documentGraphDataHolder.slices;
+
+		if (!cdmName) {
+			logger.error(`Error during SCDM computation for activity ${activityId}: CDM name missing from data holder`);
+			yield* put(
+				RelationshipEngineActions.Events.scdmComputation.failed({
+					params: { activityId },
+					error: new Error(`CDM name missing from document graph data holder for activity: ${activityId}`)
+				})
+			);
+
+			return;
+		}
+
+		const cdmModel = yield* select(ModelSelectors.modelByName(cdmName, Model.isDocumentModel));
 
 		if (!cdmModel) {
 			logger.error(`Error during SCDM computation for activity ${activityId}: CDM model not found`);
@@ -230,11 +240,21 @@ function* runScdmComputation(activityId: string, options?: RelationshipEngineMid
 				}
 			}
 		};
-		let updatedDocument = toCdd(
-			documentGraphWithoutCddRoot,
-			documentGraphDataHolder.slices.rootDocRef,
-			cdmModel.content.modelRoot
-		) as GroupInstance;
+		const rootDocRef = yield* select(DocumentSelectors.rootDocRef(activityId));
+
+		if (!rootDocRef) {
+			logger.error(`Error during SCDM computation for activity ${activityId}: Root doc ref not available`);
+			yield* put(
+				RelationshipEngineActions.Events.scdmComputation.failed({
+					params: { activityId },
+					error: new Error(`Root doc ref not available for activity: ${activityId}`)
+				})
+			);
+
+			return;
+		}
+
+		let updatedDocument = toCdd(documentGraphWithoutCddRoot, rootDocRef, cdmModel.content.modelRoot) as GroupInstance;
 
 		let computedMessages: Messages = EMPTY_MESSAGES;
 		let computedChanges: ReadonlyObjectMap<Change> = {};
@@ -274,14 +294,14 @@ function* runScdmComputation(activityId: string, options?: RelationshipEngineMid
 			(change): change is Change => change !== undefined
 		);
 
-		const resolvedEntries: [ValueChanged, DocumentGraphSelectors.DocumentResult][] = [];
+		const resolvedEntries: [ValueChanged, DocumentSelectors.DocumentResult][] = [];
 
 		for (const change of changeEntries) {
 			if (!Change.isValueChanged(change)) {
 				continue;
 			}
 
-			const docRefResult = yield* select(DocumentGraphSelectors.docRef(activityId, change.path));
+			const docRefResult = yield* select(DocumentSelectors.docRef(activityId, change.path));
 
 			if (docRefResult) {
 				resolvedEntries.push([change, docRefResult]);
@@ -325,7 +345,7 @@ function* runScdmComputation(activityId: string, options?: RelationshipEngineMid
 }
 
 function buildComputedChanges(
-	resolvedEntries: [ValueChanged, DocumentGraphSelectors.DocumentResult][],
+	resolvedEntries: [ValueChanged, DocumentSelectors.DocumentResult][],
 	updatedDocument: GroupInstance,
 	isFullPass: boolean,
 	documentModel: DocumentModel

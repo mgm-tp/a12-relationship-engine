@@ -2,7 +2,7 @@
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-showcase",
 	"private": true,
 	"type": "module",
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"description": "Relationship and CRUD Showcase Application",
 	"author": "mgm technology partners",
 	"license": "UNLICENSED",
@@ -50,6 +50,7 @@
 		"@com.mgmtp.a12.client/client-application-model-migration": "catalog:a12",
 		"@com.mgmtp.a12.dataservices/dataservices-relationship-model-migration": "catalog:a12",
 		"@com.mgmtp.a12.formengine/formengine-model-migration": "catalog:a12",
+		"@com.mgmtp.a12.migrationtool/migrationtool-core": "catalog:a12",
 		"@com.mgmtp.a12.overviewengine/overviewengine-model-migration": "catalog:a12",
 		"@com.mgmtp.a12.relationshipengine/relationshipengine-model-migration": "workspace:^",
 		"@rsbuild/core": "^1.6.3",
@@ -64,11 +65,5 @@
 	},
 	"browserslist": [
 		"last 2 versions"
-	],
-	"lint-staged": {
-		"*.{ts,tsx}": [
-			"prettier --write",
-			"eslint --fix"
-		]
-	}
+	]
 }

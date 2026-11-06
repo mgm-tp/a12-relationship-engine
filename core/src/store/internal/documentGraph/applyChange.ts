@@ -33,14 +33,14 @@
 import type { ReferencedModel } from "@com.mgmtp.a12.client/client-core";
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import type { Changelog, DocumentGraph } from "../state.js";
+import { Changelog, type DocumentGraph } from "../state.js";
 
+import { applyCdmRootComputed } from "./changes/applyCdmRootComputed.js";
 import { applyDocAdded } from "./changes/applyDocAdded.js";
-import { applyLinkAdded } from "./changes/applyLinkAdded.js";
 import { applyDocChanged } from "./changes/applyDocChanged.js";
+import { applyLinkAdded } from "./changes/applyLinkAdded.js";
 import { applyLinkDeleted } from "./changes/applyLinkDeleted.js";
 import { applyLinkDocChanged } from "./changes/applyLinkDocChanged.js";
-import { applyCdmRootComputed } from "./changes/applyCdmRootComputed.js";
 import { applySubDocumentGraphAdded } from "./changes/applySubDocumentGraphAdded.js";
 
 export function applyChange(
@@ -49,6 +49,7 @@ export function applyChange(
 	modelsInScene: ReferencedModel.Instance[],
 	modelGraph?: ModelGraph
 ): DocumentGraph {
+	// Dispatch to the concrete apply-handler for this changelog entry.
 	const next = dispatch(documentGraph, change, modelsInScene, modelGraph);
 
 	// Bump index for all change kinds (including ephemeral ones like cdmRootComputed/subDocumentGraphAdded)
@@ -62,22 +63,21 @@ function dispatch(
 	modelsInScene: ReferencedModel.Instance[],
 	modelGraph: ModelGraph | undefined
 ): DocumentGraph {
-	switch (change.kind) {
-		case "docAdded":
-			return applyDocAdded(documentGraph, change);
-		case "docChanged":
-			return applyDocChanged(documentGraph, change, modelsInScene);
-		case "linkAdded":
-			return applyLinkAdded(documentGraph, change, modelsInScene, modelGraph);
-		case "linkDeleted":
-			return applyLinkDeleted(documentGraph, change);
-		case "linkDocChanged":
-			return applyLinkDocChanged(documentGraph, change, modelsInScene, modelGraph);
-		case "cdmRootComputed":
-			return applyCdmRootComputed(documentGraph, change);
-		case "subDocumentGraphAdded":
-			return applySubDocumentGraphAdded(documentGraph, change);
-		default:
-			throw new Error(`Unknown change type: ${(change as { kind: string }).kind}`);
+	if (Changelog.DocAdded.isInstance(change)) {
+		return applyDocAdded(documentGraph, change);
+	} else if (Changelog.DocChanged.isInstance(change)) {
+		return applyDocChanged(documentGraph, change, modelsInScene);
+	} else if (Changelog.LinkAdded.isInstance(change)) {
+		return applyLinkAdded(documentGraph, change, modelsInScene, modelGraph);
+	} else if (Changelog.LinkDeleted.isInstance(change)) {
+		return applyLinkDeleted(documentGraph, change);
+	} else if (Changelog.LinkDocChanged.isInstance(change)) {
+		return applyLinkDocChanged(documentGraph, change, modelsInScene);
+	} else if (Changelog.CdmRootComputed.isInstance(change)) {
+		return applyCdmRootComputed(documentGraph, change);
+	} else if (Changelog.SubDocumentGraphAdded.isInstance(change)) {
+		return applySubDocumentGraphAdded(documentGraph, change);
+	} else {
+		throw new Error(`Unknown change type: ${change.kind}`);
 	}
 }

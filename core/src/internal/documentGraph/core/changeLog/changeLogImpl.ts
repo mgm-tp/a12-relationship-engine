@@ -90,6 +90,10 @@ export function newChangeLog<S>(): ChangeLog<S> {
 	};
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function changeCounter<S>(changeLog: ChangeLog<S> | undefined): number {
 	return changeLog?.changeCounter ?? INITIAL_CHANGE_NUMBER - 1;
 }

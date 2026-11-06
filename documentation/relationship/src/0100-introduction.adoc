@@ -17,13 +17,107 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 = Introduction
 
-The _Relationship Engine_ package provides an extension that allows users to manage relationships between Document Models in the Client.
+[#functionality]
+== Functionality
 
+The Relationship Engine is the model-driven relationship editor of A12 client applications: it reads relationship configuration and renders the links a document has to other documents.
+
+Dual Pane, Table List, and Dropdown views, plus linking, unlinking, and candidate search, are provided as shipped.
+Link-document editing is configurable, requiring a link Form Model.
+Editing a root document together with its related child documents in a single activity is configurable and opt-in, modeled through a Composed Document Model.
+Custom views are supported, built by projects against the engine's view extension surfaces.
+Saving goes through Data Services.
+
+The Relationship Engine does not edit documents outside a relationship — that is Form Engine.
+It does not present flat overviews on its own — that is Overview Engine.
+It does not display hierarchies — that is Tree Engine.
+It does not render content pages — that is Content Engine.
+It does not store or query documents — that is Data Services.
 A general documentation describing the basic concepts of the Relationship feature can be found in the mgm A12 overall documentation.
 
-It also provides the Simple Composed Data Model (SCDM) extension which is currently an experimental feature that builds on the relationships extension and the new documentGraph extension and provides an optimized UI for editing sets of documents in the context of a certain use case of the target application.
+[#architecture]
+== Architecture
 
-[NOTE]
-====
-The new architecture is available as the recommended approach and is the successor to the legacy setup. It is documented in the <<_new_architecture,New Architecture>> section at the end of this guide. New applications should use it; existing applications can continue with the legacy architecture and migrate when ready — see the migration tool described in that section.
-====
+The Relationship Engine is a client-side library registered in an A12 client application next to Form Engine and Overview Engine; it has no process of its own.
+Both architectures share the same shape: a view built of React components and Widgets (Dual Pane, Table List, Dropdown), a Redux store with sagas and middlewares, a data provider that turns changes into Data Services requests, and models.
+
+In the new architecture, the engine is set up through the `withRelationshipEngine` composable and configured by standalone Relationship UI Models.
+Every change is appended to a changelog that is folded into an immutable Document Graph, which is always present whether or not the activity uses a Composed Document Model.
+Its composable entry point and most of its view and selector surfaces are tagged `@experimental`; the Relationship UI Model format itself is stable public API — see <<_breaking_change_management,Breaking Change Management>>.
+
+In the legacy architecture, the engine is set up through the `withRelationshipFormEngine` composable, which bundles Form Engine and is incompatible with standalone `withFormEngine`, and configured by annotation/binding-driven Relationship UI configuration through Form Engine bindings and shared `FormModelMap`.
+Change tracking uses its own changelog and Document Graph for SCDM, plus mutation for non-CDM.
+The legacy architecture is in maintenance mode; its stability rules are in <<_breaking_change_management,Breaking Change Management>>.
+
+New applications start with <<_new_architecture,New Architecture>>, further down this guide, after the legacy Getting Started and Features chapters.
+Existing applications migrate at their own pace (<<_migration,Migration>>).
+The showcase demonstrates both: the legacy architecture at `/`, the new architecture at `/composable`.
+
+Both architectures expose extension surfaces for custom views: <<_view_customization,View Customization>> for the new architecture; <<legacy-view-customization,View Customization>> and <<_custom_ui_experimental,Custom UI>> for the legacy architecture.
+
+The new architecture's building blocks are described in <<_architecture_overview,Architecture Overview>>.
+
+The Relationship Engine renders as a Form Engine component, delegates Table List and Dual Pane rendering to Overview Engine, and persists through Data Services.
+
+.Relationship Engine overview
+image::assets/images/relationship-engine-overview.svg[alt="The Relationship Engine's parts inside the process of an A12 client application, beside Form Engine, Overview Engine, and Widgets, with the models and documents it works on and Data Services outside the process"]
+
+[#artifacts]
+== Artifacts
+
+The packages a project declares in its build — not the full set of published modules (npm scope `@com.mgmtp.a12.relationshipengine` and `@com.mgmtp.a12.crud`, ECMAScript modules):
+
+[cols="2,3"]
+|===
+| Artifact | Purpose
+
+| `relationshipengine-core`
+| The engine: both architectures behind one package entry point.
+
+| `crud-core`
+| CRUD components built on top of `relationshipengine-core`, documented in the separate CRUD guide.
+|===
+
+`relationshipengine-core` declares Base Model API, Client and its Redux compatibility layer, Data Services access, Expression, Form Engine, Kernel runtime API and model facade, Overview Engine, Query Model, the Utils libraries for connection, localization, React localization, and logging, and Widgets as peer dependencies, alongside React, React Redux, Redux, Redux Saga, Styled Components, and Typed Redux Saga.
+
+[#technologies]
+== Technologies
+
+Beyond the peer-dependency stack (see <<artifacts,Artifacts>>), the engine's own runtime dependencies are:
+
+* `reselect` for memoized selectors over the store.
+* `lodash-es` and `fast-deep-equal` as utility libraries for collection handling and structural equality.
+
+`redux-saga` and `typed-redux-saga`, for the load, change, and save flows, are provided by the consuming application as peer dependencies.
+
+[#terminology]
+== Terminology
+
+[cols="1,3"]
+|===
+| Term | Meaning
+
+| Relationship
+| A named connection between documents, rendered by one of the Relationship UI variants.
+
+| Link / link document
+| A target document reached through a relationship; if the connection itself carries properties, they live in a separate link document.
+
+| Relationship UI (Dual Pane, Table List, Dropdown)
+| The three variants that visualize and edit a relationship's links.
+
+| Relationship UI Model
+| The standalone A12 model behind one Relationship UI in the new architecture, replacing the legacy Binding Model, which is configured through <<_relationship_ui_configuration,Relationship UI Configuration>>.
+
+| Composed Document Model
+| An opt-in modelling layer for editing a root document together with a tree of related child documents in one activity; in the legacy architecture the equivalent is the <<_simple_composed_data_model,Simple Composed Data Model>>.
+
+| non-CDM
+| An activity without a composed model; only the root document and its direct links are loaded.
+
+| Changelog
+| The append-only log of every user-visible change; the new architecture's changelog is the single source of truth for all derived state, while the legacy architecture keeps its own, separate changelog for SCDM only, plus a mutation layer for non-CDM changes.
+
+| Document Graph
+| The tree of documents and links reachable from the activity root; the new architecture and the legacy architecture each maintain their own implementation.
+|===

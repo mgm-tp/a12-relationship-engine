@@ -70,6 +70,12 @@ const enResourceTree = {
 				label: "CRUD",
 				overview: "Overview",
 				form: "CRUD (new form)"
+			},
+			customization: {
+				label: "Customization",
+				cdm: "Customization (CDM)",
+				ncdm: "Customization (Non-CDM)",
+				parentField: "Parent field reload (manual)"
 			}
 		}
 	},
@@ -125,6 +131,12 @@ const deResourceTree: LocalizationTree = {
 				label: "CRUD",
 				overview: "Übersicht",
 				form: "CRUD (neues Formular)"
+			},
+			customization: {
+				label: "Anpassung",
+				cdm: "Anpassung (CDM)",
+				ncdm: "Anpassung (Non-CDM)",
+				parentField: "Übergeordnetes Feld neu laden (manuell)"
 			}
 		}
 	},

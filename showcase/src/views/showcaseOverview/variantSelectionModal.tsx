@@ -32,10 +32,10 @@
 
 import React, { useContext } from "react";
 
-import { CRUD_RESOURCE_KEYS } from "@com.mgmtp.a12.crud/crud-core";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import { localizableFromLocalizationTreeMap } from "@com.mgmtp.a12.utils/utils-localization";
 import { VariantSelection, type VariantSelectionProps } from "@com.mgmtp.a12.client/client-core/heterogeneity";
+import { CRUD_RESOURCE_KEYS } from "@com.mgmtp.a12.crud/crud-core";
+import { localizableFromLocalizationTreeMap } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import {
 	Icon,
 	ModalOverlay,

@@ -36,10 +36,10 @@ import { put, take, race, select } from "typed-redux-saga";
 import type { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import { type Activity, ActivityActions } from "@com.mgmtp.a12.client/client-core";
 
-import { ModelSelectors } from "../../selectors/model.js";
 import { RelationshipEngineActions } from "../../actions.js";
-import { isDraftingDocRef } from "../../utils/linkIdAndDocRef.js";
+import { ModelSelectors } from "../../selectors/model.js";
 import { SourceEntitySelectors } from "../../selectors/sourceEntity.js";
+import { isDraftingDocRef } from "../../utils/linkIdAndDocRef.js";
 
 export interface ReloadAndPropagateOptions {
 	readonly groupPath?: ModelPath;
@@ -81,14 +81,14 @@ export function* reloadAndPropagate(
 	const isCdm = yield* select(ModelSelectors.isCdmActivity(activityId));
 
 	if (isCdm) {
-		const cdmName = (yield* select(ModelSelectors.rootDocumentModel(activityId)))?.documentModel.header.id;
+		const targetDocumentModel = (yield* select(ModelSelectors.rootDocumentModel(activityId)))?.documentModel.header.id;
 
 		if (groupPath && relationshipName) {
-			if (docRef && !isDraftingDocRef(docRef) && cdmName) {
+			if (docRef && !isDraftingDocRef(docRef) && targetDocumentModel) {
 				yield* put(
 					RelationshipEngineActions.Commands.loadSubDocumentGraphs.started({
 						activityId,
-						subtrees: [{ relationshipName, groupPath, docRef, cdmName }]
+						subtrees: [{ relationshipName, groupPath, docRef, targetDocumentModel }]
 					})
 				);
 

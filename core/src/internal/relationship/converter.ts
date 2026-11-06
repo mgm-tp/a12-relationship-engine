@@ -31,8 +31,8 @@
  */
 
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
-import type { ValueConversion } from "@com.mgmtp.a12.utils/utils-localization";
 import { DocumentModel, DocumentServiceFactory, type FieldInstanceValue } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { ValueConversion } from "@com.mgmtp.a12.utils/utils-localization";
 
 /** @internal */
 export interface Converter {

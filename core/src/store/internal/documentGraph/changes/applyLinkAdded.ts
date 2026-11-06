@@ -33,11 +33,10 @@
 import type { ReferencedModel } from "@com.mgmtp.a12.client/client-core";
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { pipe } from "../lenses/lensUtils.js";
 import type { Changelog, DocumentGraph } from "../../state.js";
-// eslint-disable-next-line no-restricted-imports
-import { generateLinkDocDocRef } from "../../../../internal/documentGraph/core/impl/links.js";
+import { generateLinkDocDocRef } from "../../utils/linkDocRef.js";
 import { byIdLens, byDocRefLens, linkIdsByDocIdLens } from "../lenses/documentGraphLenses.js";
+import { pipe } from "../lenses/lensUtils.js";
 
 import { getLinkDocumentModelNameFromGraph } from "./shared/getLinkDocumentModelNameFromGraph.js";
 
@@ -102,7 +101,7 @@ function resolveLinkDocRef(
 function createOrUpdateLink(
 	change: Changelog.LinkAdded,
 	linkDocRef: string | null | undefined,
-	existingLink: DocumentGraph.Link | undefined
+	_existingLink: DocumentGraph.Link | undefined
 ): DocumentGraph.Link {
 	return {
 		linkRef: change.linkRef,

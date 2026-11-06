@@ -31,21 +31,13 @@
  */
 
 import type { ReferencedModel } from "@com.mgmtp.a12.client/client-core";
-import type { EntityInstancePath, FieldInstanceValue } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import { Changelog } from "../../state.js";
+import type { DocumentGraph } from "../../state.js";
 import { DocumentUtils } from "../../utils/documentUtils.js";
-import type { Changelog, DocumentGraph } from "../../state.js";
 import { documentLens } from "../lenses/documentGraphLenses.js";
 
 import { findDocumentModel } from "./shared/findDocumentModel.js";
-
-/** @internal */
-export function isFieldPatch(change: Changelog.DocChanged): change is Changelog.DocChanged & {
-	path: EntityInstancePath;
-	value: FieldInstanceValue;
-} {
-	return Array.isArray(change.path) && Object.prototype.hasOwnProperty.call(change, "value");
-}
 
 /** @internal */
 export function applyDocChanged(
@@ -71,7 +63,7 @@ export function applyDocChanged(
 		return documentLens(change.docRef).set(updatedDocumentNode)(documentGraph);
 	}
 
-	if (!isFieldPatch(change)) {
+	if (!Changelog.DocChanged.FieldPatch.isInstance(change)) {
 		return documentGraph;
 	}
 

@@ -32,18 +32,18 @@
 
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { DocumentGraph } from "../../index.js";
-// Once the old arch is gone, we shall need to have a proper toCdd implementation here
 // eslint-disable-next-line no-restricted-imports
-import { toCdd as oldToCdd } from "../../../internal/cdm/cdd/core/adapter/toCdd.js";
+import { toCdd as legacyToCdd } from "../../../internal/cdm/cdd/core/adapter/toCdd.js";
+import type { DocumentGraph } from "../../index.js";
 
 /**
  * @internal
+ * TODO: Once the legacy arch is gone, we shall need to have a proper toCdd implementation here
  */
 export function toCdd(documentGraph: DocumentGraph, rootDocRef: string, rootGroup: DocumentModel.Group): object {
-	// This function converts a DocumentGraph and a root document reference into a CDD (Common Data Definition) object.
+	// This function converts a DocumentGraph and a root document reference into a CDD object.
 	// It builds the CDD by traversing the document graph and embedding relationships as needed.
-	// The resulting CDD is a deep read-only object that represents the structure and relationships defined in the document graph.
-	// The function also merges additional document data into the CDD.
-	return oldToCdd(documentGraph as any, rootDocRef, rootGroup);
+	// The resulting CDD is a deep read-only object that represents the structure and relationships defined by the CDM.
+	// The CDD object can be consumed as a standard A12 document e.g.: execute validation/computation or directly edit via the Form Engine.
+	return legacyToCdd(documentGraph as any, rootDocRef, rootGroup);
 }

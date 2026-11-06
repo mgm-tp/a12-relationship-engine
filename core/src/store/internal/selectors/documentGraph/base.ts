@@ -33,51 +33,19 @@
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { createSelector } from "../selector.js";
-import type { DocumentGraph } from "../../state.js";
 import { RelationshipEngineDataHolder } from "../../dataHolder.js";
+import type { DocumentGraph } from "../../state.js";
 
-/** Selects the DocumentGraph data holder for a CDM activity, or undefined for non-CDM. */
+/**
+ * Selects the DocumentGraph data holder for the given activity.
+ * @internal
+ */
 export function documentGraph(activityId: string): Selector<DocumentGraph | undefined> {
 	return (state) => documentGraphReselect(state, activityId);
 }
 
-export const documentGraphReselect = (state: object, activityId: string) =>
+const documentGraphReselect = (state: object, activityId: string) =>
 	ActivitySelectors.activityPropById(
 		activityId,
 		(a) => a.dataHolders.find(RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance)?.data
 	)(state);
-
-/** Selects the persisted root document reference for a CDM activity. */
-export function rootDocRef(activityId: string): Selector<string | undefined> {
-	return (state) => rootDocRefReselect(state, activityId);
-}
-
-export const rootDocRefReselect = (state: object, activityId: string) =>
-	ActivitySelectors.activityPropById(
-		activityId,
-		(a) => a.dataHolders.find(RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance)?.slices.rootDocRef
-	)(state);
-
-/** Selects the live document object for a given docRef from the DocumentGraph. */
-export function documentByRef(activityId: string, docRef: string): Selector<object | undefined> {
-	return (state) => documentByRefReselect(state, activityId, docRef);
-}
-
-const documentByRefReselect = createSelector(
-	[
-		(state: object, activityId: string) => documentGraphReselect(state, activityId),
-		(_state: object, _activityId: string, docRef: string) => docRef
-	],
-	(documentGraph, docRef): object | undefined => {
-		if (!documentGraph) {
-			return undefined;
-		}
-
-		if (documentGraph.documents.byDocRef[docRef]?.loadingState !== "loaded") {
-			return undefined;
-		}
-
-		return documentGraph.documents.byDocRef[docRef].document;
-	}
-);

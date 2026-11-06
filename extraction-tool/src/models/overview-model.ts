@@ -61,6 +61,12 @@ export namespace OverviewModel {
 		readonly initialSorting?: ColumnRef[];
 		readonly screenReaderColumn?: ColumnRef;
 		readonly showFullTextSearch?: boolean;
+		/**
+		 * Where the header search looks. Fixed by the model; it is not switchable at runtime.
+		 * - `"allFields"` — every field of the queried document (default when absent).
+		 * - `"visibleColumns"` — the fields actually shown in columns, including linked ones.
+		 */
+		readonly searchScope?: "allFields" | "visibleColumns";
 		readonly labelHidden?: true;
 		readonly showRowCount?: true;
 
@@ -68,6 +74,8 @@ export namespace OverviewModel {
 		readonly enableFilter: boolean;
 		readonly filterConfiguration?: FilterConfiguration;
 		readonly newFilterConfiguration?: NewFilterConfiguration;
+		/** Lets end users show and hide columns at runtime. */
+		readonly enableUserDefinedColumnVisibility?: true;
 
 		readonly multiSelection?: MultiSelection;
 
@@ -207,6 +215,10 @@ export namespace OverviewModel {
 		readonly label?: LocalizedModelText;
 		readonly icon?: Icon;
 		readonly labelHidden?: true;
+		/**
+		 * Hides the column on load; the end user can show it again at runtime.
+		 */
+		readonly initiallyHidden?: true;
 		readonly id: string;
 		readonly width: Width;
 		readonly fixedWidth?: true;
@@ -225,7 +237,7 @@ export namespace OverviewModel {
 		readonly rightSlot?: ReadonlyArray<ButtonElement>;
 	}
 
-	export type Element = ButtonElement | MultiSelectionElement | SearchElement | FilterElement;
+	export type Element = ButtonElement | MultiSelectionElement | SearchElement | FilterElement | ColumnVisibilityElement;
 
 	export interface BaseElement {
 		readonly type: ElementType;
@@ -271,11 +283,22 @@ export namespace OverviewModel {
 		}
 	}
 
+	export interface ColumnVisibilityElement extends BaseElement {
+		readonly type: ElementType.COLUMN_VISIBILITY;
+	}
+
+	export namespace ColumnVisibilityElement {
+		export function isAssignableFrom(element: object): element is ColumnVisibilityElement {
+			return (element as ColumnVisibilityElement).type === ElementType.COLUMN_VISIBILITY;
+		}
+	}
+
 	export enum ElementType {
 		BUTTON = "button",
 		MULTI_SELECTION = "multi_selection",
 		SEARCH = "search",
-		FILTER = "filter"
+		FILTER = "filter",
+		COLUMN_VISIBILITY = "column_visibility"
 	}
 
 	export interface SectionItem {
@@ -513,11 +536,11 @@ export namespace OverviewModel {
 		}
 
 		/** Relationship traversal path for filtering across related documents. */
-		interface RelationshipContext {
+		export interface RelationshipContext {
 			readonly relationship: string;
 			readonly targetRole: string;
 			/** CHILD for parent-child, LINK for associative. */
-			readonly type?: "CHILD" | "LINK";
+			readonly type: "CHILD" | "LINK";
 		}
 
 		/** Union of all supported filter item types. */
@@ -639,7 +662,10 @@ export namespace OverviewModel {
 			export type Item = FieldBasedItem<"boolean", Options>;
 		}
 
-		/** Multi-value filter for enumeration fields (checkboxes or compact dropdown). OR-joined. */
+		/**
+		 * Multi-value filter for enumeration fields (checkboxes or compact dropdown). OR-joined.
+		 * On the wire the OR is sent as a single `exact_match` carrying all selected values.
+		 */
 		export namespace Enumeration {
 			export interface Options extends FieldBasedOption, Options.Empty, Options.Invert {
 				readonly criteria?: string[];

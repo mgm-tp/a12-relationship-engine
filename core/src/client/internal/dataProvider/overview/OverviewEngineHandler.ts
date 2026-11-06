@@ -39,9 +39,9 @@ import {
 	type DataProvidersConfig
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import type { DataProviderHandler } from "../types.js";
 import { RelationshipEngineDataHolder } from "../../../../store/index.js";
 import type { RelationshipEngineActions } from "../../../../store/index.js";
+import type { DataProviderHandler } from "../types.js";
 
 import { createOERelationshipRequestSelectorMap } from "./OERequestSelectorMapFactory.js";
 import { createRelationshipOverviewDataProvider } from "./RelationshipOverviewDataProvider.js";

@@ -31,13 +31,13 @@
  */
 
 import type { Annotation } from "@com.mgmtp.a12.base/base-model-api";
+import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
-import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import type { RelationshipUiModel } from "../relationship-ui-model.js";
 import type { OverviewModel } from "../../../../models/overview-model.js";
 import type { ComponentConfiguration } from "../../binding/binding-model.js";
+import type { RelationshipUiModel } from "../relationship-ui-model.js";
 
 /**
  * Removes readonly from all properties of T and unwraps ReadonlyArray.

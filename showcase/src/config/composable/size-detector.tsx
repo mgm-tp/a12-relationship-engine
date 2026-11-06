@@ -44,4 +44,4 @@ export const SizeProvider: React.FC<Container> = ({ children }) => {
 /**
  * Wraps the application with the SizeProvider for responsive breakpoint detection
  */
-export const withSizeDetector = <T extends A12ApplicationConfig>(cfg: T) => addWrapper<T>(SizeProvider, "outer")(cfg);
+export const withSizeDetector = <T extends A12ApplicationConfig>(cfg: T) => addWrapper(SizeProvider, "outer")(cfg);

@@ -31,28 +31,27 @@
  */
 
 import type { Annotation } from "@com.mgmtp.a12.base/base-model-api";
-import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 import type { GenericModel, WorkspaceModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
+import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
-import { MULTI_CONTEXT_SEPARATOR } from "../constants.js";
-import { ModelNotFoundError } from "../model-not-found-error.js";
 import type { OverviewModel } from "../../../../../models/overview-model.js";
+import { MULTI_CONTEXT_SEPARATOR } from "../constants.js";
 import { replaceRolesAnnotations } from "../model-accessors/header-accessors.js";
 import { isOverviewModel, isLegacyGeneratedDocumentModel } from "../model-accessors/type-guards.js";
+import { ModelNotFoundError } from "../model-not-found-error.js";
 
 import type { OverviewStructureFinalRuM } from "./types.js";
 
 export type { OverviewStructureFinalRuM };
-import { buildOverviewContextMap } from "./overview-context-map.js";
-import { reconcileSubHeaderSlots } from "./interactive-stripper.js";
 import { analyzeGeneratedDocumentModel } from "./generated-doc-analyzer.js";
-import { buildGlobalCandidatePageSizeMap } from "./global-page-size-map.js";
-import { shouldCloneCandidate } from "./global-candidate-relationship-map.js";
 import { findGeneratedDocModelId } from "./generated-doc-overview-helpers.js";
 import { remapOverviewWithGeneratedDoc } from "./generated-doc-overview-remapper.js";
+import { shouldCloneCandidate } from "./global-candidate-relationship-map.js";
+import { buildGlobalCandidatePageSizeMap } from "./global-page-size-map.js";
+import { reconcileSubHeaderSlots } from "./interactive-stripper.js";
 import { collectOrphanSelectedOverviewDeletionIds } from "./orphan-selected-overview-cleanup.js";
 import { resolveCloneId, createCleanClones, cloneOverviewModel, handleCandidateClones } from "./overview-cloner.js";
-import type { QueryStrategy, OverviewContext, OverviewStructureResult, TypedGeneratedDocAnalysis } from "./types.js";
+import { buildOverviewContextMap } from "./overview-context-map.js";
 import {
 	resolveQueryStrategy,
 	generateCandidateQueryModel,
@@ -63,6 +62,7 @@ import {
 	resolveSourceContextFromRelationship,
 	resolveTargetDocumentModelIdFromRelationship
 } from "./relationship-content-resolver.js";
+import type { QueryStrategy, OverviewContext, OverviewStructureResult, TypedGeneratedDocAnalysis } from "./types.js";
 
 type OverviewStructureRolesAnnotations = readonly Annotation[];
 

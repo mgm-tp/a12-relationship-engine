@@ -34,15 +34,7 @@ import { test, expect, describe } from "vitest";
 
 import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { createDataHolder } from "../../utils/activity.js";
-import { CddActions } from "../../../internal/cdm/cdd/redux/index.js";
-import dg from "../../mocks/scdm/loadDG/dg.json" with { type: "json" };
 import { toCdd } from "../../../internal/cdm/cdd/core/adapter/toCdd.js";
-import { createLinkDescriptor } from "../../mocks/relationships/mocks.js";
-import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
-import { deserializeDocumentModel } from "../../../internal/cdm/commons/modelUtils.js";
-import { newChangeLog } from "../../../internal/documentGraph/core/changeLog/changeLogImpl.js";
-import type { DeepReadonly, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
 import { newCddState, reduceCddState } from "../../../internal/cdm/cdd/core/impl/cddStateImpl.js";
 import {
 	handleCddAddLinks,
@@ -50,6 +42,14 @@ import {
 	handleCddReplaceLink,
 	type ScdmDataHolderShape
 } from "../../../internal/cdm/cdd/redux/dhReducersImpl.js";
+import { CddActions } from "../../../internal/cdm/cdd/redux/index.js";
+import { deserializeDocumentModel } from "../../../internal/cdm/commons/modelUtils.js";
+import { newChangeLog } from "../../../internal/documentGraph/core/changeLog/changeLogImpl.js";
+import type { DeepReadonly, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
+import { createLinkDescriptor } from "../../mocks/relationships/mocks.js";
+import dg from "../../mocks/scdm/loadDG/dg.json" with { type: "json" };
+import { createDataHolder } from "../../utils/activity.js";
+import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
 
 import cddDocument from "./Contract24CddWithSinceNull.json" with { type: "json" };
 import policeHolderLinkRef from "./PoliceHolderLinkRef.json" with { type: "json" };

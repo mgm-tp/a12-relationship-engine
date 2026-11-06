@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Category_Category_AvailableItemsOverview",
 		"modelType": "overview",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.1.0",
 		"locales": [
 			{
 				"code": "en"

@@ -34,14 +34,15 @@ import { put, select, type SagaGenerator } from "typed-redux-saga";
 
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
+import { Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
 import { FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
-import { Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
 import { LinkSelectors } from "../../../store/index.js";
+import type { Changelog } from "../../../store/index.js";
 import { ModelSelectors } from "../../../store/index.js";
-import { ChangelogSelectors } from "../../../store/index.js";
 import { nextDraftingLinkId } from "../../../store/index.js";
+import { ChangelogSelectors } from "../../../store/index.js";
 import { RelationshipEngineActions } from "../../../store/index.js";
 import { RelationshipEngineDataHolder } from "../../../store/index.js";
 
@@ -85,22 +86,32 @@ class RelationshipEngineDynamicLinkFormDataProvider implements DataProvider {
 		yield* put(config.details.saving.done({}));
 
 		if (selectedLinkId) {
-			const [foundLinkRef] = yield* select(LinkSelectors.findLinkById(parentActivityId, selectedLinkId));
+			const [foundLinkRef] = yield* select(LinkSelectors.link(parentActivityId, selectedLinkId));
 
 			if (!foundLinkRef) {
 				throw new Error(`Selected link with id ${selectedLinkId} not found in parent activity ${parentActivityId}`);
 			}
 
+			const documentModelName = yield* select(
+				ModelSelectors.linkDocumentModelName(foundLinkRef.linkDescriptor.relationshipModel)
+			);
+
+			if (!documentModelName) {
+				throw new Error(
+					`Unable to resolve document model name for link ${selectedLinkId} in parent activity ${parentActivityId}`
+				);
+			}
+
+			const linkDocChanged: Changelog.LinkDocChanged = {
+				kind: "linkDocChanged",
+				linkId: selectedLinkId,
+				linkRef: foundLinkRef,
+				linkDocument: data.document,
+				documentModelName
+			};
+
 			yield* put(
-				RelationshipEngineActions.Commands.addChangeLog({
-					activityId: parentActivityId,
-					change: {
-						kind: "linkDocChanged",
-						linkId: selectedLinkId,
-						linkRef: foundLinkRef,
-						linkDocument: data.document
-					}
-				})
+				RelationshipEngineActions.Commands.addChangeLog({ activityId: parentActivityId, change: linkDocChanged })
 			);
 
 			const parentActivity = yield* select(ActivitySelectors.activityById(parentActivityId));
@@ -151,7 +162,7 @@ class RelationshipEngineDynamicLinkFormDataProvider implements DataProvider {
 			RelationshipEngineActions.Events.linkAdded({
 				activityId: parentActivityId,
 				linkRef: {
-					id: nextDraftingLinkId(relationshipName, changelog),
+					id: nextDraftingLinkId(relationshipName),
 					linkDescriptor: {
 						relationshipModel: relationshipName,
 						entities: [

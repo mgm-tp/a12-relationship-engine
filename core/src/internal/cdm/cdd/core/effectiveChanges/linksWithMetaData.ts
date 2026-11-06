@@ -35,17 +35,17 @@
  * @experimental
  */
 
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { assertUnreachable } from "../../../../shared/assertion.js";
-import type { DgChangeLog } from "../../../../documentGraph/core/slices.js";
-import type { Relationship } from "../../../../relationship/relationship.js";
-import { extractLinkDocument } from "../../../../documentGraph/core/index.js";
-import type { DeepReadonly } from "../../../../documentGraph/core/utilityTypes.js";
-import type { DocumentGraph } from "../../../../documentGraph/core/documentGraph.js";
-import { isLinkRelatedChange } from "../../../../documentGraph/core/changeLog/changeLogImpl.js";
 import type { ChangeLog, LinkDeleted } from "../../../../documentGraph/core/changeLog/changeLog.js";
+import { isLinkRelatedChange } from "../../../../documentGraph/core/changeLog/changeLogImpl.js";
+import type { DocumentGraph } from "../../../../documentGraph/core/documentGraph.js";
+import { extractLinkDocument } from "../../../../documentGraph/core/index.js";
+import type { DgChangeLog } from "../../../../documentGraph/core/slices.js";
+import type { DeepReadonly } from "../../../../documentGraph/core/utilityTypes.js";
+import type { Relationship } from "../../../../relationship/relationship.js";
+import { assertUnreachable } from "../../../../shared/assertion.js";
 
 /** @internal */
 export interface LinkWithMutationMetadataAndTime extends Relationship.LinkWithMutationMetadata {

@@ -37,7 +37,6 @@
  */
 import { call, fork, select, type SagaGenerator } from "typed-redux-saga";
 
-import { isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import {
 	Model,
 	Activity,
@@ -47,17 +46,18 @@ import {
 	NEW_INSTANCE_IDENTIFIER,
 	extractModelsInScenePayload
 } from "@com.mgmtp.a12.client/client-core";
+import { isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { CddSelectors } from "../cdd/redux/index.js";
-import { InternalModelSelectors } from "../../shared/selectors.js";
-import { assertObject, assertNotNullish } from "../../shared/assertion.js";
 import { type RequestSelectorMap, DefaultRequestSelectorMap } from "../../server-connectors/request-selector-map.js";
+import { assertObject, assertNotNullish } from "../../shared/assertion.js";
+import { InternalModelSelectors } from "../../shared/selectors.js";
+import { CddSelectors } from "../cdd/redux/index.js";
 
+import type { Models, LoadType, CddDataHandler } from "./CddDataHandler.js";
 import { isSetCddInActivity } from "./isCddActivity.js";
+import { StandaloneActivityHandler } from "./StandaloneActivityHandler.js";
 import { isParentCdmActivity } from "./subactivity/parent-activity.js";
 import { SubActivityHandler } from "./subactivity/SubActivityHandler.js";
-import { StandaloneActivityHandler } from "./StandaloneActivityHandler.js";
-import type { Models, LoadType, CddDataHandler } from "./CddDataHandler.js";
 
 /**
  * Provides CDM activities with data loading and saving.
@@ -143,6 +143,10 @@ class CDDDataProvider implements DataProvider {
  */
 export const cddDataProvider = new CDDDataProvider();
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function createCddDataProvider(options?: { requestSelectorMap?: RequestSelectorMap }): CDDDataProvider {
 	return new CDDDataProvider(options);
 }

@@ -302,8 +302,7 @@
           "type": "boolean"
         },
         "labelHidden": {
-          "type": "boolean",
-          "const": true
+          "type": "boolean"
         },
         "confirmation": {
           "$ref": "#/definitions/RelationshipUiModel.ButtonConfirmation"
@@ -343,9 +342,6 @@
           ]
         }
       },
-      "required": [
-        "name"
-      ],
       "additionalProperties": false
     },
     "RelationshipUiModel.ButtonConfirmation": {

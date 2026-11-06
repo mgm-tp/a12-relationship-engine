@@ -38,13 +38,13 @@
 import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { FormModelMap } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { Screen } from "./Screen.js";
-import type { WidgetMap } from "./widgetMap.js";
-import { DetachedRepeat } from "./DetachRepeat.js";
 import type { ComponentMap } from "./componentMap.js";
+import { RelationshipEngineContextProvider } from "./context/RelationshipEngineContext.js";
 import { CustomScreenElement } from "./CustomScreenElement.js";
 import { DefaultWidgetMap, DefaultComponentMap } from "./default.js";
-import { RelationshipEngineContextProvider } from "./context/RelationshipEngineContext.js";
+import { DetachedRepeat } from "./DetachRepeat.js";
+import { Screen } from "./Screen.js";
+import type { WidgetMap } from "./widgetMap.js";
 
 /**
  * The form model map for Relationship Engine components.
@@ -62,7 +62,7 @@ export interface RelationshipEngineFormModelMap extends Partial<FormModelMap> {
  * @experimental
  */
 export interface RelationshipEngineFormModelMapOptions {
-	/** @internal */
+	/** @experimental */
 	readonly componentMap?: Partial<ComponentMap>;
 	/** @internal */
 	readonly widgetMap?: Partial<WidgetMap>;
@@ -87,7 +87,8 @@ export function createRelationshipEngineFormModelMap(
 		},
 		CustomScreenElement: {
 			component: function CustomSectionWithComponentProvider(
-				props: FormModelMap.FormModelComponentProps<FormModel.CustomScreenElement>
+				props: FormModelMap.FormModelComponentProps<FormModel.CustomScreenElement> &
+					FormModelMap.CustomScreenElementProps
 			) {
 				return <CustomScreenElement {...props} />;
 			}

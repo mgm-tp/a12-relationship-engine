@@ -36,7 +36,6 @@
  */
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type {
 	Relationship,
 	JsonRpc2Request,
@@ -44,6 +43,7 @@ import type {
 	QueryJsonRpc2Request,
 	LoadThumbnailUrlsJsonRpc2
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import type { RelationshipActions } from "../../../actions.js";
 import type { Relationship as RelationshipClientApi } from "../../../relationship.js";

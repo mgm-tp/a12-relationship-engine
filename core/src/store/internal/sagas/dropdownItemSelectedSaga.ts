@@ -33,21 +33,22 @@
 import type { SagaGenerator } from "typed-redux-saga";
 import { put, call, select, takeEvery } from "typed-redux-saga";
 
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { type Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
+import { RelationshipEngineActions } from "../actions.js";
+import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { ChangelogSelectors } from "../selectors/changelog.js";
 import { LinkSelectors } from "../selectors/link.js";
 import { ModelSelectors } from "../selectors/model.js";
-import { RelationshipEngineActions } from "../actions.js";
 import { ThumbnailSelectors } from "../selectors/thumbnail.js";
-import { ChangelogSelectors } from "../selectors/changelog.js";
-import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import type { Changelog } from "../state.js";
 import { nextDraftingLinkId } from "../utils/linkIdAndDocRef.js";
 import { buildOpenLinkFormAction } from "../utils/openLinkFormActivity.js";
 
-import { reloadAndPropagate } from "./helpers/reloadAndPropagate.js";
-import { enforceSingleSelection } from "./helpers/enforceSingleSelection.js";
 import { selectSourceDocRef, selectDropdownDataHolder } from "./helpers/dropdownUtils.js";
+import { enforceSingleSelection } from "./helpers/enforceSingleSelection.js";
+import { reloadAndPropagate } from "./helpers/reloadAndPropagate.js";
 
 export function* dropdownItemSelectedSaga(): SagaGenerator<void> {
 	yield* takeEvery(RelationshipEngineActions.Events.dropdownItemSelected, handleDropdownItemSelected);
@@ -74,20 +75,21 @@ function* handleDropdownItemSelected(
 		return;
 	}
 
-	const changelogParams = { relationshipModel: relationshipName, targetRole, sourceDocRef };
-	const pendingAdded = yield* select(ChangelogSelectors.pendingAdded(activityId, changelogParams));
+	const pendingAdded = yield* select(
+		ChangelogSelectors.pendingAdded(activityId, sourceDocRef, relationshipName, targetRole)
+	);
 	const persistedDocRef = dropdownHolder.data?.selectedItem?.docRef;
 
-	const linkFormModels = yield* select(ModelSelectors.linkFormModelByName(uiConfiguration.component.linkFormModel));
+	const linkFormModel = yield* select(ModelSelectors.linkFormModelByName(uiConfiguration.component.linkFormModel));
 
-	if (selectedDocRef && linkFormModels !== undefined) {
+	if (selectedDocRef && linkFormModel !== undefined) {
 		const thumbnails = yield* select(ThumbnailSelectors.thumbnails(activityId));
 
 		yield* put(
 			buildOpenLinkFormAction({
 				activityId,
-				formModel: linkFormModels.formModel,
-				documentModel: linkFormModels.documentModel,
+				formModel: linkFormModel.formModel,
+				documentModel: linkFormModel.documentModel,
 				sourceDocRef,
 				sourceRole,
 				relationshipName,
@@ -102,9 +104,9 @@ function* handleDropdownItemSelected(
 	}
 
 	const deleteLinkByDocRef = function* (docRef: string): SagaGenerator<void> {
-		const [foundLinkRef] = yield* select(
-			LinkSelectors.findLink(activityId, {
-				relationshipModel: relationshipName,
+		const [foundLinkRef, foundLinkDocument] = yield* select(
+			LinkSelectors.linkByParticipants(activityId, {
+				relationshipName,
 				source: { role: sourceRole, docRef: sourceDocRef },
 				target: { role: targetRole, docRef }
 			})
@@ -114,12 +116,14 @@ function* handleDropdownItemSelected(
 			return;
 		}
 
-		yield* put(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: { kind: "linkDeleted", linkId: foundLinkRef.id, linkRef: foundLinkRef }
-			})
-		);
+		const linkDeleted: Changelog.LinkDeleted = {
+			kind: "linkDeleted",
+			linkId: foundLinkRef.id,
+			linkRef: foundLinkRef,
+			linkDocument: foundLinkDocument
+		};
+
+		yield* put(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkDeleted }));
 	};
 
 	// Remove pending additions (other than the newly selected one)
@@ -144,8 +148,7 @@ function* handleDropdownItemSelected(
 	);
 
 	if (selectedDocRef && !pendingAdded.includes(selectedDocRef)) {
-		const existingChangelog = yield* select(ChangelogSelectors.changelog(activityId));
-		const newLinkId = nextDraftingLinkId(relationshipName, existingChangelog);
+		const newLinkId = nextDraftingLinkId(relationshipName);
 		const groupPath = yield* select(ModelSelectors.groupPath(activityId, dropdownHolder.descriptor));
 
 		const entities: Array<{ role: string; docRef: string }> = [];
@@ -173,19 +176,16 @@ function* handleDropdownItemSelected(
 		const relationshipModel = yield* select(ModelSelectors.relationshipModel(relationshipName));
 		const linkDocument = relationshipModel?.content.linkDocumentModel ? {} : undefined;
 
-		yield* put(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: {
-					kind: "linkAdded",
-					linkId: newLinkId,
-					linkRef,
-					targetDocument,
-					targetDocumentModelName,
-					linkDocument
-				}
-			})
-		);
+		const linkAdded: Changelog.LinkAdded = {
+			kind: "linkAdded",
+			linkId: newLinkId,
+			linkRef,
+			targetDocument,
+			targetDocumentModelName,
+			linkDocument
+		};
+
+		yield* put(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkAdded }));
 
 		// Enforce single selection after writing the new linkAdded entry
 		yield* call(enforceSingleSelection, activityId, linkRef);

@@ -37,18 +37,18 @@
 
 import { all, put, call, select, type SagaGenerator } from "typed-redux-saga";
 
+import { type Activity, ActivityActions, LocaleSelectors, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import { setThumbnails } from "@com.mgmtp.a12.client/client-core/a12internal";
 import { convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
 import { Dispatcher, LoadThumbnailUrlsJsonRpc2 } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import { type Activity, ActivityActions, LocaleSelectors, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { RelationshipActions } from "../../actions.js";
-import { RequestBuilder } from "../../../server-connectors/requestBuilder.js";
 import type { RequestSelectorMap } from "../../../server-connectors/request-selector-map.js";
+import { RequestBuilder } from "../../../server-connectors/requestBuilder.js";
+import { RelationshipActions } from "../../actions.js";
 
 import { convertResponses } from "./server/convertResponses.js";
-import { wrapIfServerError } from "./server/wrapIfServerError.js";
 import { createLoadRequests } from "./server/createLoadRequests.js";
+import { wrapIfServerError } from "./server/wrapIfServerError.js";
 
 /* @internal */
 export function* loadData(

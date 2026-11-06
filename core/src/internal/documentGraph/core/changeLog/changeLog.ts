@@ -71,6 +71,8 @@ import type { DocRef } from "../utilityTypes.js";
  * <br> ==> Resulting requests for Save with approach (b):
  * <br> `MODIFY_DOCUMENT Id 5`
  * <br> The effect of the *implicit compaction* in (b) is obvious.
+ * @deprecated Use `ChangelogSelectors.changes` from the new architecture instead.
+ * @legacy
  */
 export interface ChangeLog<SNAPSHOT_TYPE> {
 	readonly changes: Change<SNAPSHOT_TYPE>[];
@@ -79,31 +81,59 @@ export interface ChangeLog<SNAPSHOT_TYPE> {
 
 //#region ==== Change and Marker Types ====
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export type LinkChange = LinkAdded | LinkDeleted | LinkDocChanged;
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export type DocumentChange = DocChanged | DocAdded;
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface LinkAdded {
 	readonly kind: "linkAdded";
 	readonly linkId: string;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface LinkDeleted {
 	readonly kind: "linkDeleted";
 	readonly linkId: string;
 	readonly linkRef: RelationshipServerApi.LinkRef;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface LinkDocChanged {
 	readonly kind: "linkDocChanged";
 	readonly linkId: string;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface DocAdded {
 	readonly kind: "docAdded";
 	readonly docRef: DocRef;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface DocChanged {
 	readonly kind: "docChanged";
 	readonly docRef: DocRef;
@@ -113,11 +143,17 @@ export interface DocChanged {
 // Thus, if this change kind is removed (or not triggered with ADD_DG), then re-think the Cdd update logic
 /**
  * This change is used to mark DG merges, e.g. with dg.SET_DG and cdd.MERGE
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export interface DgMerged {
 	readonly kind: "dgMerged";
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface Marker<SNAPSHOT_TYPE> {
 	readonly kind: "marker";
 	readonly id: string;
@@ -126,6 +162,10 @@ export interface Marker<SNAPSHOT_TYPE> {
 
 // Note: Rollback is jumping back to the last open marker of a certain markerType without an end marker
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export type Change<SNAPSHOT_TYPE> =
 	| LinkAdded
 	| LinkDeleted

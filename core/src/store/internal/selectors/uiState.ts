@@ -37,14 +37,17 @@ import { type Dialog, type RelationshipEngineUiState, RelationshipEngineUiState 
 
 import { createSelector } from "./selector.js";
 
-/** @internal */
+/** @experimental */
 export namespace UiStateSelectors {
-	/** Selects the relationship engine UI state from the default data holder's slices. */
-	export function state(activityId: string): Selector<RelationshipEngineUiState | undefined> {
-		return (reduxState) => stateReselect(reduxState, activityId);
+	/**
+	 * Selects the relationship engine UI state from the default data holder's slices.
+	 * @internal
+	 */
+	export function uiState(activityId: string): Selector<RelationshipEngineUiState | undefined> {
+		return (reduxState) => uiStateReselect(reduxState, activityId);
 	}
 
-	const stateReselect = createSelector(
+	const uiStateReselect = createSelector(
 		[
 			(reduxState: object, activityId: string) =>
 				ActivitySelectors.activityPropById(activityId, Activity.findDefaultDataHolder)(reduxState)
@@ -70,26 +73,28 @@ export namespace UiStateSelectors {
 		return undefined;
 	}
 
-	/** Selects the dialog state from the default data holder's UI state slice. */
+	/** Selects the dialog state from the default data holder's UI state slice. @experimental */
 	export function dialog(activityId: string): Selector<Dialog> {
 		return (reduxState) => dialogReselect(reduxState, activityId);
 	}
 
 	const dialogReselect = createSelector(
-		[(reduxState: object, activityId: string) => stateReselect(reduxState, activityId)],
+		[(reduxState: object, activityId: string) => uiStateReselect(reduxState, activityId)],
 		(reUiState): Dialog => reUiState?.dialog ?? null
 	);
 
-	/** Identifies a selected item via sub-activity resolution — the docRef and linkId of the currently selected row. */
+	/**
+	 * Identifies a selected item via sub-activity resolution — the docRef and linkId of the currently selected row.
+	 * @experimental
+	 */
 	export interface SelectedItemRef {
 		readonly docRef: string;
 		readonly linkId: string;
 	}
 
 	/**
-	 * Resolves the currently selected item reference from the (single) child activity of `activityId`,
-	 * reading its descriptor's `instance` and `selectedLinkId`. A parent RE activity is expected to have
-	 * at most one child activity at a time.
+	 * Resolves the currently selected item reference from the child activity of `activityId`, reading its descriptor's `instance` and `selectedLinkId`.
+	 * @experimental
 	 */
 	export function selectedItem(activityId: string): Selector<SelectedItemRef | undefined> {
 		return (state) => selectedItemReselect(state, activityId);
@@ -107,5 +112,18 @@ export namespace UiStateSelectors {
 				linkId: subActivity.descriptor.selectedLinkId
 			};
 		}
+	);
+
+	/**
+	 * Return true when `activityId` has a child activity carrying an `instance` descriptor
+	 * @internal
+	 */
+	export function hasActiveChildActivity(activityId: string): Selector<boolean> {
+		return (state) => hasActiveChildActivityReselect(state, activityId);
+	}
+
+	const hasActiveChildActivityReselect = createSelector(
+		[(state: object, activityId: string) => ActivitySelectors.childActivityWithInstance(activityId)(state)],
+		(subActivity: Activity | undefined): boolean => subActivity !== undefined
 	);
 }

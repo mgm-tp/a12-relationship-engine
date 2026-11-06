@@ -34,9 +34,9 @@ import { test, expect, describe } from "vitest";
 
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 
-import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
 import { relshPathToModelPath } from "../../../internal/cdm/cdd/core/index.js";
 import { deserializeDocumentModel } from "../../../internal/cdm/commons/modelUtils.js";
+import contractCDM from "../testData/ContractCDM.json" with { type: "json" };
 
 import TestModel from "./TestModel.json" with { type: "json" };
 

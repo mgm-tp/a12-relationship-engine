@@ -33,15 +33,13 @@
 import { it, expect, describe } from "vitest";
 
 import { assertDeletionSafety } from "../internal/test-support/graph-validators.js";
-import type { ModelIndex, IndexedModel } from "../internal/test-support/model-index.js";
-import { assertLinkExcludeQueryShape } from "../internal/test-support/query-shape-validator.js";
 import {
 	assertLinkExcludeLinkReferences,
 	assertNoMixedLinkReferenceTypes
 } from "../internal/test-support/linkref-validator.js";
+import type { ModelIndex, IndexedModel } from "../internal/test-support/model-index.js";
+import { assertLinkExcludeQueryShape } from "../internal/test-support/query-shape-validator.js";
 
-import { getRowActivation } from "./fixture-utils.js";
-import { requireModel, annotationsOf, modelReferencesOf, headerRefsWithPurpose } from "./location-dualpane-fixture.js";
 import {
 	columns,
 	linkReferenceTypes,
@@ -55,6 +53,8 @@ import {
 	CO_INSURER_GENERATED_DOCUMENT_ID,
 	runCoInsurerDualPaneNonKeepExtraction
 } from "./co-insurer-link-nonkeep-fixture.js";
+import { getRowActivation } from "./fixture-utils.js";
+import { requireModel, annotationsOf, modelReferencesOf, headerRefsWithPurpose } from "./location-dualpane-fixture.js";
 
 /** Target-document element refs (Contract-document fields accessed via the I4 include). */
 const TARGET_REFS = ["field_4e3fe", "field_6268b", "group_d1772"] as const;

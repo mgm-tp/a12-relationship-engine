@@ -34,14 +34,14 @@ import assert from "node:assert";
 
 import { test, describe } from "vitest";
 
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import { type Model, NEW_INSTANCE_IDENTIFIER } from "@com.mgmtp.a12.client/client-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { createTestModels } from "../../../mocks/ModelsUtil.js";
 import { toCdd } from "../../../../internal/cdm/cdd/core/adapter/toCdd.js";
 import type { CddState } from "../../../../internal/cdm/cdd/core/cddState.js";
 import { type CdmData, createEmptyCdmData } from "../../../../internal/cdm/cddUtils/cdmData.js";
 import type { DgChangeLog, DeepReadonly, DocumentGraph } from "../../../../internal/documentGraph/core/index.js";
+import { createTestModels } from "../../../mocks/ModelsUtil.js";
 
 describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 	describe("cddUtils.createInitialCdmData", () => {

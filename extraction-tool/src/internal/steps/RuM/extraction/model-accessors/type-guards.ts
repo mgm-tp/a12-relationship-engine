@@ -35,10 +35,10 @@ import type { RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices
 import type { QueryModel as QueryModelFromCore } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
 import type { FormModel } from "../../../../../models/form-model.js";
+import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
+import type { OverviewModel } from "../../../../../models/overview-model.js";
 import type { BindingModel } from "../../../binding/binding-model.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
-import type { OverviewModel } from "../../../../../models/overview-model.js";
-import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
 
 import { getHeader } from "./header-accessors.js";
 

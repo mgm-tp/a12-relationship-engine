@@ -38,6 +38,10 @@
 import type { Header, ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import { type DocumentModel, DocumentServiceFactory } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function queryRootName(documentModel: DocumentModel): string | undefined {
 	return resolveHeaderAnnotationOrUndefined(documentModel.header, "cdm.queryRoot");
 }

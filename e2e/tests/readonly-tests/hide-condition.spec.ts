@@ -62,14 +62,14 @@ test.describe("hideCondition", () => {
 
 			await page.getByText("Locations (Dual)").click();
 
-			await expect(page.getByText("Address overview")).toBeVisible();
+			await expect(page.getByText("Available addresses")).toBeVisible();
 
 			await page.getByText("Postal address (Single)").click();
 
 			await page.getByRole("checkbox", { name: "no address required" }).check();
 
 			await page.getByText("Locations (Dual)").click();
-			await expect(page.getByText("Address overview")).toBeHidden();
+			await expect(page.getByText("Available addresses")).toBeHidden();
 		});
 	});
 	test.describe("Table List", () => {

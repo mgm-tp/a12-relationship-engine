@@ -37,14 +37,6 @@
 
 import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
-import { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
-import { setThumbnails, convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
-import {
-	Dispatcher,
-	LoadThumbnailUrlsJsonRpc2,
-	type DocumentJsonRpc2Request,
-	type RelationshipJsonRpc2request
-} from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	Model,
 	Activity,
@@ -55,19 +47,27 @@ import {
 	type DataProvider,
 	NEW_INSTANCE_IDENTIFIER
 } from "@com.mgmtp.a12.client/client-core";
+import { setThumbnails, convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
+import {
+	Dispatcher,
+	LoadThumbnailUrlsJsonRpc2,
+	type DocumentJsonRpc2Request,
+	type RelationshipJsonRpc2request
+} from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { RelationshipActions } from "../../actions.js";
-import { assertObject, assertCondition } from "../../../shared/assertion.js";
-import { Relationship as RelationshipClientApi } from "../../relationship.js";
-import { RequestBuilder } from "../../../server-connectors/requestBuilder.js";
-import { getDocumentModelOfSuperType } from "../getDocumentModelOfSuperType.js";
 import type { RequestSelectorMap } from "../../../server-connectors/request-selector-map.js";
+import { RequestBuilder } from "../../../server-connectors/requestBuilder.js";
+import { assertObject, assertCondition } from "../../../shared/assertion.js";
+import { RelationshipActions } from "../../actions.js";
+import { Relationship as RelationshipClientApi } from "../../relationship.js";
+import { getDocumentModelOfSuperType } from "../getDocumentModelOfSuperType.js";
 
 import { convertResponses } from "./server/convertResponses.js";
-import { wrapIfServerError } from "./server/wrapIfServerError.js";
 import { createLoadRequests } from "./server/createLoadRequests.js";
-import type { RequestConfig, LoadRequestResult } from "./server/types.js";
 import { createSaveRequests, isAddDocumentOperationResponse } from "./server/createSaveRequests.js";
+import { reportSaveFailure } from "./server/reportSaveFailure.js";
+import type { RequestConfig, LoadRequestResult } from "./server/types.js";
 
 /* @internal */
 export function* saveData(
@@ -111,8 +111,10 @@ export function* saveData(
 	const documentModel = modelProvider(modelId) ?? getDocumentModelOfSuperType(modelProvider, modelGraph, modelId);
 	assertObject(documentModel, `Expected document model "${modelId}" to exist!`);
 
+	let saveRequests: (DocumentJsonRpc2Request | RelationshipJsonRpc2request)[] = [];
+
 	try {
-		const saveRequests = yield* createSaveRequests(
+		saveRequests = yield* createSaveRequests(
 			documentData.document,
 			documentModel,
 			activity.id,
@@ -143,8 +145,8 @@ export function* saveData(
 			yield* put(ActivityActions.reloadData({ activityId: relatedActivityId }));
 		}
 	} catch (error) {
-		const activityError = yield* call(wrapIfServerError, error);
-		yield* put(saving.failed(activityError as {}));
+		const { language } = yield* select(LocaleSelectors.locale());
+		yield* call(reportSaveFailure, activityId, error, saveRequests, language, saving);
 	}
 }
 

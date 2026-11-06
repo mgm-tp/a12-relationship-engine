@@ -37,13 +37,16 @@
  */
 import { merge } from "lodash-es";
 
-import type { DgChange } from "../slices.js";
-import type { DeepReadonly } from "../utilityTypes.js";
 import type { DgMerged } from "../changeLog/changeLog.js";
 import type { DgDocument, DocumentGraph } from "../documentGraph.js";
+import type { DgChange } from "../slices.js";
+import type { DeepReadonly } from "../utilityTypes.js";
 
 /**
  * @returns a new {@link DocumentGraph}
+ * @deprecated Use {@link withRelationshipEngine} from the new architecture instead; it manages
+ * Document Graph initialization automatically.
+ * @legacy
  */
 export function createDG(): DeepReadonly<DocumentGraph> {
 	return {

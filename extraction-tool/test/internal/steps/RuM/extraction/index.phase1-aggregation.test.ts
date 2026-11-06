@@ -44,8 +44,8 @@ vi.mock("../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decor
 	decorateOverviews: decorateOverviewsMock
 }));
 
-import { extractionTransform } from "../../../../../src/internal/steps/RuM/extraction/index.js";
 import type { ExtractionState } from "../../../../../src/internal/steps/RuM/extraction/extraction-state.js";
+import { extractionTransform } from "../../../../../src/internal/steps/RuM/extraction/index.js";
 import type { OverviewDecorationContext } from "../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/types.js";
 
 function createModelMap(entries: Array<{ header: { id: string } }>): Map<string, object> {

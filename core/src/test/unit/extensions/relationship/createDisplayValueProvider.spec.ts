@@ -34,9 +34,9 @@ import { vi, test, expect, describe } from "vitest";
 
 import type { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 
+import { createDisplayValueProvider } from "../../../../internal/relationship/ui/components/adapter/SingleSelection.js";
 import { getMockModels } from "../../../mocks/relationships/mocks.js";
 import { DE_LOCALIZER_CTX, US_LOCALIZER_CTX } from "../../../utils/localization.js";
-import { createDisplayValueProvider } from "../../../../internal/relationship/ui/components/adapter/SingleSelection.js";
 
 vi.mock("@com.mgmtp.a12.formengine/formengine-core", async (importOriginal) => {
 	return {

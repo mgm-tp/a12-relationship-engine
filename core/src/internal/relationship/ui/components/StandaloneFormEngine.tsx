@@ -39,10 +39,9 @@
 
 import React, { Component } from "react";
 import { connect, Provider } from "react-redux";
+
 import { type Store, createStore, type Reducer, applyMiddleware, type Middleware } from "redux";
 
-import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
-import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import {
 	type FormModel,
 	type EngineState,
@@ -56,6 +55,8 @@ import {
 	type DefaultDispatchProps,
 	defaultMapDispatchToProps
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel, IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { Locale } from "@com.mgmtp.a12.utils/utils-localization";
 
 // Attention: All of these props are for initialization only - changes are ignored!
 /** @internal */

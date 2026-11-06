@@ -38,14 +38,9 @@
 import { select, type SagaGenerator } from "typed-redux-saga";
 
 import { Model, ModelSelectors } from "@com.mgmtp.a12.client/client-core";
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { DocumentSpec, QueryJsonRpc2Response } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { assertObject } from "../../shared/assertion.js";
-import { CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
-import { DocumentProcessors } from "../../relationship/shared.js";
-import { getLink } from "../../relationship/platform/relationshipDataProvider/server/utils.js";
-import { getDocumentModelOfSuperType } from "../../relationship/platform/getDocumentModelOfSuperType.js";
 import type {
 	DgDocs,
 	DgLinks,
@@ -54,6 +49,11 @@ import type {
 	DocumentGraph,
 	DgLinkInternal
 } from "../../documentGraph/core/index.js";
+import { getDocumentModelOfSuperType } from "../../relationship/platform/getDocumentModelOfSuperType.js";
+import { getLink } from "../../relationship/platform/relationshipDataProvider/server/utils.js";
+import { DocumentProcessors } from "../../relationship/shared.js";
+import { assertObject } from "../../shared/assertion.js";
+import { CDD_DOC_REF } from "../cdmCommons/cddTechnical.js";
 
 let counterForDifferentiation = 0;
 

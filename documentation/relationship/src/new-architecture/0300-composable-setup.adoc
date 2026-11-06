@@ -29,6 +29,8 @@ This chapter describes how the Relationship Engine plugs into an A12 client appl
 
 Beyond ordering and uniqueness, no special configuration object is required for the Relationship Engine itself: the engine reads everything it needs from the application's models, from the descriptors of the activities the application opens, and from the data services configuration provided by `withDataServicesConfiguration`.
 
+Pass a `dataProviderOptions` property in the config object to customize how the engine builds DataServices requests (e.g. to supply a custom `requestSelectorMap`).
+
 [NOTE]
 ====
 When the application uses Composed Document Model (CDM) activities with attachment support, `initialConfig.formEngine.sagas` must be configured with `RelationshipEngineFactories.createFormEngineSagaOptions()` _before_ the composable chain runs. See <<new-arch-getting-started,Getting Started>> for the full setup.
@@ -55,8 +57,8 @@ The Relationship Engine uses Overview Engine as the rendering delegate for the s
 
 The data provider loads in three phases on the standard activity init path:
 
-. *Document Graph* (Composed Document Model only). The Composed Document Model tree is fetched from DataServices and populates the Document Graph data holder. Relationship UI Models are identified from the form model.
-. *Source-entity resolution*. For each Relationship UI Model, the Relationship Engine walks the Composed Document Model relationship chain to determine which document acts as the source for that model's queries.
+. *Document Graph*. The document and its direct links are fetched from DataServices and populate the Document Graph data holder. For Composed Document Model activities, the full CDM tree is fetched; for non-CDM activities, a simplified graph containing the root document and direct links is built. Relationship UI Models are identified from the form model. When the activity's root document reference is the drafting placeholder, the Relationship Engine's own data provider takes over new-document initialization from the platform's `EmptyDocumentDataProvider`, applying the Form Model `initialValue` directly.
+. *Source-entity resolution*. For each Relationship UI Model, the Relationship Engine walks the relationship chain to determine which document acts as the source for that model's queries.
 . *Overview pane and dropdown data*. The data holders for the selected items and available items panes are loaded; dropdown candidate sets are loaded via their Query Models in a single RPC request.
 
 A separate phase fetches sub-document-graph slices when a link is added in Composed Document Model mode and the Relationship UI Model declares a `groupPath`.

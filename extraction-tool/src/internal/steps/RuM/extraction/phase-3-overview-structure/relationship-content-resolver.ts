@@ -30,10 +30,10 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { ModelNotFoundError } from "../model-not-found-error.js";
-import { getModelReferences } from "../model-accessors/header-accessors.js";
 import type { OverviewModel } from "../../../../../models/overview-model.js";
+import { getModelReferences } from "../model-accessors/header-accessors.js";
 import { isQueryModel, isRelationshipModel } from "../model-accessors/type-guards.js";
+import { ModelNotFoundError } from "../model-not-found-error.js";
 
 interface RelationshipCharacteristic {
 	readonly role: string;

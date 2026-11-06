@@ -30,21 +30,25 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { userEvent } from "@testing-library/user-event";
-import { vi, test, expect, describe, beforeAll, type Mock } from "vitest";
 import { render, screen, within, configure } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { vi, test, expect, describe, afterAll, beforeAll, type Mock } from "vitest";
 
 import type { IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import { TestWrapper } from "../../../../utils/rtl/testWrapper.js";
 import { DualPaneSelection, type Relationship } from "../../../../../internal/relationship/index.js";
 import type { Items, MultiSelectionItem } from "../../../../../internal/relationship/ui/components/api.js";
 import type { DualPaneSelectionProps } from "../../../../../internal/relationship/ui/components/DualPaneSelection.js";
+import { TestWrapper } from "../../../../utils/rtl/testWrapper.js";
 
 import { createDocumentModelMock, createOverviewModelMock } from "./componentTestUtils.js";
 
+// testIdAttribute is a global testing-library singleton: with isolate:false (vitest.shared.js),
+// test files can share a worker's module registry, so this must be restored or it leaks into
+// whichever file runs next in the same worker.
 configure({ testIdAttribute: "data-role" });
+afterAll(() => configure({ testIdAttribute: "data-testid" }));
 
 const TEST_LABEL = "test dual pane";
 const TEST_LOCALIZABLE_KEY_PREFIX = "test-prefix-";

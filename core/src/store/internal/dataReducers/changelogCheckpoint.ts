@@ -30,14 +30,15 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { Model, type Activity, isActivityActionWithModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { toCdd } from "../utils/toCdd.js";
-import type { Changelog } from "../state.js";
-import { applyChange } from "../documentGraph/applyChange.js";
 import type { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
+import { applyChange } from "../documentGraph/applyChange.js";
+import { Changelog } from "../state.js";
+import { computeDirtyFromChanges } from "../utils/computeDirtyFromChanges.js";
+import { toCdd } from "../utils/toCdd.js";
 
 export function handlePushChangelogCheckpoint(
 	dataHolders: Activity.DataHolder[],
@@ -75,8 +76,9 @@ export function handlePushChangelogCheckpoint(
  * Synchronously resolves a changelog checkpoint (commit or rollback).
  *
  * - **commit**: pops the last matching checkpoint; no document graph changes.
- * - **rollback**: trims changes back to the checkpoint count, rebuilds the DocumentGraph
- *   by replaying the trimmed changelog, computes CDD if a CDM model is found.
+ * - **rollback**: trims changes back to the checkpoint count via `retainChangesAcrossTrim`
+ *   (see its docs for trim-immunity), rebuilds the DocumentGraph by replaying that sequence,
+ *   and computes CDD if a CDM model is found.
  */
 export function handleResolveChangelogCheckpoint(
 	dataHolders: Activity.DataHolder[],
@@ -124,49 +126,40 @@ export function handleResolveChangelogCheckpoint(
 	const documentGraphDH = dataHolders.find(RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance);
 
 	if (!documentGraphDH) {
-		// Trim changes without DG rebuild
-		return dataHolders.map((dataHolder) => {
-			if (!RelationshipEngineDataHolder.ChangelogDataHolder.isInstance(dataHolder)) {
-				return dataHolder;
-			}
-
-			return {
-				...dataHolder,
-				data: {
-					...dataHolder.data,
-					changes: changelogDH.data.changes.slice(0, checkpoint.changeCount),
-					checkpoints: updatedCheckpoints
-				}
-			};
-		});
+		return dataHolders;
 	}
 
-	const trimmedChanges = changelogDH.data.changes.slice(0, checkpoint.changeCount);
+	const retainedChanges = retainChangesAcrossTrim(changelogDH.data.changes, checkpoint.changeCount);
 	const initialDG = documentGraphDH.slices.initialDocumentGraph ?? documentGraphDH.data;
-	const finalDG = trimmedChanges.reduce((dg, change) => applyChange(dg, change, modelsInScene, modelGraph), initialDG);
+	const finalDG = retainedChanges.reduce((dg, change) => applyChange(dg, change, modelsInScene, modelGraph), initialDG);
 
 	const updatedChangelogData: Changelog = {
 		...changelogDH.data,
-		changes: trimmedChanges,
+		changes: retainedChanges,
 		checkpoints: updatedCheckpoints
 	};
 
-	const hasRemainingChanges = trimmedChanges.some((change) => change.kind !== "cdmRootComputed");
+	const hasRemainingChanges = computeDirtyFromChanges(retainedChanges);
 
 	const cdmName = documentGraphDH.slices.cdmName;
 	const cdmModelRef = modelsInScene.find((r) => r.loadingState === "loaded" && r.model.header.id === cdmName);
+	const rootDocRef = defaultDataHolder?.descriptor.instance;
 
-	if (cdmModelRef?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModelRef.model)) {
+	if (cdmModelRef?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModelRef.model) || !rootDocRef) {
 		return dataHolders.map((dataHolder) => {
 			if (RelationshipEngineDataHolder.ChangelogDataHolder.isInstance(dataHolder)) {
 				return { ...dataHolder, data: updatedChangelogData, dirty: hasRemainingChanges };
+			}
+
+			if (RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance(dataHolder)) {
+				return { ...dataHolder, data: finalDG, dirty: hasRemainingChanges };
 			}
 
 			return dataHolder;
 		});
 	}
 
-	const cdd = toCdd(finalDG, documentGraphDH.slices.rootDocRef, cdmModelRef.model.content.modelRoot);
+	const cdd = toCdd(finalDG, rootDocRef, cdmModelRef.model.content.modelRoot);
 
 	return dataHolders.map((dataHolder) => {
 		if (RelationshipEngineDataHolder.ChangelogDataHolder.isInstance(dataHolder)) {
@@ -183,4 +176,17 @@ export function handleResolveChangelogCheckpoint(
 
 		return dataHolder;
 	});
+}
+
+/**
+ * Trims `changes` back to `changeCount`, then re-appends any `subDocumentGraphAdded` fragments
+ * that sat above the boundary — they're additive server caches, not user changes, so trimming
+ * them would silently drop loaded subtrees. See `internal-changelog-document-graph.adoc`
+ * §Checkpoints for the full trim-immunity rationale and its residual-exposure caveat.
+ */
+function retainChangesAcrossTrim(changes: readonly Changelog.Change[], changeCount: number): Changelog.Change[] {
+	const trimmedChanges = changes.slice(0, changeCount);
+	const trimmedAwayFragments = changes.slice(changeCount).filter(Changelog.SubDocumentGraphAdded.isInstance);
+
+	return [...trimmedChanges, ...trimmedAwayFragments];
 }

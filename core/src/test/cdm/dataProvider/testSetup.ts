@@ -34,17 +34,12 @@ import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { createDataHolder } from "../../utils/activity.js";
-import { createLinkRef } from "../../mocks/relationships/mocks.js";
-import type { Relationship as RelationshipClientApi } from "../../../internal/relationship/relationship.js";
 import type { LinkWithMutationMetadataAndTime } from "../../../internal/cdm/cdd/core/effectiveChanges/linksWithMetaData.js";
-import {
-	type DgDocs,
-	type DgLinks,
-	type DgDocument,
-	type DocumentGraph,
-	generateLinkDocDocRef
-} from "../../../internal/documentGraph/core/index.js";
+import type { DgDocs, DgLinks, DgDocument, DocumentGraph } from "../../../internal/documentGraph/core/index.js";
+import type { Relationship as RelationshipClientApi } from "../../../internal/relationship/relationship.js";
+import { generateLinkDocDocRef } from "../../../store/internal/utils/linkDocRef.js";
+import { createLinkRef } from "../../mocks/relationships/mocks.js";
+import { createDataHolder } from "../../utils/activity.js";
 
 export function setupDG(
 	docRefs: string[],

@@ -35,13 +35,13 @@
  * @module server-connectors
  */
 
-import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 import type { JsonRpc2Response } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	ConnectorLocator,
 	type RestRequestPayload,
 	type RestServerConnector
 } from "@com.mgmtp.a12.utils/utils-connector";
+import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 
 const logger = LoggerFactory.getLogger("extensions/platform-server-connectors");
 

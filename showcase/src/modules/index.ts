@@ -32,16 +32,16 @@
 
 import type { DynamicConfiguration } from "@com.mgmtp.a12.client/client-core";
 
-import { MainMenuModule } from "./main-menu.js";
+import type { ViewNGComponents, RelationshipEngineArch } from "../viewNGComponents.js";
 
-import type { ViewNGComponents } from "../viewNGComponents.js";
-
-import { createOverviewModule } from "./overview/index.js";
-import { ShowcaseConfigModule } from "./showcase-module.js";
 import { createCRUDModule } from "./data_handling/crud/crud.js";
+import { MainMenuModule } from "./main-menu.js";
+import { createOverviewModule } from "./overview/index.js";
+import { createCustomizationExamplesModule } from "./relationships/customization/index.js";
 import { createFormModule } from "./relationships/form/index.js";
 import { createSimpleCDMModule } from "./relationships/simpleCDM/index.js";
 import { createStandaloneModule } from "./relationships/standalone/index.js";
+import { ShowcaseConfigModule } from "./showcase-module.js";
 
 /**
  * All {@link DynamicConfiguration}s of the showcase application. `ShowcaseConfigModule` contributes
@@ -49,8 +49,8 @@ import { createStandaloneModule } from "./relationships/standalone/index.js";
  * render the scenes. The flows are parameterized by the view set so the legacy and composable
  * entries can render with their respective Relationship Engine architectures.
  */
-export function createModules(views: ViewNGComponents): DynamicConfiguration[] {
-	return [
+export function createModules(views: ViewNGComponents, arch?: RelationshipEngineArch): DynamicConfiguration[] {
+	const modules = [
 		ShowcaseConfigModule,
 		MainMenuModule,
 		createOverviewModule(views),
@@ -59,4 +59,6 @@ export function createModules(views: ViewNGComponents): DynamicConfiguration[] {
 		createSimpleCDMModule(views),
 		createCRUDModule(views)
 	];
+
+	return arch === "new" ? [...modules, createCustomizationExamplesModule(views)] : modules;
 }

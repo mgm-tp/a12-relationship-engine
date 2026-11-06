@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { FormModel } from "../../../../../../src/models/form-model.js";
 import { ExtractionState } from "../../../../../../src/internal/steps/RuM/extraction/extraction-state.js";
 import {
 	type ReconcileContext,
 	reconcileAllModelReferences
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-7-model-reconciliation/index.js";
+import type { FormModel } from "../../../../../../src/models/form-model.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

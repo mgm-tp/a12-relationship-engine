@@ -35,22 +35,22 @@
  * @module relationship
  */
 
-import { connect } from "react-redux";
 import React, { useContext } from "react";
+import { connect } from "react-redux";
 
 import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 
-import type { ListItem, ListProps } from "../api.js";
 import { RelationshipActions } from "../../../actions.js";
 import type { Relationship } from "../../../relationship.js";
 import { RelationshipSelectors } from "../../../selectors.js";
+import type { ListItem, ListProps } from "../api.js";
 
 import * as RelationshipUiAdapter from "./adapter.js";
-import { retrieveTargetDocRef } from "./MultiSelection.js";
 import { type AdapterLink, AdapterLinkSelectors } from "./adapterLinkSelectors.js";
+import { retrieveTargetDocRef } from "./MultiSelection.js";
 
 /** @internal */
 export interface StateProps extends RelationshipUiAdapter.StateProps {

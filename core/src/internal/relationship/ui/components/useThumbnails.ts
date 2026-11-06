@@ -33,8 +33,8 @@
 import { useContext } from "react";
 import { useSelector } from "react-redux";
 
-import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
 import { Activity, ViewViews, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
 
 export function useThumbnails(): Record<string, string> | undefined {
 	const activityId = useContext(ViewViews.ActivityContext)?.activityId;

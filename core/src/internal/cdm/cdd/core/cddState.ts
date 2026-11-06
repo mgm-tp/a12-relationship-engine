@@ -41,7 +41,9 @@ import type { DocRef, RelshPath, DeepReadonly, LoadingState } from "../../../doc
 
 /**
  * State shape of CDD
- * @experimental
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export interface CddState {
 	/** Entry document of the CDD. */
@@ -80,12 +82,15 @@ export interface CddState {
 
 /**
  * CDD metadata, i.e. CddState without the actual CDD.
- * @experimental
+ *
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export type PartialCddState = Omit<CddState, "cachedCdd">;
 
 /**
- * @experimental
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export interface CachedCdd {
 	readonly cdd: DeepReadonly<GroupInstance>;
@@ -93,7 +98,8 @@ export interface CachedCdd {
 }
 
 /**
- * @experimental
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export interface PendingCddRelshUsages {
 	readonly key: { relshName: string; targetDocRef: DocRef };
@@ -102,7 +108,8 @@ export interface PendingCddRelshUsages {
 }
 
 /**
- * @experimental
+ * @deprecated Use the new architecture instead.
+ * @legacy
  */
 export interface PendingRelshUsage {
 	readonly relshPath: RelshPath;

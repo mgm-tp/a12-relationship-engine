@@ -32,8 +32,8 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { FormModel } from "../../../../../../src/models/form-model.js";
 import { restoreElementReferences } from "../../../../../../src/internal/steps/RuM/extraction/phase-6-form-model-update/element-reference-restorer.js";
+import type { FormModel } from "../../../../../../src/models/form-model.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

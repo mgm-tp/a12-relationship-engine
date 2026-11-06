@@ -40,21 +40,21 @@ import React, { useState, useContext } from "react";
 import { connect, useDispatch, useSelector } from "react-redux";
 
 import { ModelSelectors } from "@com.mgmtp.a12.client/client-core";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 import { Events, type FormModel, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 import { localizableFromModel, type LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
 
-import type { ListProps } from "../api.js";
-import { areMaxLinksAdded } from "../util.js";
-import { ListWrapper } from "../adapter/List.js";
-import type { Relationship } from "../../../relationship.js";
 import { assertObject } from "../../../../shared/assertion.js";
-import type { AdapterLink } from "../adapter/adapterLinkSelectors.js";
 import { isRelationshipModel } from "../../../../shared/RelationshipModel.js";
 import { descriptorTableListAdd, descriptorTableListEdit } from "../../../localization.js";
+import type { Relationship } from "../../../relationship.js";
+import type { AdapterLink } from "../adapter/adapterLinkSelectors.js";
+import { ListWrapper } from "../adapter/List.js";
+import type { ListProps } from "../api.js";
+import { areMaxLinksAdded } from "../util.js";
 
-import * as ScdmRelationshipUiAdapter from "./scdm_adapter.js";
 import { makeRowsPathForRepeat } from "./makeRowsPathForRepeat.js";
+import * as ScdmRelationshipUiAdapter from "./scdm_adapter.js";
 import { VariantSelectionModal, calculateVariantSelectionItems } from "./variant-selection-modal.js";
 
 /** @internal */

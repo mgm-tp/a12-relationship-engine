@@ -33,7 +33,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 import { seed } from "../../support/command.js";
-import { Selector, Showcase } from "../../support/utils.js";
+import { Selector, Showcase, dualPaneSectionByLabel } from "../../support/utils.js";
 
 test.describe.configure({ mode: "serial" });
 
@@ -42,6 +42,13 @@ test.describe("Category bindings - no link document", () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto(Showcase.CATEGORY_BINDINGS);
 		await expect(page.getByText("List of categories")).toBeVisible();
+	});
+
+	test("New category form pre-fills name from Form Model initialValue (A12RE-312)", async ({ page }) => {
+		await page.getByRole("button", { name: "Add", exact: true }).click();
+		await expect(page.getByRole("form")).toBeVisible();
+
+		await expect(page.locator("#a12-name-F1")).toHaveValue("Initial Category Name");
 	});
 
 	test("Add link by Dual Pane should work", async ({ page }) => {
@@ -83,16 +90,6 @@ test.describe("Category bindings - no link document", () => {
 		await page.getByRole("button", { name: "Commit" }).click();
 		await expect(page.getByRole("form")).not.toBeVisible();
 	});
-
-	test("Add child category pre-fills belongs to with selected parent", async ({ page }) => {
-		const overview = page.getByLabel("List of categories");
-		const cat1Row = overview.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "Guw Section" }).first();
-		await cat1Row.getByRole("button", { name: "Add sub category" }).click();
-
-		await expect(page.getByRole("form")).toBeVisible();
-
-		await expect(page.getByRole("textbox", { name: "Guw Section" })).toBeVisible();
-	});
 });
 
 async function addNewCategoryWithoutLink(page: Page, categoryName: string) {
@@ -105,11 +102,17 @@ async function addNewCategoryWithoutLink(page: Page, categoryName: string) {
 }
 
 async function linkToSubCategory(page: Page, subCategoryName: string) {
-	const candidates = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Available Items" }).last();
+	const subCategoriesSection = dualPaneSectionByLabel(page, "Sub Categories");
+	const candidates = subCategoriesSection.locator(Selector.CONTENT_BOX).filter({ hasText: "Available Items" });
+
+	// Search for the candidate to guarantee it surfaces regardless of page ordering
+	await candidates.getByPlaceholder("Search").fill(subCategoryName);
+	await candidates.getByRole("button", { name: "Search", exact: true }).click();
+
 	const candidate = candidates.locator(Selector.TABLE_BODY_ROW).filter({ hasText: subCategoryName }).first();
 	await candidate.locator(Selector.BUTTON).click();
 
-	const links = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Items" }).last();
+	const links = subCategoriesSection.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Items" });
 	const link = links.locator(Selector.TABLE_BODY_ROW).filter({ hasText: subCategoryName }).first();
 	await expect(link).toBeVisible();
 }

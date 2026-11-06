@@ -41,17 +41,19 @@ import {
 	OverviewEngineDataProvider
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import type { RelationshipOverviewProviderConfig } from "../types.js";
 import { RelationshipEngineDataHolder } from "../../../../store/index.js";
+import type { RelationshipOverviewProviderConfig } from "../types.js";
+
+import { createDescriptorForwardingDataLoader } from "./descriptorForwardingDataLoader.js";
 
 /**
- * A custom OverviewEngineDataProvider that accepts a configurable getModels function.
- * This allows the Relationship Engine to provide its own model resolution logic
- * and dispatches data to the correct relationship engine data holders.
+ * Resolves the overview model per RE data-holder type (available-items vs. selected-items pick
+ * different `component.*OverviewModel` fields) and forwards the data-holder descriptor so OE can
+ * address the exact sibling holder.
  */
 export class RelationshipOverviewDataProvider extends OverviewEngineDataProvider {
 	constructor(config: RelationshipOverviewProviderConfig = {}) {
-		super(OverviewEngineFactories.dataLoader, config);
+		super(createDescriptorForwardingDataLoader(OverviewEngineFactories.dataLoader), config);
 	}
 
 	*planForDataHolders(
@@ -99,9 +101,6 @@ export class RelationshipOverviewDataProvider extends OverviewEngineDataProvider
 	}
 }
 
-/**
- * Creates a RelationshipOverviewDataProvider with the given configuration.
- */
 export function createRelationshipOverviewDataProvider(
 	config?: RelationshipOverviewProviderConfig
 ): RelationshipOverviewDataProvider {

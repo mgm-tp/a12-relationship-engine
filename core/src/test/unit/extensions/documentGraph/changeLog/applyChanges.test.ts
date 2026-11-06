@@ -32,8 +32,8 @@
 
 import { test, expect, describe } from "vitest";
 
-import type { Change, DocumentGraph } from "../../../../../internal/documentGraph/core/index.js";
 import { applyChanges, newChangeLog } from "../../../../../internal/documentGraph/core/changeLog/changeLogImpl.js";
+import type { Change, DocumentGraph } from "../../../../../internal/documentGraph/core/index.js";
 
 describe("com.mgmtp.a12.relationshipengine-core.extensions.documentGraph.changeLog", () => {
 	describe("applyChanges", () => {

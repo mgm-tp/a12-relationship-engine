@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { ModelGraph, Relationship, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type {
 	DocumentModel,
 	GroupInstance,
@@ -39,27 +39,27 @@ import type {
 	FieldInstanceValue
 } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import type { DeepReadonly } from "../../documentGraph/core/index.js";
+import { changeDocument, type ChangeDocumentArgs } from "../../documentGraph/core/reducers.js";
+import { assertObject, assertObjectType } from "../../shared/assertion.js";
 import { DocumentUtils } from "../../shared/utils.js";
+import { getDocRefByCddPath } from "../cdd/core/converter/docRefResolver.js";
 import { newDocRef } from "../cdd/redux/newDocRef.js";
 import { LINK_ID } from "../cdmCommons/cddTechnical.js";
-import { findModelElementByPath } from "../commons/modelUtils.js";
 import { DOCUMENT_SERVICE } from "../cdmCommons/documentService.js";
-import { isLinkDocGroup } from "../cdmCommons/linkDocumentGroup.js";
-import type { DeepReadonly } from "../../documentGraph/core/index.js";
 import { findChangeLocation } from "../cdmCommons/findChangeLocation.js";
-import { assertObject, assertObjectType } from "../../shared/assertion.js";
-import { getDocRefByCddPath } from "../cdd/core/converter/docRefResolver.js";
-import { changeDocument, type ChangeDocumentArgs } from "../../documentGraph/core/reducers.js";
+import { isLinkDocGroup } from "../cdmCommons/linkDocumentGroup.js";
 import { isRelationshipGroup, dmGroup2RelationshipGroupInfo } from "../cdmCommons/relationshipGroup.js";
+import { findModelElementByPath } from "../commons/modelUtils.js";
 
-import { updateCdd } from "./updateCdd.js";
-import type { CdmData } from "./cdmData.js";
-import { unwrapCdmData } from "./unwrapCdmData.js";
-import { getUpdateValue } from "./getUpdateValue.js";
-import type { EntityInstance } from "./entityInstance.js";
-import { removeLinkFromCdd } from "./removeLinkFromCdd.js";
 import { addLinksToCdd, type AddLinksToCddArgs } from "./addLinksToCdd.js";
+import type { CdmData } from "./cdmData.js";
+import type { EntityInstance } from "./entityInstance.js";
 import { findDocumentGraphDocument } from "./findDocumentGraphDocument.js";
+import { getUpdateValue } from "./getUpdateValue.js";
+import { removeLinkFromCdd } from "./removeLinkFromCdd.js";
+import { unwrapCdmData } from "./unwrapCdmData.js";
+import { updateCdd } from "./updateCdd.js";
 
 /**
  * Mutable cache for the `presentRelationships` set, keyed by reference

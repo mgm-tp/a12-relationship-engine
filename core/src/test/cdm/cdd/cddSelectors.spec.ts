@@ -32,25 +32,25 @@
 
 import { vi, test, expect, describe, afterAll, beforeAll } from "vitest";
 
-import type { ModelGraph, Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { ModelSelectors, ActivitySelectors, type ApplicationModel } from "@com.mgmtp.a12.client/client-core";
+import type { ModelGraph, Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { createModule } from "../../utils/appmodel-utils.js";
-import { createGeneralStore } from "../../mocks/store/store.js";
-import { createLinkMutation } from "../dataProvider/testSetup.js";
-import { MOCK_MODEL_GRAPH } from "../../mocks/relationships/ModelGraph.js";
-import { createActivity, createDataHolder } from "../../utils/activity.js";
-import { CddSelectors } from "../../../internal/cdm/cdd/redux/selectors.js";
-import { createModelsMock, createLinkRefResponse } from "../../mocks/relationships/mocks.js";
-import type { DocumentGraph, DgLinkInternal } from "../../../internal/documentGraph/core/index.js";
-import {
-	cddStateAdapter,
-	cddActivityStateAdapter
-} from "../../../internal/cdm/cdd/redux/cddMiddlewareAdapterFactory.js";
 import type {
 	DocumentMutation,
 	DocumentWithMutationMetadata
 } from "../../../internal/cdm/cdd/core/effectiveChanges/documentsWithMetaData.js";
+import {
+	cddStateAdapter,
+	cddActivityStateAdapter
+} from "../../../internal/cdm/cdd/redux/cddMiddlewareAdapterFactory.js";
+import { CddSelectors } from "../../../internal/cdm/cdd/redux/selectors.js";
+import type { DocumentGraph, DgLinkInternal } from "../../../internal/documentGraph/core/index.js";
+import { createModelsMock, createLinkRefResponse } from "../../mocks/relationships/mocks.js";
+import { MOCK_MODEL_GRAPH } from "../../mocks/relationships/ModelGraph.js";
+import { createGeneralStore } from "../../mocks/store/store.js";
+import { createActivity, createDataHolder } from "../../utils/activity.js";
+import { createModule } from "../../utils/appmodel-utils.js";
+import { createLinkMutation } from "../dataProvider/testSetup.js";
 
 describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 	const testActivityId = "123";

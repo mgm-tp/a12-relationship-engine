@@ -30,8 +30,6 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { FormEngineViews } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { OverviewEngineFactories } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import {
 	addView,
 	type View,
@@ -44,9 +42,11 @@ import {
 	type A12ApplicationConfig,
 	type ApplicationWithConfiguredFeature
 } from "@com.mgmtp.a12.client/client-core";
+import type { FormEngineViews } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { OverviewEngineFactories } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import { CRUDViews } from "./internal/views.js";
 import { CRUDFactories } from "./internal/factories.js";
+import { CRUDViews } from "./internal/views.js";
 
 /**
  * We use module augmentation to extend the A12ApplicationConfig type with CRUD options
@@ -77,37 +77,37 @@ export type ApplicationWithCRUDConfig = RequireFeatures<
  * @experimental
  */
 export const withCRUDMiddleware = <T extends ApplicationWithCRUDConfig>(cfg: T) =>
-	addAdditionalMiddlewares<T>(CRUDFactories.createCRUDMiddleware())(cfg);
+	addAdditionalMiddlewares(CRUDFactories.createCRUDMiddleware())(cfg);
 
 /**
  * Adds CRUD sagas to the application config.
  * @experimental
  */
 export const withCRUDSagas = <T extends ApplicationWithCRUDConfig>(cfg: T) =>
-	addCustomSagas<T>(...CRUDFactories.createSagas())(cfg);
+	addCustomSagas(...CRUDFactories.createSagas())(cfg);
 
 /**
  * @experimental
  */
 export const withOverviewCRUDView = <T extends ApplicationWithCRUDConfig>(cfg: T) =>
-	addView<T>("OverviewCRUD", CRUDViews.OverviewEngineView)(cfg);
+	addView("OverviewCRUD", CRUDViews.OverviewEngineView)(cfg);
 
 /**
  * @experimental
  */
 export const withFormCRUDView = <T extends ApplicationWithCRUDConfig>(cfg: T) => {
 	if (cfg.configured.newRelationshipEngine) {
-		return addView<T>("FormCRUD", CRUDViews.FormEngineWithRelationshipEngineView)(cfg);
+		return addView("FormCRUD", CRUDViews.FormEngineWithRelationshipEngineView)(cfg);
 	}
 
-	return addView<T>("FormCRUD", CRUDViews.FormEngineView)(cfg);
+	return addView("FormCRUD", CRUDViews.FormEngineView)(cfg);
 };
 
 /**
  * @experimental
  */
 export const withConfiguredOverviewCRUD = <T extends ApplicationWithCRUDConfig>(cfg: T) =>
-	modifyView<T>("OverviewCRUD", (Component) => {
+	modifyView("OverviewCRUD", (Component) => {
 		const crudConfig = cfg.crud?.viewConfig?.overviewCRUD ?? {};
 
 		return (props) => <Component {...props} {...crudConfig} />;
@@ -117,7 +117,7 @@ export const withConfiguredOverviewCRUD = <T extends ApplicationWithCRUDConfig>(
  * @experimental
  */
 export const withConfiguredFormCRUD = <T extends ApplicationWithCRUDConfig>(cfg: T) =>
-	modifyView<T>("FormCRUD", (Component) => {
+	modifyView("FormCRUD", (Component) => {
 		const crudConfig = cfg.crud?.viewConfig?.formCRUD ?? {};
 
 		return (props) => <Component {...props} {...crudConfig} />;

@@ -39,13 +39,13 @@ import { call, type SagaGenerator } from "typed-redux-saga";
 
 import type { Activity, DataProvider } from "@com.mgmtp.a12.client/client-core";
 
+import { type RequestSelectorMap, DefaultRequestSelectorMap } from "../../../server-connectors/request-selector-map.js";
 import { assertUnreachable } from "../../../shared/assertion.js";
 import { Relationship as RelationshipClientApi } from "../../relationship.js";
-import { type RequestSelectorMap, DefaultRequestSelectorMap } from "../../../server-connectors/request-selector-map.js";
 
+import { deleteData } from "./delete.js";
 import { loadData } from "./load.js";
 import { saveData } from "./save.js";
-import { deleteData } from "./delete.js";
 
 function isRelevantDataHolder(dataHolder: Activity.DataHolder): boolean {
 	return (

@@ -32,10 +32,10 @@
 
 import { put, call, select, takeLatest, type SagaGenerator } from "typed-redux-saga";
 
-import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
+import { ActivitySagas, ModelSelectors, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { OverviewActivity } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { ActivitySagas, ModelSelectors, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 
 import { selectRowReadonly, type SelectRowReadonlyPayload } from "./showcaseOverviewActions.js";
 

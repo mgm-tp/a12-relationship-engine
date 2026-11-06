@@ -33,11 +33,6 @@
 import { it, expect, describe } from "vitest";
 
 import {
-	FORM_MODEL_VERSION as GENERATED_FORM_MODEL_VERSION,
-	OVERVIEW_MODEL_VERSION as GENERATED_OVERVIEW_MODEL_VERSION,
-	RESOLVED_MODEL_VERSIONS as GENERATED_RESOLVED_MODEL_VERSIONS
-} from "../../../../../src/models/resolved-model-versions.js";
-import {
 	EventName,
 	RUM_VERSION,
 	DEFAULT_OK_LABEL,
@@ -51,6 +46,11 @@ import {
 	CANDIDATE_DEFAULT_LABELS,
 	DEFAULT_DROPDOWN_EDIT_LABEL
 } from "../../../../../src/internal/steps/RuM/extraction/constants.js";
+import {
+	FORM_MODEL_VERSION as GENERATED_FORM_MODEL_VERSION,
+	OVERVIEW_MODEL_VERSION as GENERATED_OVERVIEW_MODEL_VERSION,
+	RESOLVED_MODEL_VERSIONS as GENERATED_RESOLVED_MODEL_VERSIONS
+} from "../../../../../src/models/resolved-model-versions.js";
 
 describe("EventName", () => {
 	it("matches all canonical row-action and row-activation event values", () => {

@@ -32,14 +32,13 @@
 
 import { it, expect, describe } from "vitest";
 
-import { assertLinkExcludeQueryShape } from "../internal/test-support/query-shape-validator.js";
 import {
 	assertLinkExcludeLinkReferences,
 	assertNoMixedLinkReferenceTypes,
 	assertNoI4ElementRefsInQueryBackedEditColumns
 } from "../internal/test-support/linkref-validator.js";
+import { assertLinkExcludeQueryShape } from "../internal/test-support/query-shape-validator.js";
 
-import { getRowActivation } from "./fixture-utils.js";
 import {
 	record,
 	columns,
@@ -52,6 +51,7 @@ import {
 	toLinkReferenceOverview,
 	extractCoInsurerDualPane
 } from "./co-insurer-dualpane-fixture.js";
+import { getRowActivation } from "./fixture-utils.js";
 
 const TARGET_REFS = ["field_4e3fe", "field_6268b", "group_d1772"] as const;
 const LINK_REFS = ["field_de37b"] as const;

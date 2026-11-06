@@ -35,8 +35,8 @@
  * @module shared
  */
 
-import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 import type { Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
+import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 
 import type { Relationship } from "../relationship/relationship.js";
 

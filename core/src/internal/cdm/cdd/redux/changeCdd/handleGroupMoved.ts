@@ -30,10 +30,10 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { CdmData } from "../../../cddUtils/cdmData.js";
-import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
 import { assertCondition } from "../../../../shared/assertion.js";
+import type { CdmData } from "../../../cddUtils/cdmData.js";
 import { moveGroupInstance } from "../../../cddUtils/moveGroupInstance.js";
+import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
 
 import type { HandleArgs } from "./handleArgs.js";
 

@@ -30,37 +30,42 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { put, type SagaGenerator } from "typed-redux-saga";
+import { put, select, type SagaGenerator } from "typed-redux-saga";
 
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Activity, DataProvider } from "@com.mgmtp.a12.client/client-core";
+import { ActivitySelectors, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
 import type { DocumentSpec, QueryJsonRpc2Response } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import type { QueryExecutionPlan } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import type { DataProviderHandler } from "../types.js";
-import type { Changelog, DocumentGraph } from "../../../../store/index.js";
-import { documentsByRef, buildModelProvider, convertToDocumentGraphLinkList } from "../../toDocumentGraph.js";
-import { type RelationshipEngineActions, RelationshipEngineActions as Actions } from "../../../../store/index.js";
+import type { DocumentGraph } from "../../../../store/index.js";
 import {
-	type RequestSelectorMap as RERequestSelectorMap,
-	DefaultRequestSelectorMap as REDefaultRequestSelectorMap
+	type RelationshipEngineActions,
+	RelationshipEngineActions as Actions,
+	Changelog,
+	ChangelogSelectors,
+	DocumentGraphSelectors,
+	ModelSelectors,
+	ParentLinkDescriptor,
+	RelationshipEngineDataHolder
+} from "../../../../store/index.js";
+import {
+	type RequestSelectorMapNG as RERequestSelectorMap,
+	DefaultRequestSelectorMapNG as REDefaultRequestSelectorMap
 } from "../../requestSelectorMap.js";
+import { documentsByRef, buildModelProvider, convertToDocumentGraphLinkList } from "../../toDocumentGraph.js";
+import type { DataProviderHandler } from "../types.js";
 
-import { fetchGroupPathProjections, type GroupPathRequestSpec } from "./groupPathRequest.js";
+import { buildGroupPathRequest, fetchGroupPathProjections, type GroupPathRequestSpec } from "./groupPathRequest.js";
+import { resolveParticipantDocumentModelName } from "./resolveParticipantDocumentModelName.js";
+import { resolveSubtreeTarget } from "./resolveSubtreeTarget.js";
 
-/**
- * Extra payload passed via `ActivityActions.loadData` to trigger subtree batch fetching.
- * Spread onto the loadData payload in `loadSubDocumentGraphsSaga` and extracted here via
- * `isLoadSubDocumentGraphPayload`.
- *
- * @internal
- */
+/** Extra payload passed via `ActivityActions.loadData` to trigger subtree batch fetching. @internal */
 export interface LoadSubDocumentGraphPayload {
 	readonly subtreeFetches: ReadonlyArray<Actions.Commands.LoadSubDocumentGraphs.Subtree>;
 }
 
-/**
- * @internal
- */
+/** @internal */
 export function isLoadSubDocumentGraphPayload(details: unknown): details is LoadSubDocumentGraphPayload {
 	return (
 		typeof details === "object" &&
@@ -70,17 +75,7 @@ export function isLoadSubDocumentGraphPayload(details: unknown): details is Load
 	);
 }
 
-/**
- * Data provider handler that fetches CDM groupPath subtrees in a single batched RPC call.
- *
- * This handler is triggered via Phase 0 in `RelationshipEngineDataProvider.handleLoad` when
- * `params.details` carries a `LoadSubDocumentGraphPayload`. It makes ONE `Dispatcher.rpc` call
- * for all requested subtrees and directly dispatches `loadSubDocumentGraphs.done` or `.failed`.
- *
- * The calling saga waits for these result actions
- * via `take` rather than waiting for data holder updates, keeping the RPC in the data provider
- * layer and out of saga helpers.
- */
+/** Fetches subtree projections (CDM or flat) in one batched RPC and plans the inherited parent-link backfill as a Phase-3 participant. @internal */
 export class LoadSubDocumentGraphHandler implements DataProviderHandler {
 	readonly name = "LoadSubDocumentGraphHandler";
 	private readonly requestSelectorMap: RERequestSelectorMap;
@@ -90,8 +85,18 @@ export class LoadSubDocumentGraphHandler implements DataProviderHandler {
 	}
 
 	canHandle(dataHolders: Activity.DataHolder[]): DataProviderHandler.CanHandleResult {
-		// This handler is triggered via params.details, never auto-triggered by data holders
-		return { handled: [], remaining: dataHolders };
+		const handled: Activity.DataHolder[] = [];
+		const remaining: Activity.DataHolder[] = [];
+
+		for (const dataHolder of dataHolders) {
+			if (RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance(dataHolder)) {
+				handled.push(dataHolder);
+			} else {
+				remaining.push(dataHolder);
+			}
+		}
+
+		return { handled, remaining };
 	}
 
 	*handle(params: DataProvider.LoadConfig): SagaGenerator<RelationshipEngineActions.Commands.UpdatedDataHolder[]> {
@@ -102,13 +107,20 @@ export class LoadSubDocumentGraphHandler implements DataProviderHandler {
 		const { subtreeFetches: subtrees } = params.details;
 
 		try {
-			const specs: GroupPathRequestSpec[] = subtrees.map((spec) => ({
-				activityId: params.activityId,
-				id: `subtree-${spec.relationshipName}`,
-				cdmName: spec.cdmName,
-				docRef: spec.docRef,
-				groupPath: spec.groupPath
-			}));
+			const modelGraph = yield* select(ClientModelSelectors.modelGraph());
+
+			const specs: GroupPathRequestSpec[] = subtrees.map((spec) => {
+				const { targetDocumentModel, isCdm } = resolveSubtreeTarget(modelGraph, spec.targetDocumentModel);
+
+				return {
+					activityId: params.activityId,
+					id: `subtree-${spec.relationshipName}`,
+					targetDocumentModel,
+					isCdm,
+					docRef: spec.docRef,
+					groupPath: spec.groupPath
+				};
+			});
 
 			const projections = yield* fetchGroupPathProjections(specs, this.requestSelectorMap);
 			const modelProvider = yield* buildModelProvider();
@@ -138,6 +150,128 @@ export class LoadSubDocumentGraphHandler implements DataProviderHandler {
 
 		return [];
 	}
+
+	/** Backfills the inherited parent link's target so exclude-mode `draftingLinks` can render its Selected-Items row. */
+	*planFor(params: DataProvider.LoadConfig): SagaGenerator<QueryExecutionPlan[]> {
+		try {
+			const { activityId } = params;
+			const descriptor = yield* select(ActivitySelectors.activityPropById(activityId, (a) => a?.descriptor));
+
+			if (!descriptor || !ParentLinkDescriptor.isAssignableFrom(descriptor)) {
+				return [];
+			}
+
+			const changelogEntry = yield* select(ChangelogSelectors.changelog(activityId));
+
+			if (!findInheritedParentLink(descriptor, changelogEntry?.changes ?? [])) {
+				return [];
+			}
+
+			// Store-backed, post-Phase-1 read: `dataHolder.data` here would be stale pre-Phase-1 data.
+			const graph = yield* select(DocumentGraphSelectors.documentGraph(activityId));
+
+			if (graph?.documents.byDocRef[descriptor.parentInstance]?.loadingState === "loaded") {
+				return [];
+			}
+
+			const excludeMode = yield* select(ModelSelectors.isExcludeMode(activityId, descriptor.parentRelationshipName));
+
+			if (!excludeMode) {
+				return [];
+			}
+
+			const modelGraph = yield* select(ClientModelSelectors.modelGraph());
+			const participantDocumentModel = resolveParticipantDocumentModelName(
+				descriptor.parentRelationshipName,
+				modelGraph,
+				descriptor.parentRelationshipRole
+			);
+
+			if (!participantDocumentModel) {
+				return [];
+			}
+
+			// canHandle pre-filters to the claimed DocumentGraphDataHolder(s), so a match is guaranteed.
+			const documentGraphDataHolder = params.dataHolders?.find(
+				RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance
+			)!;
+
+			const { targetDocumentModel, isCdm } = resolveSubtreeTarget(modelGraph, participantDocumentModel);
+			const relationshipName = descriptor.parentRelationshipName;
+			const docRef = descriptor.parentInstance;
+			const spec: GroupPathRequestSpec = {
+				activityId,
+				id: `subtree-${relationshipName}`,
+				targetDocumentModel,
+				isCdm,
+				docRef,
+				groupPath: undefined
+			};
+			const request = yield* buildGroupPathRequest(spec, this.requestSelectorMap);
+
+			const plan: QueryExecutionPlan = {
+				id: `subtree-${relationshipName}`,
+				// Disarms execute-plan.js's `data !== undefined` fallback so a stale pre-Phase-1 graph is never pushed on RPC failure.
+				dataHolder: { ...documentGraphDataHolder, data: undefined },
+				requests: [request],
+				applyResponse: function* applyInheritedParentLinkResponse(
+					responses
+				): SagaGenerator<RelationshipEngineActions.Commands.UpdatedDataHolder[]> {
+					const subtrees: RelationshipEngineActions.Commands.LoadSubDocumentGraphs.Subtree[] = [
+						{ relationshipName, docRef, targetDocumentModel, groupPath: undefined }
+					];
+
+					try {
+						const projection = responses[0] as QueryJsonRpc2Response.DocumentGraphProjection;
+						const modelProvider = yield* buildModelProvider();
+						const fragment = resolveFragment(relationshipName, projection, modelProvider);
+
+						yield* put(
+							Actions.Commands.loadSubDocumentGraphs.done({
+								params: { activityId, subtrees, preserveLoadingState: true },
+								result: { subtrees: [{ relationshipName, projection, fragment }] }
+							})
+						);
+					} catch (e) {
+						const error = e instanceof Error ? e : new Error("Unknown error during inherited parent link fetch");
+						yield* put(
+							Actions.Commands.loadSubDocumentGraphs.failed({
+								params: { activityId, subtrees, preserveLoadingState: true },
+								error
+							})
+						);
+					}
+
+					return [];
+				}
+			};
+
+			return [plan];
+		} catch {
+			return [];
+		}
+	}
+}
+
+/** Matches the single inherited `linkAdded` entry injected by `initDataHolders.ts`, snapshot present or not. @internal */
+export function findInheritedParentLink(
+	descriptor: ParentLinkDescriptor,
+	changes: readonly Changelog.Change[]
+): Changelog.LinkAdded | undefined {
+	return changes.find(function matchesInheritedParentLink(change): change is Changelog.LinkAdded {
+		if (!Changelog.LinkAdded.isInstance(change) || !change.inherited) {
+			return false;
+		}
+
+		const { linkDescriptor } = change.linkRef;
+
+		return (
+			linkDescriptor.relationshipModel === descriptor.parentRelationshipName &&
+			linkDescriptor.entities.some(
+				(entity) => entity.docRef === descriptor.parentInstance && entity.role === descriptor.parentRelationshipRole
+			)
+		);
+	});
 }
 
 function resolveFragment(
@@ -146,8 +280,9 @@ function resolveFragment(
 	modelProvider: (id: string) => DocumentModel | undefined
 ): Changelog.SubDocumentGraphAdded {
 	const docSpecs: DocumentSpec[] = [];
+	const rawLinks = (projection.result.links as QueryJsonRpc2Response.Link[] | undefined) ?? [];
 
-	for (const link of projection.result.links) {
+	for (const link of rawLinks) {
 		if (link.document && link.docRef && link.documentModelName) {
 			docSpecs.push({ document: link.document, docRef: link.docRef, documentModelName: link.documentModelName });
 		}
@@ -157,7 +292,7 @@ function resolveFragment(
 	docSpecs.push(...projection.result.entries);
 
 	const documents: Record<string, DocumentGraph.Document> = documentsByRef(undefined, docSpecs, modelProvider);
-	const links: DocumentGraph.Link[] = convertToDocumentGraphLinkList(projection.result.links);
+	const links: DocumentGraph.Link[] = convertToDocumentGraphLinkList(rawLinks);
 
 	return { kind: "subDocumentGraphAdded", relationshipModelName, documents, links };
 }

@@ -30,12 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 import type { RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 
-import { isRelationshipModel } from "../model-accessors/type-guards.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import { hasNonEmptyLabels, isValidLocalizedModelText } from "../model-accessors/localization-helpers.js";
+import { isRelationshipModel } from "../model-accessors/type-guards.js";
 
 import type { BindingResult, EnrichmentContext } from "./types.js";
 

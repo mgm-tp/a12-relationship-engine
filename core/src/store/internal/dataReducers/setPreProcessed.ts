@@ -38,7 +38,7 @@ import { RelationshipEngineDataHolder } from "../dataHolder.js";
 
 export function handleSetPreProcessed(
 	dataHolders: Activity.DataHolder[],
-	action: Action<RelationshipEngineActions.Commands.SetPreProcessedPayload>
+	_action: Action<RelationshipEngineActions.Commands.SetPreProcessedPayload>
 ): Activity.DataHolder[] {
 	return dataHolders.map((dh) => {
 		if (!RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance(dh)) {

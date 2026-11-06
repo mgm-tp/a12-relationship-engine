@@ -34,8 +34,8 @@ import { it, expect, describe } from "vitest";
 
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import type { BindingResult, PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 import { extractBindingModels } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/index.js";
+import type { BindingResult, PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

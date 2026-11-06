@@ -32,8 +32,8 @@
 
 import type React from "react";
 
-import type { AutocompleteProps } from "@com.mgmtp.a12.widgets/widgets-core";
 import type { WidgetMap as OEWidgetMap } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { AutocompleteProps } from "@com.mgmtp.a12.widgets/widgets-core";
 
 /**
  * Widget map for Relationship Engine.

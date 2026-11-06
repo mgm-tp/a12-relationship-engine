@@ -31,38 +31,48 @@
  */
 
 import React from "react";
-import { styled } from "styled-components";
 import { useDispatch, useSelector } from "react-redux";
 
-import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { styled } from "styled-components";
+
 import { DefaultComponentMap as OEDefaultComponentMap } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import { OverviewEngineActions, Events as OverviewEvents } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { JSONDocument, OverviewModel, OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import {
 	LayoutGrid,
 	ContentBox,
 	ButtonGroup,
 	InputElements,
+	type RowStyles,
 	ProgressIndicator,
 	type LayoutGridProps,
 	type ContentBoxProps
 } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import { Button } from "../shared/Button.js";
 import type { RelationshipUiModel } from "../../../../models/index.js";
 import { RelationshipEngineEvents } from "../../../../models/index.js";
-import type { RelationshipEngineDataHolder } from "../../../../store/index.js";
-import { useSelectedItemsRowStyling } from "../shared/useSelectedItemsRowStyling.js";
-import { useResolveRelationshipLabel } from "../shared/useResolveRelationshipLabel.js";
-import { useAvailableItemsRowStyling } from "../shared/useAvailableItemsRowStyling.js";
-// eslint-disable-next-line no-restricted-imports
-import { normalizeCssLength } from "../../../../internal/relationship/ui/components/util.js";
-import { useSelectedItemsRowActionStyling } from "../shared/useSelectedItemsRowActionStyling.js";
-import { useAvailableItemsRowActionStyling } from "../shared/useAvailableItemsRowActionStyling.js";
-import { ModelSelectors, ChangelogSelectors, serializeInstanceId } from "../../../../store/index.js";
-// eslint-disable-next-line no-restricted-imports
-import { useRelationshipEngineContext } from "../../../internal/context/RelationshipEngineContext.js";
+import {
+	ModelSelectors,
+	ChangelogSelectors,
+	DataHolderSelectors,
+	serializeInstanceId,
+	RelationshipEngineDataHolder
+} from "../../../../store/index.js";
 // eslint-disable-next-line no-restricted-imports
 import { RelationshipEngineComponentContextProvider } from "../../../internal/context/ComponentContext.js";
+// eslint-disable-next-line no-restricted-imports
+import { useRelationshipEngineContext } from "../../../internal/context/RelationshipEngineContext.js";
+import { normalizeCssLength } from "../cssLength.js";
+import { Button } from "../shared/Button.js";
+import { useAvailableItemsRowActionStyling } from "../shared/useAvailableItemsRowActionStyling.js";
+import { useAvailableItemsRowStyling } from "../shared/useAvailableItemsRowStyling.js";
+import { useEffectiveReadonly } from "../shared/useEffectiveReadonly.js";
+import { useResolveRelationshipLabel } from "../shared/useResolveRelationshipLabel.js";
+import { useRowActionStyling } from "../shared/useRowActionStyling.js";
+import { useRowStyling } from "../shared/useRowStyling.js";
+import { useSelectedItemsRowActionStyling } from "../shared/useSelectedItemsRowActionStyling.js";
+import { useSelectedItemsRowStyling } from "../shared/useSelectedItemsRowStyling.js";
+import { useSourceDocRefForDescriptor } from "../shared/useSourceDocRefForDescriptor.js";
 
 import { LinkPaneHeading } from "./LinkPaneHeading.js";
 import { useAlreadyLinkedDocRefs } from "./useAlreadyLinkedDocRefs.js";
@@ -71,27 +81,48 @@ const DualPaneGrid = styled(LayoutGrid.Grid)`
 	background-color: ${({ theme }) => theme.colors.background.secondaryBackground};
 `;
 
-export namespace DualPane {
+/**
+ * @experimental
+ * Namespace for DualPaneNG component props.
+ */
+export namespace DualPaneNG {
+	/** Pane discriminator for customization callbacks. @experimental */
+	export type PaneContext = { readonly pane: "availableItems" | "selectedItems" };
+
+	/** @experimental */
 	export interface Props {
 		uiModel: RelationshipUiModel;
 		activityId: string;
+		readonly?: boolean;
+		/** HTML id for the validation bar's jump link; already prefixed with `uiIdPrefix`. @experimental */
+		uiId?: string;
 		/**
-		 * When DualPane is used inside an edit dialog (e.g., from TableList),
+		 * When DualPaneNG is used inside an edit dialog (e.g., from TableListNG),
 		 * this should be the parent component's instanceId so data holders can be shared.
 		 * FIXME: This is not the intended behavior
 		 */
 		parentInstanceId?: string;
+		/** Row styling callback; receives pane context alongside the row for per-pane differentiation. @experimental */
+		rowStyling?: (params: { row: JSONDocument; rowIndex: number } & DualPaneNG.PaneContext) => RowStyles;
+		/** Row action styling callback; receives pane context for per-pane differentiation. @experimental */
+		rowActionStyling?: (
+			params: { row: JSONDocument; button: OverviewModel.Button } & DualPaneNG.PaneContext
+		) => OverviewEngineApi.RowActionStyling.IndividualRowActionState | undefined;
 	}
 }
 
-export function DualPane(props: DualPane.Props) {
+/**
+ * @experimental
+ * Displays available and selected items of a relationship side by side for selection.
+ */
+export function DualPaneNG(props: DualPaneNG.Props) {
 	const dispatch = useDispatch();
-	const { activityId, uiModel, parentInstanceId } = props;
+	const { activityId, uiModel, parentInstanceId, rowStyling, rowActionStyling, readonly, uiId } = props;
+	const effectiveReadonly = useEffectiveReadonly(activityId, readonly);
 	const { content } = uiModel;
 	const component = content.component;
 	const label = useResolveRelationshipLabel(uiModel, activityId);
-	// Use parentInstanceId if provided (e.g., when used inside TableList edit dialog),
-	// otherwise calculate instanceId from the uiModel
+	// parentInstanceId wins when set (edit-dialog reuse)
 	const instanceId = React.useMemo(
 		() => parentInstanceId ?? serializeInstanceId(uiModel.header.id, component.componentType),
 		[parentInstanceId, component.componentType, uiModel.header.id]
@@ -115,8 +146,11 @@ export function DualPane(props: DualPane.Props) {
 
 	const availableItemsDataHolderLoadingStateSelector = React.useCallback(
 		(state: object) => {
-			return ActivitySelectors.dataHolderByDescriptor(activityId, availableItemsDataHolderDescriptor)(state)
-				?.loadingState;
+			return DataHolderSelectors.byDescriptor(
+				activityId,
+				availableItemsDataHolderDescriptor,
+				RelationshipEngineDataHolder.AvailableItemsDataHolder.isInstance
+			)(state)?.loadingState;
 		},
 		[activityId, availableItemsDataHolderDescriptor]
 	);
@@ -124,8 +158,11 @@ export function DualPane(props: DualPane.Props) {
 
 	const selectedItemsDataHolderLoadingStateSelector = React.useCallback(
 		(state: object) => {
-			return ActivitySelectors.dataHolderByDescriptor(activityId, selectedItemsDataHolderDescriptor)(state)
-				?.loadingState;
+			return DataHolderSelectors.byDescriptor(
+				activityId,
+				selectedItemsDataHolderDescriptor,
+				RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance
+			)(state)?.loadingState;
 		},
 		[activityId, selectedItemsDataHolderDescriptor]
 	);
@@ -137,23 +174,32 @@ export function DualPane(props: DualPane.Props) {
 
 	const excludeMode = useSelector(ModelSelectors.isExcludeMode(activityId, content.relationshipName));
 
+	const availableSourceDocRef = useSourceDocRefForDescriptor(activityId, availableItemsDataHolderDescriptor);
+	const selectedSourceDocRef = useSourceDocRefForDescriptor(activityId, selectedItemsDataHolderDescriptor);
+
 	const availableItemsLifecycle = useSelector(
-		ChangelogSelectors.lifecycleStates(activityId, {
-			relationshipModel: content.relationshipName,
-			targetRole: content.targetRole
-		})
+		ChangelogSelectors.lifecycleStatesByDoc(
+			activityId,
+			availableSourceDocRef,
+			content.relationshipName,
+			content.targetRole
+		)
 	);
 
 	const selectedItemsLifecycle = useSelector(
 		excludeMode
-			? ChangelogSelectors.lifecycleStatesByLink(activityId, {
-					relationshipModel: content.relationshipName,
-					targetRole: content.targetRole
-				})
-			: ChangelogSelectors.lifecycleStates(activityId, {
-					relationshipModel: content.relationshipName,
-					targetRole: content.targetRole
-				})
+			? ChangelogSelectors.lifecycleStatesByLink(
+					activityId,
+					selectedSourceDocRef,
+					content.relationshipName,
+					content.targetRole
+				)
+			: ChangelogSelectors.lifecycleStatesByDoc(
+					activityId,
+					selectedSourceDocRef,
+					content.relationshipName,
+					content.targetRole
+				)
 	);
 
 	const alreadyLinked = useAlreadyLinkedDocRefs(
@@ -162,8 +208,24 @@ export function DualPane(props: DualPane.Props) {
 		content.relationshipName
 	);
 
-	const availableItemsRowStyling = useAvailableItemsRowStyling(availableItemsLifecycle, alreadyLinked, excludeMode);
-	const selectedItemsRowStyling = useSelectedItemsRowStyling(activityId, selectedItemsLifecycle, excludeMode);
+	const internalAvailableItemsRowStyling = useAvailableItemsRowStyling(
+		availableItemsLifecycle,
+		alreadyLinked,
+		excludeMode
+	);
+	const internalSelectedItemsRowStyling = useSelectedItemsRowStyling(activityId, selectedItemsLifecycle, excludeMode);
+	const availableItemsRowStyling = useRowStyling(
+		internalAvailableItemsRowStyling,
+		rowStyling,
+		"availableItems",
+		effectiveReadonly
+	);
+	const selectedItemsRowStyling = useRowStyling(
+		internalSelectedItemsRowStyling,
+		rowStyling,
+		"selectedItems",
+		effectiveReadonly
+	);
 
 	const OverviewEngine = useRelationshipEngineContext((ctx) => ctx.componentMap.OverviewEngine);
 	const widgetMap = useRelationshipEngineContext((ctx) => ctx.widgetMap);
@@ -186,12 +248,24 @@ export function DualPane(props: DualPane.Props) {
 		};
 	}, []);
 
-	const availableItemsRowActionStyling = useAvailableItemsRowActionStyling(
+	const internalAvailableItemsRowActionStyling = useAvailableItemsRowActionStyling(
 		availableItemsLifecycle,
 		alreadyLinked,
 		excludeMode
 	);
-	const selectedItemsRowActionStyling = useSelectedItemsRowActionStyling(selectedItemsLifecycle, excludeMode);
+	const internalSelectedItemsRowActionStyling = useSelectedItemsRowActionStyling(selectedItemsLifecycle, excludeMode);
+	const availableItemsRowActionStyling = useRowActionStyling(
+		internalAvailableItemsRowActionStyling,
+		rowActionStyling,
+		"availableItems",
+		effectiveReadonly
+	);
+	const selectedItemsRowActionStyling = useRowActionStyling(
+		internalSelectedItemsRowActionStyling,
+		rowActionStyling,
+		"selectedItems",
+		effectiveReadonly
+	);
 
 	const buttons = component.buttons ?? [];
 	const addButton = buttons.find((b) => b.event === RelationshipEngineEvents.ADD_DOCUMENT);
@@ -223,14 +297,15 @@ export function DualPane(props: DualPane.Props) {
 	return (
 		<>
 			<InputElements.Label label={label} />
-			<DualPaneGrid noGutter>
+			<DualPaneGrid noGutter id={uiId}>
 				<LayoutGrid.Row>
 					<LayoutGrid.Column size={defaultColumnSize} height={columnHeight}>
 						<RelationshipEngineComponentContextProvider
 							activityId={activityId}
 							uiModel={uiModel}
 							dataHolderDescriptor={availableItemsDataHolderDescriptor}
-							instanceId={instanceId}>
+							instanceId={instanceId}
+							sourceDocRef={availableSourceDocRef}>
 							<OverviewEngine
 								embedded
 								name={`candidate_${instanceId}`}
@@ -252,7 +327,8 @@ export function DualPane(props: DualPane.Props) {
 							activityId={activityId}
 							uiModel={uiModel}
 							dataHolderDescriptor={selectedItemsDataHolderDescriptor}
-							instanceId={instanceId}>
+							instanceId={instanceId}
+							sourceDocRef={selectedSourceDocRef}>
 							<OverviewEngine
 								embedded
 								name={`link_${instanceId}`}
@@ -273,7 +349,7 @@ export function DualPane(props: DualPane.Props) {
 				{addButton && (
 					<LayoutGrid.Row>
 						<ButtonGroup alignment="right">
-							<Button buttonElement={addButton} onClick={handleAddClick} />
+							<Button buttonElement={addButton} onClick={handleAddClick} disabled={effectiveReadonly} />
 						</ButtonGroup>
 					</LayoutGrid.Row>
 				)}

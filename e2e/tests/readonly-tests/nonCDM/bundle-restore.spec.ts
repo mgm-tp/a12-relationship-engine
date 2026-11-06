@@ -41,7 +41,7 @@ test.describe("Bundle restore - link document data preservation (non-CDM)", () =
 		await page.goto(Showcase.BUNDLE_BINDINGS);
 	});
 
-	test("restoring a removed product preserves Quantity link attribute (Bundle -> Product)", async ({ page }) => {
+	test("restores a persisted removed product link (Bundle -> Product)", async ({ page }) => {
 		await page.getByText("Akaco Bundle").click();
 		await page.getByLabel("Product (List)").click();
 
@@ -66,10 +66,12 @@ test.describe("Bundle restore - link document data preservation (non-CDM)", () =
 		await expect(zutRow.locator('[title="Disable"]')).toBeVisible();
 		await expect(zutRow.locator('[title="Info"]')).toBeVisible();
 
-		// Restore — quantity is preserved through the remove/restore cycle
+		// Restore — a deletion captures the link's document, so a server-loaded link is restorable.
 		await zutRow.locator("button").filter({ hasText: "add_circle" }).click();
 		await expect(zutRow).toContainText("98");
-		await expect(zutRow.locator('[title="Success"]').first()).toBeVisible();
+		await expect(zutRow.locator('[title="Success"]')).toBeVisible();
+		await expect(zutRow.locator('[title="Disable"]')).not.toBeVisible();
+		await expect(zutRow.locator('[title="Info"]')).not.toBeVisible();
 
 		// Cancel to avoid backend persistence (readonly test)
 		await page.getByRole("button", { name: "Cancel" }).click();

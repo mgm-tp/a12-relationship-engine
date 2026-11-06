@@ -37,9 +37,9 @@
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 
-import type { Relationship } from "../relationship.js";
-import { PaginationUtils } from "../paginationUtils.js";
 import type { RelationshipActions } from "../actions.js";
+import { PaginationUtils } from "../paginationUtils.js";
+import type { Relationship } from "../relationship.js";
 
 /** @internal */
 export function handleSetCandidates(

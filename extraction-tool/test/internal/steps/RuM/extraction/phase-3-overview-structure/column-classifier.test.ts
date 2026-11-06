@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import TestDMExistsCheck from "../../../../../__fixtures__/shared/document-models/TestDM-exists-check.json" with { type: "json" };
 import {
 	classifyColumn,
 	resolveWrapperPrefix
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/column-classifier.js";
 import { elementExistsInReferencedModel } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/generated-doc-overview-helpers.js";
+import TestDMExistsCheck from "../../../../../__fixtures__/shared/document-models/TestDM-exists-check.json" with { type: "json" };
 
 describe("classifyColumn", () => {
 	const TARGET_PREFIX = "I4_";

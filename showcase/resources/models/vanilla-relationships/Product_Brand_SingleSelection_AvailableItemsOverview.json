@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Product_Brand_SingleSelection_AvailableItemsOverview",
 		"modelType": "overview",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.1.0",
 		"locales": [
 			{
 				"code": "en"
@@ -35,10 +35,10 @@
 		"columns": [
 			{
 				"id": "column-2a329",
+				"name": "BrandNameExpression",
+				"expression": "kontext(Properties) { [name] }",
 				"width": 1,
-				"styles": {},
-				"elementRef": "F1",
-				"sortable": false
+				"styles": {}
 			}
 		],
 		"rowActionGroup": {

@@ -62,28 +62,28 @@ export type ApplicationWithNewREConfig = RequireFeatures<
 		overviewEngine: true;
 		relationshipEngine?: never;
 	}
->;
+> & { dataProviderOptions?: RelationshipEngineFactories.DataProviderOptions };
 
 /**
- * Composable feature that adds Relationship Engine capabilities to an A12 application.
- *
- * Uses the new architecture (`core/src/store`, `core/src/client`, `core/src/view`) —
- * fully independent from the old CDM-based internal code.
- *
- * Unlike the legacy {@link withRelationshipFormEngine}, this composable is designed to
- * layer cleanly on top of `withFormEngine` and `withOverviewEngine` without conflicts.
- * The RE middlewares and sagas handle completely different concerns than FE/OE, so the
- * `combineFeatures` composition is additive.
+ * Composable feature that adds Relationship Engine capabilities to an A12 application; layers
+ * on top of `withFormEngine` and `withOverviewEngine` via `combineFeatures`.
  *
  * @remarks
  * **Attachment support**: Applications using CDM activities with attachments must pass
  * `RelationshipEngineFactories.createFormEngineSagaOptions()` via `initialConfig.formEngine.sagas`
  * before the composable chain runs. See the Getting Started guide for the full setup pattern.
  *
+ * Pass `dataProviderOptions` (e.g. `requestSelectorMap`) in the config object to customize
+ * how the engine builds DataServices requests.
+ *
+ * `formEngine.middlewares.kernelOptionsProvider` is forwarded to the Relationship Engine's
+ * CDM/SCDM field computation.
+ *
  * @example
  * ```typescript
- * const initialConfig: A12ApplicationConfig = {
- *   formEngine: { sagas: RelationshipEngineFactories.createFormEngineSagaOptions() }
+ * const initialConfig: ApplicationWithNewREConfig = {
+ *   formEngine: { sagas: RelationshipEngineFactories.createFormEngineSagaOptions() },
+ *   dataProviderOptions: { requestSelectorMap: myCustomRequestSelectorMap }
  * };
  *
  * const { store, initialActions, Component } = createA12ApplicationSetup(
@@ -106,14 +106,19 @@ export function withRelationshipEngine<T extends ApplicationWithNewREConfig>(
 			config: {
 				...c.config,
 				// Prepend to "win" Form Engine data providers
-				dataHandlers: [...RelationshipEngineFactories.createDataProviders(), ...(c.config?.dataHandlers ?? [])]
+				dataHandlers: [
+					...RelationshipEngineFactories.createDataProviders(c.dataProviderOptions),
+					...(c.config?.dataHandlers ?? [])
+				]
 			}
 		}),
-		(c: T) => addDataReducers<T>(...RelationshipEngineFactories.createDataReducers())(c),
-		(c: T) => addAdditionalMiddlewares<T>(...RelationshipEngineFactories.createMiddlewares())(c),
+		(c: T) => addDataReducers(...RelationshipEngineFactories.createDataReducers())(c),
+		(c: T) => addAdditionalMiddlewares(...RelationshipEngineFactories.createMiddlewares())(c),
 		(c: T) =>
-			addCustomSagas<T>(
-				...RelationshipEngineFactories.createSagas(c.config.dataHandlers && { dataHandlers: c.config.dataHandlers })
+			addCustomSagas(
+				...RelationshipEngineFactories.createSagas(c.config.dataHandlers && { dataHandlers: c.config.dataHandlers }, {
+					kernelOptionsProvider: c.formEngine?.middlewares?.kernelOptionsProvider
+				})
 			)(c)
 	)(cfg);
 

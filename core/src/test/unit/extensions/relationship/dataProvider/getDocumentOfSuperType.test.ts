@@ -32,8 +32,8 @@
 
 import { test, expect, describe } from "vitest";
 
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import { getDocumentModelOfSuperType } from "../../../../../internal/relationship/platform/getDocumentModelOfSuperType.js";
 

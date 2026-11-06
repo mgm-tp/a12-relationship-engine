@@ -40,14 +40,6 @@ import type { Action } from "redux-saga";
 import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
 import type { Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
-import { setThumbnails, convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
-import {
-	Dispatcher,
-	type JsonRpc2Request,
-	type JsonRpc2Response,
-	AddDocumentJsonRpc2Response,
-	type DocumentJsonRpc2Request
-} from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	Model,
 	Activity,
@@ -58,23 +50,31 @@ import {
 	type DataProvider,
 	NEW_INSTANCE_IDENTIFIER
 } from "@com.mgmtp.a12.client/client-core";
+import { setThumbnails, convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
+import {
+	Dispatcher,
+	type JsonRpc2Request,
+	type JsonRpc2Response,
+	AddDocumentJsonRpc2Response,
+	type DocumentJsonRpc2Request
+} from "@com.mgmtp.a12.dataservices/dataservices-access";
 
+import { RelationshipDataProviderSelectors } from "../../relationship/platform/relationshipDataProvider/selectors.js";
+import { reportSaveFailure } from "../../relationship/platform/relationshipDataProvider/server/reportSaveFailure.js";
+import type { RequestSelectorMap } from "../../server-connectors/request-selector-map.js";
 import { assertObject } from "../../shared/assertion.js";
+import { fromCdd, type DocumentGraphReferences } from "../cdd/core/adapter/fromCdd.js";
+import type { DocumentWithMutationMetadata } from "../cdd/core/effectiveChanges/documentsWithMetaData.js";
+import type { LinkWithMutationMetadataAndTime } from "../cdd/core/effectiveChanges/linksWithMetaData.js";
+import type { EffectiveChangeList } from "../cdd/core/effectiveChanges/toEffectiveChanges.js";
+import { isScdmDataHolder, type ScdmDataHolderShape } from "../cdd/redux/dhReducersImpl.js";
 import { CddActions, CddSelectors } from "../cdd/redux/index.js";
 import { createInitialDgCl } from "../cddUtils/createInitialDgCl.js";
-import { fromCdd, type DocumentGraphReferences } from "../cdd/core/adapter/fromCdd.js";
-import type { RequestSelectorMap } from "../../server-connectors/request-selector-map.js";
-import { isScdmDataHolder, type ScdmDataHolderShape } from "../cdd/redux/dhReducersImpl.js";
-import type { EffectiveChangeList } from "../cdd/core/effectiveChanges/toEffectiveChanges.js";
-import type { LinkWithMutationMetadataAndTime } from "../cdd/core/effectiveChanges/linksWithMetaData.js";
-import type { DocumentWithMutationMetadata } from "../cdd/core/effectiveChanges/documentsWithMetaData.js";
-import { wrapIfServerError } from "../../relationship/platform/relationshipDataProvider/server/wrapIfServerError.js";
-import { RelationshipDataProviderSelectors } from "../../relationship/platform/relationshipDataProvider/selectors.js";
 
-import { loadDG, type CDDQuery } from "./loadDG.js";
 import type { Models, LoadType, CddDataHandler } from "./CddDataHandler.js";
 import { convertMutations, type ModelTypeGuard } from "./convertMutations.js";
 import { convertToInternalRepresentation } from "./convertToInternalRepresentation.js";
+import { loadDG, type CDDQuery } from "./loadDG.js";
 
 /**
  * @internal
@@ -265,8 +265,11 @@ function* persistChanges(
 		return RelationshipDataProviderSelectors.selectLinkDocumentModel(state, relationshipModelName);
 	};
 
+	const { language } = LocaleSelectors.locale()(state);
+	let requests: ReturnType<typeof convertMutations> = [];
+
 	try {
-		const requests = convertMutations(
+		requests = convertMutations(
 			changeList,
 			modelGraph,
 			modelProvider,
@@ -283,7 +286,6 @@ function* persistChanges(
 			return;
 		}
 
-		const { language } = LocaleSelectors.locale()(state);
 		const responses = yield* call(() => Dispatcher.rpc(language, requests));
 
 		const activity = yield* select(ActivitySelectors.activityById(activityId));
@@ -313,8 +315,7 @@ function* persistChanges(
 			yield* put(ActivityActions.reloadData({ activityId: relatedActivityId }));
 		}
 	} catch (error) {
-		const activityError = yield* call(wrapIfServerError, error);
-		yield* put(saving.failed(activityError as {}));
+		yield* call(reportSaveFailure, activityId, error, requests, language, saving);
 	}
 }
 

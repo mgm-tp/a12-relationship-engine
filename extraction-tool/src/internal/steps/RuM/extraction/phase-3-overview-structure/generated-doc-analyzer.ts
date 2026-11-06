@@ -32,8 +32,8 @@
 
 import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
 
-import type { TypedGeneratedDocAnalysis } from "./types.js";
 import { resolveWrapperPrefix } from "./column-classifier.js";
+import type { TypedGeneratedDocAnalysis } from "./types.js";
 
 /** Expected rootGroup name for the target document model. */
 const TARGET_GROUP_NAME = "target";

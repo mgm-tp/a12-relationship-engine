@@ -1,7 +1,7 @@
 {
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-e2e",
 	"private": true,
-	"version": "3.0.1",
+	"version": "3.1.1-SNAPSHOT",
 	"type": "module",
 	"description": "E2E Tests",
 	"scripts": {
@@ -12,8 +12,8 @@
 	"devDependencies": {
 		"@com.mgmtp.a12.base/base-model-api": "catalog:a12",
 		"@com.mgmtp.a12.dataservices/dataservices-access": "catalog:a12",
-		"@com.mgmtp.a12.utils/utils-localization": "catalog:a12",
 		"@com.mgmtp.a12.relationshipengine/relationshipengine-services-utils": "workspace:^",
+		"@com.mgmtp.a12.utils/utils-localization": "catalog:a12",
 		"@playwright/test": "catalog:devLibs",
 		"@types/node": "catalog:devLibs"
 	}

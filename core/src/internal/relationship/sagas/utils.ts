@@ -38,9 +38,9 @@ import { all, put, call, select, type SagaGenerator } from "typed-redux-saga";
 
 import { type Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { Relationship } from "../relationship.js";
 import { RelationshipActions } from "../actions.js";
 import { PaginationUtils } from "../paginationUtils.js";
+import { Relationship } from "../relationship.js";
 import { RelationshipSelectors } from "../selectors.js";
 import { AdapterLinkSelectors } from "../ui/components/adapter/adapterLinkSelectors.js";
 

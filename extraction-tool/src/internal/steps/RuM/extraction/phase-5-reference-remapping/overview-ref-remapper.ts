@@ -32,10 +32,10 @@
 
 import type { ModelReference } from "@com.mgmtp.a12.base/base-model-api";
 
-import type { FinalRuM } from "../types.js";
-import { MULTI_CONTEXT_SEPARATOR } from "../constants.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
+import { MULTI_CONTEXT_SEPARATOR } from "../constants.js";
 import { getModelReferences } from "../model-accessors/header-accessors.js";
+import type { FinalRuM } from "../types.js";
 
 import type { RemappedRuM, RemapSingleRefOptions } from "./types.js";
 

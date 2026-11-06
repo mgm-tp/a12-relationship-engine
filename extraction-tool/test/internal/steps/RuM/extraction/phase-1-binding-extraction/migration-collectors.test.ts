@@ -32,13 +32,13 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { ComponentKind } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 import type { ComponentConfiguration } from "../../../../../../src/internal/steps/binding/binding-model.js";
 import {
 	collectPageSizes,
 	collectEditDialogLabels,
 	collectOverviewLabelMigrations
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/migration-collectors.js";
+import type { ComponentKind } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

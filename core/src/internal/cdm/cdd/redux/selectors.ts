@@ -36,11 +36,6 @@
  * @experimental
  */
 
-import { type Models, isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import type {
-	ModelGraph,
-	Relationship as RelationshipServerApi
-} from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	Model,
 	Activity,
@@ -50,21 +45,30 @@ import {
 	type ActivityMap,
 	ActivitySelectors
 } from "@com.mgmtp.a12.client/client-core";
+import type {
+	ModelGraph,
+	Relationship as RelationshipServerApi
+} from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { type Models, isFormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import type { CdmData } from "../../cddUtils/cdmData.js";
-import { assertObject } from "../../../shared/assertion.js";
-import { collectMissingPaths } from "../core/impl/pending.js";
-import type { QueryPath } from "../../cdmCommons/queryPath.js";
-import { TARGET_GROUPNAME } from "../../cdmCommons/cddTechnical.js";
-import type { Relationship } from "../../../relationship/relationship.js";
 import { isSetDgCl } from "../../../documentGraph/redux/dhReducersImpl.js";
-import { cddLinksWithMetadata } from "../core/adapter/toLinksWithMetadata.js";
-import { isParentCdmActivity } from "../../dataProvider/subactivity/parent-activity.js";
+import type { Relationship } from "../../../relationship/relationship.js";
+import { assertObject } from "../../../shared/assertion.js";
+import type { CdmData } from "../../cddUtils/cdmData.js";
 import { filterCdmDataByRelevance } from "../../cddUtils/notRelevant/filterCdmDataByRelevance.js";
+import { TARGET_GROUPNAME } from "../../cdmCommons/cddTechnical.js";
+import type { QueryPath } from "../../cdmCommons/queryPath.js";
+import { isParentCdmActivity } from "../../dataProvider/subactivity/parent-activity.js";
+import { cddLinksWithMetadata } from "../core/adapter/toLinksWithMetadata.js";
 import { toEffectiveChanges, type EffectiveChangeList } from "../core/effectiveChanges/toEffectiveChanges.js";
+import { collectMissingPaths } from "../core/impl/pending.js";
 
 import type { ScdmDataHolderShape } from "./dhReducersImpl.js";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export namespace CddSelectors {
 	/**
 	 * @internal
@@ -112,6 +116,10 @@ export namespace CddSelectors {
 	//#region ==== links ====
 
 	// Reference-stable while the underlying document-graph/changeLog slices are unchanged — see cddLinksWithMetadata's per-(relationship, source, target) cache.
+	/**
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export function links(
 		activityId: string,
 		relationshipModel: string,
@@ -143,6 +151,10 @@ export namespace CddSelectors {
 
 	//#region ==== cdd ====
 
+	/**
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export function cdd(activityId: string): Selector<DocumentWithState | undefined> {
 		return (state) => {
 			const foundDataHolder = dataHolderFromState(state, activityId);
@@ -161,6 +173,10 @@ export namespace CddSelectors {
 		};
 	}
 
+	/**
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
+	 */
 	export interface DocumentWithState {
 		readonly document: object;
 		readonly loadingState: Activity.LoadingState;
@@ -291,6 +307,8 @@ export namespace CddSelectors {
 	 * - has an instance set in its descriptor
 	 * - contains a form model that references a cdm OR
 	 * - has a parent that uses CDD functionality
+	 * @deprecated Use the new architecture instead.
+	 * @legacy
 	 */
 	export function isCddActivity(state: object, activityId: string): boolean {
 		const activities = ActivitySelectors.activities()(state);

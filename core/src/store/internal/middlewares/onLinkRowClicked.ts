@@ -34,38 +34,27 @@
  * Middleware that listens for plain row click events on a relationship link instance (usually a TableList component)
  * and spawns a child activity for the clicked target document.
  *
- * STARTING IMPLEMENTATION (See old code: subActivityDescriptor & createActivityForExistingEntity
- * in `internal/relationship/ui/components/scdm_adapter/scdm_adapter.ts`).
- *
- * Assumptions (to be refined):
- *  - Overview Engine dispatches OverviewEngineActions.event with an engineAction whose payload
- *    contains a `documentId` when a row is clicked. For a simple row click there is no
- *    `rowActionModel` present (different from button clicks).
- *  - We only handle selected items data holders (RelationshipEngineDataHolder.SelectedItemsDataHolder).
- *  - If a child activity for the same instance/document is already present we do nothing.
- *  - Child activity descriptor is minimal: we reuse parent model (until model of target document
- *    can be derived) and set the instance to the target document id.
- *
+ * Applies only to `RelationshipEngineDataHolder.SelectedItemsDataHolder`; no-ops when a child activity for that
+ * instance/document already exists. The descriptor reuses the parent model and sets the instance to the target
+ * document id.
  */
 import type { Middleware } from "redux";
 
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
-import { FormEngineActions, FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 import { type Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { FormEngineActions, FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 import { UiStateSelectors, Events as FormEngineEvents } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { DocumentModel, GroupInstance, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { LinkSelectors } from "../selectors/link.js";
-import { ModelSelectors } from "../selectors/model.js";
 import { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
 import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
-// TODO: Copy getDocRefByCddPath into new-arch once its transitive dependencies (modelUtils, isRelationshipGroup, etc.) are extracted
-// eslint-disable-next-line no-restricted-imports
-import { getDocRefByCddPath } from "../../../internal/cdm/cdd/core/index.js";
+import { LinkSelectors } from "../selectors/link.js";
+import { ModelSelectors } from "../selectors/model.js";
+import { getDocRefByCddPath } from "../utils/cddDocRef.js";
 
-import { extractDefaultRowClickParams } from "./helpers/rowClickParams.js";
 import { applyRowIndex, makeRowsPathForRepeat } from "./helpers/repeatPathUtils.js";
+import { extractDefaultRowClickParams } from "./helpers/rowClickParams.js";
 
 export const onLinkRowClickedMiddleware: Middleware = (store) => (next) => (action) => {
 	const result = next(action);
@@ -116,9 +105,9 @@ export const onLinkRowClickedMiddleware: Middleware = (store) => (next) => (acti
 		// Try to resolve linkRef for the clicked target document
 		const { relationshipName, targetRole } = linkDataHolder.slices.uiConfiguration;
 		const [linkRef] = params.linkId
-			? LinkSelectors.findLinkById(activityId, params.linkId)(state)
-			: LinkSelectors.findLink(activityId, {
-					relationshipModel: relationshipName,
+			? LinkSelectors.link(activityId, params.linkId)(state)
+			: LinkSelectors.linkByParticipants(activityId, {
+					relationshipName,
 					source: { role: sourceEntity.role, docRef: sourceEntity.docRef },
 					target: { role: targetRole, docRef: params.documentId }
 				})(state);

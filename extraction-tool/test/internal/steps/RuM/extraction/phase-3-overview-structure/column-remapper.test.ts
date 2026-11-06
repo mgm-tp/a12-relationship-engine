@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import {
 	processAllColumns,
 	remapColumnElementRef,
 	replaceDocumentModelForOverviewRef
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/column-remapper.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 // ---------------------------------------------------------------------------
 // remapColumnElementRef

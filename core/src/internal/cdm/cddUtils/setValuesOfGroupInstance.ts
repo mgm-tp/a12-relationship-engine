@@ -40,8 +40,8 @@ import type {
 
 import type { CdmData } from "./cdmData.js";
 import { DocumentQuery } from "./documentQuery.js";
-import { getUpdateValue } from "./getUpdateValue.js";
 import type { EntityInstance } from "./entityInstance.js";
+import { getUpdateValue } from "./getUpdateValue.js";
 import { setValue, type PresentRelationshipsCache } from "./setValue.js";
 
 /** @internal */

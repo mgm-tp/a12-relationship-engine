@@ -32,9 +32,9 @@
 
 import { it, expect, describe } from "vitest";
 
+import { assertReachability, assertDeletionSafety } from "./graph-validators.js";
 import { buildModelIndex } from "./model-index.js";
 import type { IndexedModel } from "./model-index.js";
-import { assertReachability, assertDeletionSafety } from "./graph-validators.js";
 
 function createModel(
 	id: string,

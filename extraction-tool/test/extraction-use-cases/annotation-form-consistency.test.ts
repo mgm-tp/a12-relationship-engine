@@ -32,13 +32,13 @@
 
 import { it, expect, describe } from "vitest";
 
-import { LOCATION_RUM_ID, runLocationExtraction } from "./location-dualpane-fixture.js";
 import {
 	formAnnotations,
 	formModelReferences,
 	findScreenElementById,
 	runStaleDetachedRepeatAnnotationExtraction
 } from "./annotation-form-fixture.js";
+import { LOCATION_RUM_ID, runLocationExtraction } from "./location-dualpane-fixture.js";
 
 const DETACHED_REPEAT_RUM_ID = "DetachedRepeat-form-binding-DetachedPolicyItemBinding_RuM";
 

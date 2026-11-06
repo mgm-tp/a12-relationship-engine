@@ -34,12 +34,12 @@ import { it, expect, describe } from "vitest";
 
 import { Query, type Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { type RequestSelectorMap, DefaultRequestSelectorMap } from "../../client/index.js";
+import { type RequestSelectorMapNG, DefaultRequestSelectorMapNG } from "../../client/index.js";
 
-describe("DefaultRequestSelectorMap", () => {
+describe("DefaultRequestSelectorMapNG", () => {
 	describe("queryCandidates", () => {
 		it("produces a QUERY request with document projection", () => {
-			const config: RequestSelectorMap.QueryCandidatesConfig = {
+			const config: RequestSelectorMapNG.QueryCandidatesConfig = {
 				activityId: "activity-1",
 				id: "req-1",
 				targetDocumentModel: "ProductModel",
@@ -56,7 +56,7 @@ describe("DefaultRequestSelectorMap", () => {
 				fields: ["name", "price"]
 			};
 
-			const selector = DefaultRequestSelectorMap.queryCandidates(config);
+			const selector = DefaultRequestSelectorMapNG.queryCandidates(config);
 			const request = selector({} as never);
 
 			expect(request.jsonrpc).toBe("2.0");
@@ -80,7 +80,7 @@ describe("DefaultRequestSelectorMap", () => {
 
 	describe("queryLinks", () => {
 		it("produces a QUERY request with document projection", () => {
-			const config: RequestSelectorMap.QueryLinksConfig = {
+			const config: RequestSelectorMapNG.QueryLinksConfig = {
 				activityId: "activity-1",
 				id: "req-2",
 				targetDocumentModel: "ItemModel",
@@ -88,7 +88,7 @@ describe("DefaultRequestSelectorMap", () => {
 				context: "dropdown"
 			};
 
-			const selector = DefaultRequestSelectorMap.queryLinks(config);
+			const selector = DefaultRequestSelectorMapNG.queryLinks(config);
 			const request = selector({} as never);
 
 			expect(request.method).toBe("QUERY");
@@ -100,14 +100,14 @@ describe("DefaultRequestSelectorMap", () => {
 
 	describe("queryDocument", () => {
 		it("produces a QUERY request with fixed paging of 1", () => {
-			const config: RequestSelectorMap.QueryDocumentConfig = {
+			const config: RequestSelectorMapNG.QueryDocumentConfig = {
 				activityId: "activity-1",
 				id: "doc-req",
 				targetDocumentModel: "CategoryModel",
 				constraint: { operator: "exact_match", field: "/__meta/docRef", value: "doc-123" }
 			};
 
-			const selector = DefaultRequestSelectorMap.queryDocument(config);
+			const selector = DefaultRequestSelectorMapNG.queryDocument(config);
 			const request = selector({} as never);
 
 			expect(request.method).toBe("QUERY");
@@ -123,7 +123,7 @@ describe("DefaultRequestSelectorMap", () => {
 
 	describe("queryDocumentGraph", () => {
 		it("produces a QUERY request with document-graph projection", () => {
-			const config: RequestSelectorMap.QueryDocumentGraphConfig = {
+			const config: RequestSelectorMapNG.QueryDocumentGraphConfig = {
 				activityId: "activity-1",
 				id: "graph-req",
 				targetDocumentModel: "CdmModel",
@@ -131,7 +131,7 @@ describe("DefaultRequestSelectorMap", () => {
 				fields: ["someGroup"]
 			};
 
-			const selector = DefaultRequestSelectorMap.queryDocumentGraph(config);
+			const selector = DefaultRequestSelectorMapNG.queryDocumentGraph(config);
 			const request = selector({} as never);
 
 			expect(request.method).toBe("QUERY");
@@ -154,7 +154,7 @@ describe("DefaultRequestSelectorMap", () => {
 				}
 			};
 
-			const selector = DefaultRequestSelectorMap.addLink({
+			const selector = DefaultRequestSelectorMapNG.addLink({
 				activityId: "activity-1",
 				id: "add-link-req",
 				linkRef,
@@ -179,7 +179,7 @@ describe("DefaultRequestSelectorMap", () => {
 				}
 			};
 
-			const selector = DefaultRequestSelectorMap.deleteLink({
+			const selector = DefaultRequestSelectorMapNG.deleteLink({
 				activityId: "activity-1",
 				id: "del-link-req",
 				linkRef
@@ -193,11 +193,11 @@ describe("DefaultRequestSelectorMap", () => {
 	});
 
 	describe("custom override", () => {
-		it("allows spreading DefaultRequestSelectorMap and overriding specific methods", () => {
-			const customRsm: RequestSelectorMap = {
-				...DefaultRequestSelectorMap,
+		it("allows spreading DefaultRequestSelectorMapNG and overriding specific methods", () => {
+			const customRsm: RequestSelectorMapNG = {
+				...DefaultRequestSelectorMapNG,
 				queryCandidates: (config) => () => {
-					const baseRequest = DefaultRequestSelectorMap.queryCandidates(config)({} as never);
+					const baseRequest = DefaultRequestSelectorMapNG.queryCandidates(config)({} as never);
 
 					return {
 						...baseRequest,
@@ -218,7 +218,7 @@ describe("DefaultRequestSelectorMap", () => {
 				}
 			};
 
-			const config: RequestSelectorMap.QueryCandidatesConfig = {
+			const config: RequestSelectorMapNG.QueryCandidatesConfig = {
 				activityId: "activity-1",
 				id: "custom-req",
 				targetDocumentModel: "Product",

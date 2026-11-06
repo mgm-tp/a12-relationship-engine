@@ -35,29 +35,25 @@ import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
 import { type Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
+import { RelationshipEngineActions } from "../../../../store/index.js";
 import { selectUiModelInstances } from "../utils.js";
-import { ModelSelectors, RelationshipEngineActions } from "../../../../store/index.js";
 
 /**
  * Ensures all relationship data holders are initialized and returns the refreshed list of holders.
  *
- * For non-CDM child activities whose parent holds an RE changelog, also dispatches
- * `seedChangelog` to populate the child's changelog with inherited parent changes.
- * (CDM child activities derive their changelog during document-graph loading in `document.ts`.)
+ * `uiModelInstances` is empty for a claimed leaf child with zero own relationship-ui models
+ * (see `selectUiModelInstances`/`hasChangelogBearingParent` in `../utils.js`); the
+ * `Commands.initDataHolders` reducer unconditionally creates the `ChangelogDataHolder`
+ * and `DocumentGraphDataHolder` (plus Parent-Link-Descriptor seeding) regardless of `instances`
+ * length. Inherited-change seeding for such children happens separately during document-graph
+ * loading in `document.ts` (`resolveSeedFromParent`).
  */
 export function* initDataHolders(params: DataProvider.LoadConfig): SagaGenerator<Activity.DataHolder[]> {
 	const uiModelInstances = yield* call(selectUiModelInstances, params.activityId);
-
-	if (!uiModelInstances?.length) {
-		throw new Error(`No relationship UI models found for activity ${params.activityId}`);
-	}
-
-	const isCdd = yield* select(ModelSelectors.isCdmActivity(params.activityId));
 	yield* put(
 		RelationshipEngineActions.Commands.initDataHolders({
 			activityId: params.activityId,
-			instances: uiModelInstances,
-			isCdd
+			instances: uiModelInstances
 		})
 	);
 	const updatedDataHolders = yield* select(ActivitySelectors.activityPropById(params.activityId, (a) => a.dataHolders));

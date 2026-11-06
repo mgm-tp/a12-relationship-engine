@@ -33,11 +33,10 @@
 import { it, expect, describe } from "vitest";
 
 import type { Annotation } from "@com.mgmtp.a12.base/base-model-api";
-import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 import type { RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { QueryModel } from "@com.mgmtp.a12.querymodel/querymodel-core";
 
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
-import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 import { regenerateMissingQueryModels } from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/query-regenerator.js";
 import type {
 	BindingResult,
@@ -45,6 +44,7 @@ import type {
 	PageSizeMigration,
 	QueryRegeneratorResult
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-2-binding-enrichment/types.js";
+import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 
 // ---------------------------------------------------------------------------
 // Test helpers

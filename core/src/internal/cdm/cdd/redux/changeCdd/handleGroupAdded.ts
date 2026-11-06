@@ -41,12 +41,12 @@ import fastDeepEqual from "fast-deep-equal";
 import { DocumentPath } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { DocumentUtils } from "../../../../shared/utils.js";
-import type { CdmData } from "../../../cddUtils/cdmData.js";
-import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
-import { addGroupInstance } from "../../../cddUtils/addGroupInstance.js";
-import { DOCUMENT_SERVICE } from "../../../cdmCommons/documentService.js";
 import { assertCondition, assertObjectType } from "../../../../shared/assertion.js";
+import { DocumentUtils } from "../../../../shared/utils.js";
+import { addGroupInstance } from "../../../cddUtils/addGroupInstance.js";
+import type { CdmData } from "../../../cddUtils/cdmData.js";
+import { DOCUMENT_SERVICE } from "../../../cdmCommons/documentService.js";
+import type { ScdmDataHolderShape } from "../dhReducersImpl.js";
 
 import type { HandleArgs } from "./handleArgs.js";
 

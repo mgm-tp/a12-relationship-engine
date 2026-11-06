@@ -30,15 +30,14 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { Dispatch } from "redux";
-import { useDispatch, useSelector } from "react-redux";
 import React, { useMemo, useState, useContext, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
-import { EventNames } from "@com.mgmtp.a12.crud/crud-core";
-import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import { defaultVariantSelectionMapper } from "@com.mgmtp.a12.client/client-core/heterogeneity";
+import type { Dispatch } from "redux";
+
 import { type View, ModelSelectors, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { defaultVariantSelectionMapper } from "@com.mgmtp.a12.client/client-core/heterogeneity";
+import { EventNames } from "@com.mgmtp.a12.crud/crud-core";
 import {
 	OverviewActivity,
 	type OverviewModel,
@@ -46,6 +45,8 @@ import {
 	OverviewEngineFactories,
 	defaultMapDispatchToEventHandlers
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 
 import { CopiedCRUDActions } from "./copiedCrudActions.js";
 import { selectRowReadonly } from "./showcaseOverviewActions.js";

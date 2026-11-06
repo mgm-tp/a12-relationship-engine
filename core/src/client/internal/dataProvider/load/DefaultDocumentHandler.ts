@@ -35,22 +35,22 @@ import { call, select, type SagaGenerator } from "typed-redux-saga";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
 import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import type { DataProviderHandler } from "../types.js";
 import type { RelationshipEngineActions } from "../../../../store/index.js";
 import { ModelSelectors, RelationshipEngineDataHolder } from "../../../../store/index.js";
 import {
-	type RequestSelectorMap as RERequestSelectorMap,
-	DefaultRequestSelectorMap as REDefaultRequestSelectorMap
+	type RequestSelectorMapNG as RERequestSelectorMap,
+	DefaultRequestSelectorMapNG as REDefaultRequestSelectorMap
 } from "../../requestSelectorMap.js";
+import type { DataProviderHandler } from "../types.js";
 
-import { loadDocument, loadDocumentGraph, type DocumentLoadResult } from "./document.js";
+import { loadDocumentGraph, loadNonCdmDocumentGraph, type DocumentLoadResult } from "./document.js";
 
 /**
  * Handler for loading the default (document / documentGraph) data holder.
  *
  * This handler picks the "default" data holder from the activity and loads it:
  * - For CDD activities it calls `loadDocumentGraph`.
- * - For standard activities it calls `loadDocument`.
+ * - For non-CDM activities it calls `loadNonCdmDocumentGraph`.
  *
  * The loaded data is dispatched via `RelationshipEngineActions.Commands.setDataHolders`.
  */
@@ -119,7 +119,7 @@ export class DefaultDocumentHandler implements DataProviderHandler {
 			return yield* call(loadDocumentGraph, params, defaultDataHolder, this.requestSelectorMap);
 		}
 
-		return yield* call(loadDocument, params, defaultDataHolder, this.requestSelectorMap);
+		return yield* call(loadNonCdmDocumentGraph, params, defaultDataHolder, this.requestSelectorMap);
 	}
 
 	/**

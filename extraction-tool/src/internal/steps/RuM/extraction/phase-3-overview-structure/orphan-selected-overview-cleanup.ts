@@ -32,14 +32,14 @@
 
 import type { WorkspaceModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
+import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
 import { OverviewModel } from "../../../../../models/overview-model.js";
 import { isOverviewModel, isLegacyGeneratedDocumentModel } from "../model-accessors/type-guards.js";
-import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
 
-import type { OverviewStructureFinalRuM } from "./types.js";
+import { forEachRelationshipBinding } from "./binding-configuration-scanner.js";
 import { analyzeGeneratedDocumentModel } from "./generated-doc-analyzer.js";
 import { findGeneratedDocModelId } from "./generated-doc-overview-helpers.js";
-import { forEachRelationshipBinding } from "./binding-configuration-scanner.js";
+import type { OverviewStructureFinalRuM } from "./types.js";
 
 interface OrphanSelectedOverviewCleanupContext {
 	readonly finalRuMs: readonly OverviewStructureFinalRuM[];

@@ -64,6 +64,8 @@ import {
 /**
  * Use these reducers for actions on the pure DocumentGraph functionality;
  * this includes Change Tracking but **excludes** Composed Data Documents (Cdd).
+ * @deprecated Use {@link withRelationshipEngine} from the new architecture instead.
+ * @legacy
  */
 export const dhReducersFactory = (observer: DataHolderReducerExtension): ActivityReducers.DataReducer[] => [
 	{

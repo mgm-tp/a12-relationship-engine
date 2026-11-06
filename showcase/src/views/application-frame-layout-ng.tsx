@@ -33,15 +33,15 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
 
-import { Locale } from "@com.mgmtp.a12.utils/utils-localization";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import { Icon, List, PopUpMenu, HeaderTrigger, GlobalMessageBox } from "@com.mgmtp.a12.widgets/widgets-core";
 import {
 	Model,
 	type FrameViews,
 	ApplicationFrameLayoutNGComponent,
 	type ApplicationFrameLayoutPropsNG
 } from "@com.mgmtp.a12.client/client-core";
+import { Locale } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import { Icon, List, PopUpMenu, HeaderTrigger, GlobalMessageBox } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import { THEMES, THEME_KEY, LOCALE_KEY, useShowcaseContext } from "../context.js";
 

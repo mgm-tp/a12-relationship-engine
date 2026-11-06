@@ -35,14 +35,14 @@
  * @experimental
  */
 
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { DgChange } from "../slices.js";
 import { assertObject } from "../../../shared/assertion.js";
-import type { DocRef, DeepReadonly } from "../utilityTypes.js";
 import type { LinkAdded, LinkDeleted, LinkDocChanged } from "../changeLog/changeLog.js";
 import type { DgLinks, DgDocument, DocumentGraph, DgLinkInternal } from "../documentGraph.js";
+import type { DgChange } from "../slices.js";
+import type { DocRef, DeepReadonly } from "../utilityTypes.js";
 
 import { mergeInto } from "./dg.js";
 
@@ -64,6 +64,10 @@ export function resetAddedLinkIndexForTesting(): void {
 	addedLinkIndex = 0;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function addLink(
 	linkDescriptor: DeepReadonly<RelationshipServerApi.LinkDescriptor>,
 	linkDoc: DeepReadonly<GroupInstance> | undefined,
@@ -158,6 +162,10 @@ function mergeLink(
 	}
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function removeLink(
 	linkRef: RelationshipServerApi.LinkRef,
 	dg: DeepReadonly<DocumentGraph>
@@ -201,6 +209,10 @@ export function removeLink(
 	return [newDg, [change]];
 }
 
+/**
+ * @deprecated In the new architecture, link document modifications are handled automatically through the changelog mechanism. Form field changes produce {@link Changelog.LinkDocChanged:interface} entries via the middleware pipeline, which the Redux store applies to the document graph. Direct invocation of this function is no longer needed.
+ * @legacy
+ */
 export function modifyLink(
 	linkDocument: DeepReadonly<GroupInstance>,
 	linkId: string,
@@ -247,6 +259,10 @@ export function modifyLink(
 	return [newDg, [change]];
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export function extractLinkDocument(
 	{ linkDocRef }: DeepReadonly<DgLinkInternal>,
 	dg: DeepReadonly<DocumentGraph>

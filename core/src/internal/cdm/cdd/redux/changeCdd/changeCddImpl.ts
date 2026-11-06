@@ -35,22 +35,22 @@
  * @experimental
  */
 
-import type { Change } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { Model, isActivityActionWithModelsInScenePayload } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
+import type { Change } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { newDocRef } from "../newDocRef.js";
-import type { ChangeCddDocumentPayload } from "../actions.js";
 import { assertCondition } from "../../../../shared/assertion.js";
 import { createPresentRelationshipsCache } from "../../../cddUtils/setValue.js";
+import type { ChangeCddDocumentPayload } from "../actions.js";
 import { type ScdmDataHolderShape, updateLoadingStateAndBusy } from "../dhReducersImpl.js";
+import { newDocRef } from "../newDocRef.js";
 
 import type { HandleArgs } from "./handleArgs.js";
 import { handleGroupAdded } from "./handleGroupAdded.js";
 import { handleGroupMoved } from "./handleGroupMoved.js";
-import { preProcessChanges } from "./preProcessChanges.js";
 import { handleGroupRemoved } from "./handleGroupRemoved.js";
 import { handleValueChanged } from "./handleValueChanged.js";
+import { preProcessChanges } from "./preProcessChanges.js";
 
 /**
  * @internal

@@ -36,13 +36,8 @@ import type { SagaGenerator } from "typed-redux-saga";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
 import type { ApplicationSaga } from "@com.mgmtp.a12.client/client-core";
 import type { ActivityReducers } from "@com.mgmtp.a12.client/client-core";
-import type { FormEngineSagaOptions } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { FormEngineSagaOptions, FormEngineViews } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import {
-	type RelationshipEngineFormModelMap,
-	createRelationshipEngineFormModelMap,
-	type RelationshipEngineFormModelMapOptions
-} from "../view/index.js";
 import {
 	createRelationshipEngineDataProvider,
 	type RelationshipEngineDataProviderOptions,
@@ -54,6 +49,12 @@ import {
 	createRelationshipEngineMiddlewares,
 	type RelationshipEngineMiddlewareOptions
 } from "../store/index.js";
+import {
+	type RelationshipEngineFormModelMap,
+	createRelationshipEngineFormModelMap,
+	type RelationshipEngineFormModelMapOptions,
+	useRelationshipEngineFormEngineEnablements
+} from "../view/index.js";
 
 import {
 	createRelationshipEngineFormEngineOptions,
@@ -62,6 +63,7 @@ import {
 
 /**
  * Configuration of factories for relationship engine components
+ * @experimental
  */
 export namespace RelationshipEngineFactories {
 	export function createSagas(
@@ -100,5 +102,13 @@ export namespace RelationshipEngineFactories {
 		override?: FormEngineSagaOptions["documentDescriptorSelector"]
 	): FormEngineSagaOptions["documentDescriptorSelector"] {
 		return createRelationshipEngineDocumentDescriptorSelector(override);
+	}
+
+	/** Returns the `enablements` for the given Activity's form view, with the buttons Relationship Engine determines should be disabled merged additively over an optional `base` — never re-enabling a button `base` already disabled. */
+	export function useFormEngineEnablements(
+		activityId: string,
+		base?: FormEngineViews.FormEngineProps["enablements"]
+	): FormEngineViews.FormEngineProps["enablements"] {
+		return useRelationshipEngineFormEngineEnablements(activityId, base);
 	}
 }

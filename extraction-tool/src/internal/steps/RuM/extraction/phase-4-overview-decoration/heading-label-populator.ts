@@ -30,8 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { hasNonEmptyLabels } from "../model-accessors/localization-helpers.js";
 import { LINK_DEFAULT_LABELS, MULTI_CONTEXT_SEPARATOR, CANDIDATE_DEFAULT_LABELS } from "../constants.js";
+import { hasNonEmptyLabels } from "../model-accessors/localization-helpers.js";
 
 import type { OverviewContext, OverviewDecorationState, OverviewDecorationContext } from "./types.js";
 

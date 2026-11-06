@@ -1,6 +1,12 @@
 {
 	"extends": "../api-extractor.json",
 	"projectFolder": ".",
+	"apiReport": {
+		"tagsToReport": {
+			"@legacy": true,
+			"@experimental": true
+		}
+	},
 	"compiler": {
 		"tsconfigFilePath": "<projectFolder>/tsconfig.json",
 		"overrideTsconfig": {

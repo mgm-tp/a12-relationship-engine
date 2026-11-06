@@ -32,8 +32,8 @@
 
 import { DocumentServiceFactory } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import type { FieldPath } from "./types.js";
 import { deserializeReferencedModel } from "./referenced-document-model-lookup.js";
+import type { FieldPath } from "./types.js";
 
 /** Builds a FieldPath by resolving each segment of the kernel model path. */
 export function buildFieldPathFromDocumentModel(

@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Brand-overview",
 		"modelType": "overview",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.1.0",
 		"locales": [
 			{
 				"code": "en"
@@ -151,7 +151,11 @@
 			"enableFilter": true,
 			"showFullTextSearch": true,
 			"pagingSize": 10,
-			"initialSorting": [{ "idref": "column-c27fc" }],
+			"initialSorting": [
+				{
+					"idref": "column-c27fc"
+				}
+			],
 			"filterConfiguration": {
 				"showFilterButton": true,
 				"showFilterBar": true,

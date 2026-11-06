@@ -32,7 +32,7 @@
 
 import { select, type SagaGenerator } from "typed-redux-saga";
 
-import type { Changelog } from "../../../../store/index.js";
+import { Changelog } from "../../../../store/index.js";
 import { ModelSelectors } from "../../../../store/index.js";
 import { ChangelogSelectors } from "../../../../store/index.js";
 
@@ -53,7 +53,7 @@ export function* collectMissingLinkDocuments(activityId: string): SagaGenerator<
 	const missing: Changelog.LinkAdded[] = [];
 
 	for (const change of changelog.changes) {
-		if (change.kind !== "linkAdded" || change.linkDocument !== undefined) {
+		if (!Changelog.LinkAdded.isInstance(change) || change.linkDocument !== undefined) {
 			continue;
 		}
 

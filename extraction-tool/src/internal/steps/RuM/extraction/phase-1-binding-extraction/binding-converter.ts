@@ -30,15 +30,15 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { EventName, RUM_VERSION } from "../constants.js";
-import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import type { BindingModel, ModificationConfiguration } from "../../../binding/binding-model.js";
+import type { RelationshipUiModel } from "../../relationship-ui-model.js";
+import { EventName, RUM_VERSION } from "../constants.js";
 import type { BindingResult, PipelineContext, RowActionMigration, RowActivationMigration } from "../types.js";
 
-import { convertComponents } from "./component-converter.js";
-import { classifyComponent } from "./component-classifier.js";
-import { buildButtonsForComponent } from "./button-builder.js";
 import { BindingConversionError } from "./binding-conversion-error.js";
+import { buildButtonsForComponent } from "./button-builder.js";
+import { classifyComponent } from "./component-classifier.js";
+import { convertComponents } from "./component-converter.js";
 import { extractDirectHostLabel } from "./direct-host-label-extractor.js";
 import { collectPageSizes, collectOverviewLabelMigrations } from "./migration-collectors.js";
 

@@ -32,8 +32,6 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
-import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
 import {
 	LINK_DEFAULT_LABELS,
 	CANDIDATE_DEFAULT_LABELS
@@ -45,6 +43,8 @@ import type {
 	OverviewDecorationState,
 	OverviewDecorationContext
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-4-overview-decoration/types.js";
+import type { RelationshipUiModel } from "../../../../../../src/internal/steps/RuM/relationship-ui-model.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 import { createOverviewModelFixture } from "./test-helpers.js";
 

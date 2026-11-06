@@ -43,7 +43,11 @@ import { Selector, Showcase } from "../../../support/utils.js";
 // `readonly` project's parallel workers (playwright.config.ts).
 
 test.describe("LinkForm dialog duplication (A12RE-299)", () => {
-	test("renders exactly one Edit relationship dialog with two RE Screens concurrently mounted", async ({ page }) => {
+	// fixme: A12RE-307 disables the parent's Edit CoInsurer button while a child Activity is mounted, so this fixture cannot open a second link-form dialog
+	// this test should be removed once the use case is no longer reproducible
+	test.fixme("renders exactly one Edit relationship dialog with two RE Screens concurrently mounted", async ({
+		page
+	}) => {
 		const firstCoInsuredSince = uniqueDate(Date.now());
 
 		await page.goto(Showcase.CONTRACT_CDM);

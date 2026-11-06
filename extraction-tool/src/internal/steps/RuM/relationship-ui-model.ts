@@ -89,7 +89,7 @@ export namespace RelationshipUiModel {
 		/** Whether this is a primary action button */
 		readonly primary?: boolean;
 		/** Whether to hide the label (icon-only display) */
-		readonly labelHidden?: true;
+		readonly labelHidden?: boolean;
 		/** Confirmation dialog shown before executing the action */
 		readonly confirmation?: ButtonConfirmation;
 		/** CSS style classes */

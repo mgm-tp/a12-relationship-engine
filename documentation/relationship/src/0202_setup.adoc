@@ -17,6 +17,8 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 ////
 == Setup
 
+NOTE: This chapter documents the legacy architecture. See the <<new-arch-getting-started,New Architecture>> section for the recommended approach.
+
 === Relationship Engine
 
 Using basic relationships requires adapting your client application setup in the following way, adding the relationship data provider, sagas and reducers:

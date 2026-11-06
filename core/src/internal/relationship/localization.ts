@@ -35,8 +35,8 @@
  * @module relationship
  */
 
-import type { Localizable, LocalizableArgs } from "@com.mgmtp.a12.utils/utils-localization";
 import type { EntityCharacteristics } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import type { Localizable, LocalizableArgs } from "@com.mgmtp.a12.utils/utils-localization";
 
 import { de_DE } from "./languages/de_DE.js";
 import { en_US } from "./languages/en_US.js";

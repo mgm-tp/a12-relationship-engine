@@ -35,15 +35,14 @@ import { useSelector } from "react-redux";
 
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 
-import { ModelSelectors } from "../../store/index.js";
 import type { RelationshipUiModel } from "../../models/index.js";
+import { ModelSelectors } from "../../store/index.js";
 
 /**
  * @internal
  * Custom hook that returns the relationship UI model by its model name.
  *
- * If the form activity does not exist anymore and we still re-render here, the UI model
- * of the previous render is used to prevent flickering in the UI.
+ * Falls back to the previous render's UI model when the form activity no longer exists.
  */
 export function useRelationshipUiModel(
 	uiModelName: string = "",

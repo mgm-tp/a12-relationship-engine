@@ -34,8 +34,8 @@ import { it, expect, describe } from "vitest";
 
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
 
-import type { FormModel } from "../../../../../../src/models/form-model.js";
 import { extractDirectHostLabel } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/direct-host-label-extractor.js";
+import type { FormModel } from "../../../../../../src/models/form-model.js";
 
 function createLeafElement(id: string, title?: FormModel.Label): FormModel.CustomScreenElement {
 	return {

@@ -2,7 +2,7 @@
 	"header": {
 		"id": "Product-form-binding-ProductBrand-UiConfig-1_RuM",
 		"modelType": "relationship-ui",
-		"modelVersion": "2.0.0",
+		"modelVersion": "2.1.0",
 		"modelReferences": [
 			{
 				"purpose": "availableItemsQuery",
@@ -37,6 +37,10 @@
 		"targetRole": "Brand",
 		"component": {
 			"linkFormModel": "ProductBrand-LinkForm",
+			"componentType": "DropDownSelection",
+			"availableItemsQueryModel": "Product-form-binding-ProductBrand-UiConfig-1-available-query",
+			"selectedItemQueryModel": "Product-form-binding-ProductBrand-UiConfig-1-selected-query",
+			"elementRef": "F1",
 			"buttons": [
 				{
 					"event": "event_edit_link_document",
@@ -55,11 +59,7 @@
 						}
 					]
 				}
-			],
-			"componentType": "DropDownSelection",
-			"availableItemsQueryModel": "Product-form-binding-ProductBrand-UiConfig-1-available-query",
-			"selectedItemQueryModel": "Product-form-binding-ProductBrand-UiConfig-1-selected-query",
-			"elementRef": "F1"
+			]
 		}
 	}
 }

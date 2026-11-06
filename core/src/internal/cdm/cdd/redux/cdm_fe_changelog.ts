@@ -36,11 +36,11 @@
  * @experimental
  */
 
-import { Commands, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 import { Activity, StoreFactories, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { Commands, FormEngineActions } from "@com.mgmtp.a12.formengine/formengine-core";
 
-import { DgActions } from "../../../documentGraph/redux/index.js";
 import { isSetDgCl } from "../../../documentGraph/redux/dhReducersImpl.js";
+import { DgActions } from "../../../documentGraph/redux/index.js";
 
 /**
  * Middleware to update the DG changelog based on FE actions.

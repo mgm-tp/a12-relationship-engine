@@ -40,29 +40,29 @@ import React, { useState, useContext } from "react";
 import { connect, useDispatch, useSelector } from "react-redux";
 
 import { ModelSelectors } from "@com.mgmtp.a12.client/client-core";
-import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import { noop, Button, addPrefix } from "@com.mgmtp.a12.widgets/widgets-core";
-import { localizableFromModel } from "@com.mgmtp.a12.utils/utils-localization";
-import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import type { VariantSelectionItem } from "@com.mgmtp.a12.client/client-core/heterogeneity";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { DataServicesSelectors } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import type { VariantSelectionItem } from "@com.mgmtp.a12.client/client-core/heterogeneity";
+import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { GroupInstance } from "@com.mgmtp.a12.kernel/kernel-md-facade";
+import { localizableFromModel } from "@com.mgmtp.a12.utils/utils-localization";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import { noop, Button, addPrefix } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import type { SingleSelectionProps } from "../api.js";
-import { RelationshipActions } from "../../../actions.js";
-import { RelationshipSelectors } from "../../../selectors.js";
-import { assertObject } from "../../../../shared/assertion.js";
 import { CddActions } from "../../../../cdm/cdd/redux/index.js";
-import { SingleSelectionWrapper } from "../adapter/SingleSelection.js";
-import { isRelationshipModel } from "../../../../shared/RelationshipModel.js";
 import { getEntityByRole } from "../../../../cdm/commons/relationshipModelUtils.js";
-import type { Relationship as RelationshipClientApi } from "../../../relationship.js";
 import {
 	descriptorAddEntityButton,
 	descriptorEditEntityButton,
 	descriptorOpenEntityButton
 } from "../../../../cdm/languages/localization.js";
+import { assertObject } from "../../../../shared/assertion.js";
+import { isRelationshipModel } from "../../../../shared/RelationshipModel.js";
+import { RelationshipActions } from "../../../actions.js";
+import type { Relationship as RelationshipClientApi } from "../../../relationship.js";
+import { RelationshipSelectors } from "../../../selectors.js";
+import { SingleSelectionWrapper } from "../adapter/SingleSelection.js";
+import type { SingleSelectionProps } from "../api.js";
 
 import * as ScdmRelationshipUiAdapter from "./scdm_adapter.js";
 import { VariantSelectionModal, calculateVariantSelectionItems } from "./variant-selection-modal.js";

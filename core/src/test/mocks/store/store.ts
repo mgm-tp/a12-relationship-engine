@@ -34,13 +34,13 @@ import type { Middleware } from "redux";
 import { type MockStore, legacy_configureStore as configureStore } from "redux-mock-store";
 
 import type { Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
-import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { Activity, ActivityMap, ApplicationModel } from "@com.mgmtp.a12.client/client-core";
+import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { modelListToMap } from "../ModelsUtil.js";
-import type { ModelMap } from "../../utils/models.js";
-import { US_LOCALE } from "../../utils/localization.js";
 import { setupActivityMap } from "../../utils/activity.js";
+import { US_LOCALE } from "../../utils/localization.js";
+import type { ModelMap } from "../../utils/models.js";
+import { modelListToMap } from "../ModelsUtil.js";
 
 export function createGeneralStore(
 	options: {

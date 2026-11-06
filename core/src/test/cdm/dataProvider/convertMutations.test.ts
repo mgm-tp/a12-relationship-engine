@@ -36,15 +36,15 @@ import { LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { type DocumentModel, DocumentServiceFactory } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import TestDmJson from "../testData/TestDM.json" with { type: "json" };
-import { MOCK_MODEL_GRAPH } from "../../mocks/relationships/ModelGraph.js";
-import { createLinkRef, createLinkDescriptor } from "../../mocks/relationships/mocks.js";
-import { convertMutations } from "../../../internal/cdm/dataProvider/convertMutations.js";
-import { DefaultRequestSelectorMap } from "../../../internal/server-connectors/request-selector-map.js";
 import type {
 	DocumentMutation,
 	DocumentWithMutationMetadata
 } from "../../../internal/cdm/cdd/core/effectiveChanges/documentsWithMetaData.js";
+import { convertMutations } from "../../../internal/cdm/dataProvider/convertMutations.js";
+import { DefaultRequestSelectorMap } from "../../../internal/server-connectors/request-selector-map.js";
+import { createLinkRef, createLinkDescriptor } from "../../mocks/relationships/mocks.js";
+import { MOCK_MODEL_GRAPH } from "../../mocks/relationships/ModelGraph.js";
+import TestDmJson from "../testData/TestDM.json" with { type: "json" };
 
 import { createLinkMutation } from "./testSetup.js";
 

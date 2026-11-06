@@ -35,18 +35,18 @@
  * @module relationship
  */
 
-import type { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
-import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import { type Activity, NEW_INSTANCE_IDENTIFIER } from "@com.mgmtp.a12.client/client-core";
+import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
+import type { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import type { RelationshipActions } from "../actions.js";
 import { DocumentProcessors } from "../platform/document-processor.js";
 import { Relationship as RelationshipClientApi } from "../relationship.js";
 
-import { handleSetLinks } from "./setLinks.js";
-import { handleSetLinkPage } from "./setLinkPage.js";
-import { handleSetCandidates } from "./setCandidates.js";
 import { handleSetCandidatePage } from "./setCandidatePage.js";
+import { handleSetCandidates } from "./setCandidates.js";
+import { handleSetLinkPage } from "./setLinkPage.js";
+import { handleSetLinks } from "./setLinks.js";
 
 /**
  * Updates dataholders after a document was changed/created

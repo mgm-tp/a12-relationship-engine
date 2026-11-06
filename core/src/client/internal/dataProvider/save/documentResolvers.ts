@@ -32,19 +32,19 @@
 
 import { call, select, type SagaGenerator } from "typed-redux-saga";
 
-import { FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 import { Model, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
 import {
 	isRelationshipModel,
-	ModifyJsonRpc2Response,
-	DocumentJsonRpc2Request,
-	AddDocumentJsonRpc2Response
+	AddDocumentJsonRpc2Response,
+	JsonRpc2Message
 } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import type { Changelog } from "../../../../store/index.js";
-import { ModelSelectors } from "../../../../store/index.js";
+import { ModelSelectors, DocumentGraphSelectors } from "../../../../store/index.js";
 import { DocumentProcessors } from "../../documentProcessor.js";
-import { DocumentGraphSelectors } from "../../../../store/index.js";
+
+import type { DocRefPlaceholders } from "./types.js";
 
 /** @internal */
 export function stripDocumentMeta(object: object): object {
@@ -53,23 +53,23 @@ export function stripDocumentMeta(object: object): object {
 	return rest as object;
 }
 
-/** @internal */
-export function extractDocRef(requests: unknown[], responses: unknown[]): string | undefined {
-	const modifyIndex = requests.findIndex((req) => DocumentJsonRpc2Request.ModifyJsonRpc2Request.isInstance(req));
-	const modifyResponse = responses[modifyIndex];
+/** @internal Resolves the server-assigned docRef for the root document, if the root was added in this save. */
+export function resolveSavedRootDocRef(
+	docRefPlaceholders: DocRefPlaceholders,
+	responses: readonly unknown[],
+	rootDocRef: string | undefined
+): string | undefined {
+	// Safe to key by docRef: the only docRef two documents could share is the bare NEW_INSTANCE_IDENTIFIER,
+	// and every non-root drafting docRef in a batch is counter-unique — from nextDraftingDocRef or remapped by handleMergeSave.ts.
+	const requestId = rootDocRef ? docRefPlaceholders[rootDocRef] : undefined;
 
-	if (modifyResponse && ModifyJsonRpc2Response.isInstance(modifyResponse)) {
+	if (!requestId) {
 		return undefined;
 	}
 
-	const addIndex = requests.findIndex((req) => DocumentJsonRpc2Request.AddJsonRpc2Request.isInstance(req));
-	const addResponse = responses[addIndex];
+	const response = responses.find((candidate) => JsonRpc2Message.isInstance(candidate) && candidate.id === requestId);
 
-	if (addResponse && AddDocumentJsonRpc2Response.isInstance(addResponse)) {
-		return addResponse?.result?.docRef;
-	}
-
-	return undefined;
+	return response && AddDocumentJsonRpc2Response.isInstance(response) ? response.result.docRef : undefined;
 }
 
 /** @internal */

@@ -1,0 +1,176 @@
+<!--
+SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+Copyright (c) 2012-2026 mgm technology partners GmbH
+Dual License
+This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
+1. Open-Source License - EUPL v1.2
+You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
+2. Commercial License
+Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
+
+Please contact a12-license@mgm-tp.com for more information.
+
+You must select and comply with exactly one of the above license options.
+
+Warranty Disclaimer (applies to either option)
+THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+
+FILE: documentation/relationship/src/assets/images/relationship-engine-overview.svg
+
+EMBED: image::assets/images/relationship-engine-overview.svg[alt="The Relationship Engine's parts inside the process of an A12 client application, beside Form Engine, Overview Engine, and Widgets, with the models and documents it works on and Data Services outside the process"] from documentation/relationship/src/0100-introduction.adoc, section Architecture
+
+This diagram complements new-architecture/0200-architecture-overview.adoc: it shows composition and context only, no internal flow; that chapter's own diagram covers the internal changelog pipeline in detail.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1632 800" width="1632" height="800" role="img" aria-labelledby="t d" font-family="'Segoe UI', Inter, system-ui, sans-serif">
+  <title id="t">Relationship Engine overview</title>
+  <desc id="d">This diagram shows the Relationship Engine as a client-side library inside the process of one A12 client application, registered next to Form Engine and Overview Engine, with no process of its own. Inside the process, the engine's own parts are Relationship UI (Dual Pane, Table List, Dropdown, as React and Widgets components), Redux store (sagas and middlewares), Data provider (turns changes into Data Services requests), Changelog (every change in the new architecture; SCDM only, plus mutation for non-CDM, in the legacy architecture), and Documents and Links Graph (documents and links reachable from the activity root, one implementation per architecture), set up through two entry points: withRelationshipEngine, a composable, for the new architecture, and withRelationshipFormEngine, also a composable but bundling Form Engine internally, for the legacy architecture. In the same process, the Relationship Engine renders itself as a component inside Form Engine's forms, which also carry the legacy Relationship UI configuration through its bindings and the shared FormModelMap, Overview Engine renders Table List and Dual Pane, and Widgets supplies the view components, all as peer dependencies provided by the consuming application, with the rest listed in Artifacts. Your project code is the A12 client application that registers the engine and any custom views built against its view extension surfaces. The engine works on a Relationship UI Model, replacing the legacy Binding Model, the legacy architecture's Relationship UI configuration, wired through Form Engine bindings and the shared FormModelMap, an opt-in Composed Document Model that is the same concept in both architectures, and the documents and links a document has to other documents. Data Services, outside the process, handles saving and stores and queries the documents.</desc>
+
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .zone  { font-size:11px; font-weight:600; letter-spacing:.09em; fill:#94a3b8 }
+      .card  { fill:#f8fafc; stroke:#cbd5e1; stroke-width:1 }   /* context, outside the boundary */
+      .block { fill:#ffffff; stroke:#cbd5e1; stroke-width:1 }   /* the component's own parts     */
+      .lib   { fill:#eef4ff; stroke:#93b4e8; stroke-width:1 }   /* A12 libraries, same process   */
+      .own   { fill:#fffdf5; stroke:#d6b877; stroke-width:1; stroke-dasharray:5 3 } /* project code */
+      .name  { font-size:14px; fill:#0f172a }
+      .libnm { font-size:14px; fill:#1e3a8a }
+      .lead  { font-size:15px; font-weight:600; fill:#0f172a }
+      .sub   { font-size:12px; fill:#64748b }
+      .cap   { font-size:11px; fill:#64748b; font-style:italic }
+      .libcp { font-size:11px; fill:#3b6bb5; font-style:italic }
+      .band  { font-size:11px; font-weight:600; letter-spacing:.06em; fill:#94a3b8 }
+      .edge  { stroke:#64748b; stroke-width:1.4; fill:none; marker-end:url(#arw) }
+    </style>
+  </defs>
+
+  <!-- ── context column: the models it interprets and the data it operates on ── -->
+  <text class="zone" x="24" y="90">WORKS ON</text>
+
+  <g class="card"><rect x="24" y="100" width="220" height="110" rx="8"/></g>
+  <text class="name" x="42" y="124">Relationship UI</text>
+  <text class="name" x="42" y="139">Model</text>
+  <text class="cap"  x="42" y="156">the standalone model behind</text>
+  <text class="cap"  x="42" y="169">one Relationship UI (new),</text>
+  <text class="cap"  x="42" y="182">replacing the legacy</text>
+  <text class="cap"  x="42" y="195">Binding Model</text>
+
+  <g class="card"><rect x="24" y="226" width="220" height="110" rx="8"/></g>
+  <text class="name" x="42" y="250">Relationship UI</text>
+  <text class="name" x="42" y="265">configuration</text>
+  <text class="cap"  x="42" y="282">wired via Form Engine</text>
+  <text class="cap"  x="42" y="295">bindings and the shared</text>
+  <text class="cap"  x="42" y="308">FormModelMap (legacy)</text>
+
+  <g class="card"><rect x="24" y="352" width="220" height="120" rx="8"/></g>
+  <text class="name" x="42" y="376">Composed Document</text>
+  <text class="name" x="42" y="391">Model</text>
+  <text class="cap"  x="42" y="408">opt-in: a root document</text>
+  <text class="cap"  x="42" y="421">with its related child</text>
+  <text class="cap"  x="42" y="434">documents, same concept</text>
+  <text class="cap"  x="42" y="447">in both architectures</text>
+
+  <g class="card"><rect x="24" y="522" width="220" height="100" rx="8"/></g>
+  <text class="name" x="42" y="546">Documents and links</text>
+  <text class="cap"  x="42" y="563">the links a document has</text>
+  <text class="cap"  x="42" y="576">to other documents; link</text>
+  <text class="cap"  x="42" y="589">documents</text>
+
+  <path class="edge" d="M244 155 H 274"/>
+  <path class="edge" d="M244 281 H 274"/>
+  <path class="edge" d="M244 412 H 274"/>
+  <path class="edge" d="M244 572 H 274"/>
+
+  <!-- ── the process ─────────────────────────────────────────── -->
+  <rect x="274" y="72" width="1078" height="640" rx="14" fill="#fcfdfe" stroke="#94a3b8" stroke-width="1.5"/>
+  <text class="lead" x="298" y="104">An A12 client application</text>
+  <text class="sub"  x="298" y="124">one process — the Relationship Engine is a client-side library in it, registered next to Form Engine and Overview Engine.</text>
+
+  <text class="band" x="298" y="150">RELATIONSHIP ENGINE</text>
+  <text class="cap"  x="298" y="166">Both architectures share this shape.</text>
+
+  <g class="block"><rect x="298" y="176" width="190" height="115" rx="8"/></g>
+  <text class="name" x="316" y="200">Relationship UI</text>
+  <text class="cap"  x="316" y="218">Dual Pane, Table List,</text>
+  <text class="cap"  x="316" y="231">Dropdown (React,</text>
+  <text class="cap"  x="316" y="244">Widgets components)</text>
+
+  <g class="block"><rect x="504" y="176" width="190" height="115" rx="8"/></g>
+  <text class="name" x="522" y="200">Redux store</text>
+  <text class="cap"  x="522" y="218">sagas and middlewares</text>
+
+  <g class="block"><rect x="710" y="176" width="190" height="115" rx="8"/></g>
+  <text class="name" x="728" y="200">Data provider</text>
+  <text class="cap"  x="728" y="218">turns changes into Data</text>
+  <text class="cap"  x="728" y="231">Services requests</text>
+
+  <g class="block"><rect x="916" y="176" width="190" height="115" rx="8"/></g>
+  <text class="name" x="934" y="200">Changelog</text>
+  <text class="cap"  x="934" y="218">new architecture: every</text>
+  <text class="cap"  x="934" y="231">change; legacy: SCDM only,</text>
+  <text class="cap"  x="934" y="244">plus mutation for non-CDM</text>
+
+  <g class="block"><rect x="1122" y="176" width="190" height="115" rx="8"/></g>
+  <text class="name" x="1140" y="198">Documents and</text>
+  <text class="name" x="1140" y="213">Links Graph</text>
+  <text class="cap"  x="1140" y="230">reachable from the activity</text>
+  <text class="cap"  x="1140" y="243">root; one implementation</text>
+  <text class="cap"  x="1140" y="256">per architecture</text>
+
+  <text class="cap" x="298" y="311">Set up through — one per architecture</text>
+
+  <g class="block"><rect x="298" y="321" width="300" height="90" rx="8"/></g>
+  <text class="name" x="316" y="345">withRelationshipEngine</text>
+  <text class="cap"  x="316" y="363">sets up the new architecture</text>
+  <text class="cap"  x="316" y="376">(composable)</text>
+
+  <g class="block"><rect x="622" y="321" width="300" height="90" rx="8"/></g>
+  <text class="name" x="640" y="345">withRelationshipFormEngine</text>
+  <text class="cap"  x="640" y="363">sets up the legacy architecture</text>
+  <text class="cap"  x="640" y="376">(composable; bundles Form Engine)</text>
+
+  <text class="band" x="298" y="437">IN THE SAME PROCESS</text>
+
+  <g class="lib"><rect x="298" y="447" width="280" height="100" rx="8"/></g>
+  <text class="libnm" x="316" y="471">Form Engine</text>
+  <text class="libcp" x="316" y="489">hosts Relationship Engine as a</text>
+  <text class="libcp" x="316" y="502">component; carries legacy</text>
+  <text class="libcp" x="316" y="515">Relationship UI configuration via</text>
+  <text class="libcp" x="316" y="528">the shared FormModelMap</text>
+
+  <g class="lib"><rect x="594" y="447" width="180" height="100" rx="8"/></g>
+  <text class="libnm" x="612" y="471">Overview Engine</text>
+  <text class="libcp" x="612" y="489">rendering Table List</text>
+  <text class="libcp" x="612" y="502">and Dual Pane</text>
+
+  <g class="lib"><rect x="790" y="447" width="140" height="100" rx="8"/></g>
+  <text class="libnm" x="808" y="471">Widgets</text>
+  <text class="libcp" x="808" y="489">the view</text>
+  <text class="libcp" x="808" y="502">components</text>
+
+  <text class="cap" x="298" y="567">Provided by the consuming application as peer dependencies, with the others listed in Artifacts.</text>
+
+  <g class="own"><rect x="298" y="585" width="1030" height="80" rx="8"/></g>
+  <text class="name" x="316" y="609">Your project code</text>
+  <text class="cap"  x="316" y="627">the A12 client application that registers the engine; custom views against the view</text>
+  <text class="cap"  x="316" y="640">extension surfaces (View Customization, Custom UI)</text>
+
+  <text class="cap" x="298" y="685">Composition and context only: which part calls which is not shown.</text>
+
+  <text class="zone" x="1382" y="104">EXTERNAL INFRASTRUCTURE</text>
+  <g class="card"><rect x="1382" y="120" width="220" height="75" rx="8"/></g>
+  <text class="name" x="1400" y="144">Data Services</text>
+  <text class="cap"  x="1400" y="161">saving; storing and</text>
+  <text class="cap"  x="1400" y="174">querying documents</text>
+  <path class="edge" d="M1352 157 H 1382"/>
+
+  <!-- legend -->
+  <g class="block"><rect x="274" y="752" width="14" height="14" rx="3"/></g>
+  <text class="cap" x="296" y="763">Relationship Engine</text>
+  <g class="lib"><rect x="550" y="752" width="14" height="14" rx="3"/></g>
+  <text class="cap" x="572" y="763">A12 libraries it builds on</text>
+  <g class="own"><rect x="830" y="752" width="14" height="14" rx="3"/></g>
+  <text class="cap" x="852" y="763">the project's own code</text>
+</svg>

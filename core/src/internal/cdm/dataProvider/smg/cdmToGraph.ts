@@ -38,12 +38,12 @@
 
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { addToMapOfArrays } from "../../commons/utils.js";
 import { assertCondition } from "../../../shared/assertion.js";
 import { relshPathToModelPath } from "../../cdd/core/index.js";
-import { queryRootName, findModelElementByPath } from "../../commons/modelUtils.js";
 import type { RelationshipGroupInformation } from "../../cdmCommons/relationshipAnnotations.js";
 import { isRelationshipGroup, dmGroup2RelationshipGroupInfo } from "../../cdmCommons/relationshipGroup.js";
+import { queryRootName, findModelElementByPath } from "../../commons/modelUtils.js";
+import { addToMapOfArrays } from "../../commons/utils.js";
 
 import { CDM_Graph, type CdmRelationship, type DirectedRelationships } from "./CDM_Graph.js";
 

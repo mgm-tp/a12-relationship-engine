@@ -39,10 +39,11 @@ import { call, select, takeLatest, type SagaGenerator } from "typed-redux-saga";
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
-import { TABLE_LIST } from "../constants.js";
-import { RelationshipActions } from "../actions.js";
-import type { Relationship } from "../relationship.js";
 import { assertObject } from "../../shared/assertion.js";
+import { RelationshipActions } from "../actions.js";
+import { TABLE_LIST } from "../constants.js";
+import { clearLegacyRelationshipServerErrors } from "../platform/relationshipDataProvider/server/clearLegacyRelationshipServerErrors.js";
+import type { Relationship } from "../relationship.js";
 import { AdapterLinkSelectors } from "../ui/components/adapter/adapterLinkSelectors.js";
 
 import { synchronizeRelevantDataHolders } from "./utils.js";
@@ -83,7 +84,9 @@ export function* deleteLinkSaga(): SagaGenerator<void> {
  */
 
 function* handleDeleteLink({ payload }: Action<RelationshipActions.Commands.DeleteLinkPayload>) {
-	const { activityId, instanceId } = payload;
+	const { activityId, instanceId, link } = payload;
+
+	yield* call(clearLegacyRelationshipServerErrors, activityId, link.linkRef.linkDescriptor.relationshipModel);
 
 	yield* call(
 		synchronizeRelevantDataHolders,

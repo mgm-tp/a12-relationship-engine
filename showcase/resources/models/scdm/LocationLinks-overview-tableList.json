@@ -2,7 +2,7 @@
 	"header": {
 		"id": "LocationLinks-overview-tableList",
 		"modelType": "overview",
-		"modelVersion": "39.0.0",
+		"modelVersion": "39.1.0",
 		"locales": [
 			{
 				"code": "en"
@@ -14,27 +14,19 @@
 			{
 				"purpose": "query-model-for-overview",
 				"modelType": "query",
+				"alias": "QM",
 				"reference": "LocationLinks-overview-query"
 			}
 		]
 	},
 	"content": {
+		"configuration": {
+			"enableFilter": false,
+			"showFullTextSearch": false,
+			"pagingSize": 10
+		},
 		"rowActionGroup": {},
 		"columns": [
-			{
-				"id": "column-68a5c",
-				"width": 1,
-				"styles": {},
-				"elementRef": "field_dbbc9",
-				"sortable": false
-			},
-			{
-				"id": "column-ecad8",
-				"width": 1,
-				"styles": {},
-				"elementRef": "field_90cd2",
-				"sortable": false
-			},
 			{
 				"id": "column-7a08c",
 				"width": 1,
@@ -48,32 +40,29 @@
 				"styles": {},
 				"elementRef": "field_e9abb",
 				"sortable": false
+			},
+			{
+				"id": "column-ecad8",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_90cd2",
+				"sortable": false
+			},
+			{
+				"id": "column-68a5c",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_dbbc9",
+				"sortable": false
 			}
 		],
 		"subHeaderBox": {
 			"leftSlot": [],
-			"rightSlot": [
-				{
-					"type": "search"
-				},
-				{
-					"type": "filter"
-				}
-			]
+			"rightSlot": []
 		},
 		"footerBox": {
 			"leftSlot": [],
 			"rightSlot": []
-		},
-		"configuration": {
-			"enableFilter": true,
-			"showFullTextSearch": true,
-			"pagingSize": 10,
-			"filterConfiguration": {
-				"showFilterButton": true,
-				"showFilterBar": true,
-				"filterMode": "all_columns"
-			}
 		}
 	}
 }

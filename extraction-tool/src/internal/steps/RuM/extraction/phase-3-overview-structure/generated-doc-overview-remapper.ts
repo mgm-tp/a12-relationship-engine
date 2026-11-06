@@ -30,27 +30,27 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import { ModelNotFoundError } from "../model-not-found-error.js";
+import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
 import { OverviewModel } from "../../../../../models/overview-model.js";
 import { getModelReferences } from "../model-accessors/header-accessors.js";
 import { isLegacyGeneratedDocumentModel } from "../model-accessors/type-guards.js";
-import type { LegacyGeneratedDocumentModel } from "../../../../../models/legacy-generated-document-model.js";
+import { ModelNotFoundError } from "../model-not-found-error.js";
 
-import { addLinkReferences } from "./link-reference-builder.js";
-import type { RemapOverviewParams, RemapOverviewResult } from "./types.js";
-import { analyzeGeneratedDocumentModel } from "./generated-doc-analyzer.js";
 import { classifyColumn, isGeneratedWrapperElementRef } from "./column-classifier.js";
 import { processAllColumns, replaceDocumentModelForOverviewRef } from "./column-remapper.js";
+import { analyzeGeneratedDocumentModel } from "./generated-doc-analyzer.js";
 import { replaceDocumentModelForOverviewRefWithQueryRef } from "./generated-doc-overview-helpers.js";
 import {
 	reconcileSubHeaderSlots,
 	stripInteractiveAffordances,
 	normalizeFilterConfiguration
 } from "./interactive-stripper.js";
+import { addLinkReferences } from "./link-reference-builder.js";
 import {
 	resolveSourceContextFromRelationship,
 	resolveTargetDocumentModelIdFromRelationship
 } from "./relationship-content-resolver.js";
+import type { RemapOverviewParams, RemapOverviewResult } from "./types.js";
 
 /** Remaps an overview model backed by a generated document wrapper stub into its final column and ref form. */
 export function remapOverviewWithGeneratedDoc(params: RemapOverviewParams): RemapOverviewResult {

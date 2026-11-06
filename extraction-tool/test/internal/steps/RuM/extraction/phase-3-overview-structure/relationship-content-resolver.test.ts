@@ -32,12 +32,12 @@
 
 import { it, expect, describe } from "vitest";
 
-import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 import { ModelNotFoundError } from "../../../../../../src/internal/steps/RuM/extraction/model-not-found-error.js";
 import {
 	resolveSourceContextFromRelationship,
 	getQueryBackedOverviewTargetDocumentModelId
 } from "../../../../../../src/internal/steps/RuM/extraction/phase-3-overview-structure/relationship-content-resolver.js";
+import type { OverviewModel } from "../../../../../../src/models/overview-model.js";
 
 function createOverview(queryReference?: string): OverviewModel {
 	return {

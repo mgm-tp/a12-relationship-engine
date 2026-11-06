@@ -34,66 +34,48 @@
  * Utilities for generating and detecting drafting IDs (link IDs and doc refs)
  * used as placeholders before server-side persistence assigns real IDs.
  *
+ * Ids are generated from module-level counters rather than scanned from any changelog, so they are
+ * unique by construction — including across sibling child activities whose own changelogs are
+ * still empty at generation time (see `resetDraftingIdCountersForTests`).
+ *
  * - Link IDs:  `__NEW__/<relationshipModel>/<n>`
  * - Doc refs:  `<modelName>_NEW_<n>`
  */
 import { NEW_INSTANCE_IDENTIFIER } from "@com.mgmtp.a12.client/client-core";
 
-import type { Changelog } from "../state.js";
+let nextLinkIdCounter = 1;
+let nextDocRefCounter = 1;
 
-/** @internal */
-export function nextDraftingLinkId(relationshipModel: string, changelog?: Changelog): string {
-	let nextCounter = 1;
-
-	if (changelog) {
-		for (const change of changelog.changes) {
-			if (change.kind !== "linkAdded") {
-				continue;
-			}
-
-			const prefix = `__NEW__/${relationshipModel}/`;
-
-			if (change.linkId.startsWith(prefix)) {
-				const tail = change.linkId.substring(prefix.length);
-				const asNum = Number.parseInt(tail);
-
-				if (!Number.isNaN(asNum) && asNum >= nextCounter) {
-					nextCounter = asNum + 1;
-				}
-			}
-		}
-	}
-
-	return `__NEW__/${relationshipModel}/${nextCounter}`;
+/**
+ * Generates a unique drafting link id of the form `__NEW__/<relationshipModel>/<n>`.
+ *
+ * Ids are wiped on persist (`finalizeSave.ts`) and never replayed, so cross-invocation counter
+ * state can never leak into persisted data.
+ * @internal
+ */
+export function nextDraftingLinkId(relationshipModel: string): string {
+	return `__NEW__/${relationshipModel}/${nextLinkIdCounter++}`;
 }
 
 /**
  * Generates a unique drafting doc ref of the form `<baseName>_NEW_<n>`.
  * @internal
  */
-export function nextDraftingDocRef(baseName: string, changelog?: Changelog): string {
-	let nextCounter = 1;
+export function nextDraftingDocRef(baseName: string): string {
+	return `${baseName}_NEW_${nextDocRefCounter++}`;
+}
 
-	if (changelog) {
-		const prefix = `${baseName}_NEW_`;
-
-		for (const change of changelog.changes) {
-			if (!("docRef" in change)) {
-				continue;
-			}
-
-			if (change.docRef.startsWith(prefix)) {
-				const tail = change.docRef.substring(prefix.length);
-				const asNum = Number.parseInt(tail);
-
-				if (!Number.isNaN(asNum) && asNum >= nextCounter) {
-					nextCounter = asNum + 1;
-				}
-			}
-		}
-	}
-
-	return `${baseName}_NEW_${nextCounter}`;
+/**
+ * Resets the module-level drafting-id counters to their initial values.
+ *
+ * Test-only. Wired into the shared vitest setup (`core/vitest.setup.ts`) so every test starts
+ * from a deterministic counter under the `isolate: false` worker pool, where module state
+ * otherwise persists across test files.
+ * @internal
+ */
+export function resetDraftingIdCountersForTests(): void {
+	nextLinkIdCounter = 1;
+	nextDocRefCounter = 1;
 }
 
 /**

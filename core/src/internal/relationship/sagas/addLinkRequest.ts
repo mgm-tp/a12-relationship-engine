@@ -40,9 +40,9 @@ import { ActivityActions } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import type { Relationship as RelationshipServerApi } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
+import { assertObject } from "../../shared/assertion.js";
 import { RelationshipActions } from "../actions.js";
 import type { Relationship } from "../relationship.js";
-import { assertObject } from "../../shared/assertion.js";
 import { removeModelNameFromEntities } from "../shared.js";
 
 import {

@@ -34,8 +34,8 @@ import React from "react";
 
 import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
-import type { ChangelogSelectors } from "../../../../store/index.js";
 import { RelationshipEngineEvents } from "../../../../models/index.js";
+import type { ChangelogSelectors } from "../../../../store/index.js";
 
 /**
  * Row action styling for the selected items (link) pane.

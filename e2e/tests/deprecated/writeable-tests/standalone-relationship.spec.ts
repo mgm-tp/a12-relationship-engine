@@ -98,4 +98,68 @@ test.describe("Standalone Relationship Engine", () => {
 				.filter({ hasText: /Bim Kit.*74.*local/ })
 		).toBeVisible();
 	});
+
+	test("Adding a second Brand link to a Product document is rejected (cardinality limit)", async ({ page }) => {
+		await page.getByText("Bel Shoes").click();
+		await expect(page.getByText("Standalone Relationship Engine")).toBeVisible();
+
+		const selectedItems = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Elements" }).last();
+		await expect(selectedItems.getByText("SouthTrust Corp.")).toBeVisible();
+
+		const candidates = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Available Elements" }).last();
+		const candidate = candidates.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "VF Corporation" });
+		await expect(candidate.getByRole("button")).not.toBeDisabled();
+		await candidate.locator(Selector.BUTTON).click();
+
+		await expect(page.getByText("Edit relationship")).toBeVisible();
+		await page.getByLabel("Manufacturing Site").fill("test-site");
+		await page.getByRole("button", { name: "OK" }).click();
+
+		const link = selectedItems.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "VF Corporation" });
+		await expect(link).toBeVisible();
+
+		await page.getByRole("button", { name: "Save" }).click();
+
+		const validationBar = page.locator("#a12-validation-bar");
+		await expect(validationBar).toBeVisible();
+		await expect(
+			validationBar.getByText("Upper limit reached for role [Brand] in relationship model [ProductBrand]")
+		).toBeVisible();
+
+		await expect(page.locator("#a12-section-prbrd")).toBeVisible();
+
+		await expect(page.getByText("Standalone Relationship Engine")).toBeVisible();
+
+		await page.getByRole("button", { name: "Cancel" }).click();
+	});
+
+	test("Removing the offending link clears the server error from the validation bar", async ({ page }) => {
+		await page.getByText("Bel Shoes").click();
+		await expect(page.getByText("Standalone Relationship Engine")).toBeVisible();
+
+		const selectedItems = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Selected Elements" }).last();
+		const candidates = page.locator(Selector.CONTENT_BOX).filter({ hasText: "Available Elements" }).last();
+		const candidate = candidates.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "VF Corporation" });
+
+		await candidate.locator(Selector.BUTTON).click();
+		await expect(page.getByText("Edit relationship")).toBeVisible();
+		await page.getByLabel("Manufacturing Site").fill("test-site");
+		await page.getByRole("button", { name: "OK" }).click();
+
+		await page.getByRole("button", { name: "Save" }).click();
+
+		const validationBar = page.locator("#a12-validation-bar");
+		await expect(validationBar).toBeVisible();
+		const validationMessage = validationBar.getByText(
+			"Upper limit reached for role [Brand] in relationship model [ProductBrand]"
+		);
+		await expect(validationMessage).toBeVisible();
+
+		const addedLink = selectedItems.locator(Selector.TABLE_BODY_ROW).filter({ hasText: "VF Corporation" });
+		await addedLink.locator(Selector.BUTTON).last().click();
+
+		await expect(validationMessage).not.toBeVisible();
+
+		await page.getByRole("button", { name: "Cancel" }).click();
+	});
 });

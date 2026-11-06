@@ -31,34 +31,63 @@
  */
 
 import React from "react";
-import { vi, test, expect, describe } from "vitest";
+
 import { render, screen, within, configure } from "@testing-library/react";
+import { vi, test, expect, describe, afterAll, afterEach, beforeEach } from "vitest";
 
-import type * as WidgetsCore from "@com.mgmtp.a12.widgets/widgets-core";
-import type { DropDownItem, Autocomplete as AutocompleteType } from "@com.mgmtp.a12.widgets/widgets-core";
+import type { DropDownItem } from "@com.mgmtp.a12.widgets/widgets-core";
 
-import { TestWrapper } from "../../../../utils/rtl/testWrapper.js";
 import { DropDownSelection, type Relationship } from "../../../../../internal/relationship/index.js";
 import type {
 	Items,
 	SingleSelectionItem,
 	SingleSelectionProps
 } from "../../../../../internal/relationship/ui/components/api.js";
+import { TestWrapper } from "../../../../utils/rtl/testWrapper.js";
 
+// testIdAttribute is a global testing-library singleton: with isolate:false (vitest.shared.js),
+// test files can share a worker's module registry, so this must be restored or it leaks into
+// whichever file runs next in the same worker.
 configure({ testIdAttribute: "data-role" });
+afterAll(() => configure({ testIdAttribute: "data-testid" }));
 
-const capturedAutocompleteValues: (DropDownItem | undefined)[] = [];
+const capturedAutocompleteValues: (string | DropDownItem | undefined)[] = [];
 
-vi.mock("@com.mgmtp.a12.widgets/widgets-core", async (importOriginal: () => Promise<typeof WidgetsCore>) => {
-	const actual = await importOriginal();
+/*
+ * Records the value DropDownSelection renders into Autocomplete (`value={editItem || selectedItem}`)
+ * by wrapping the two accessors that produce it. Replacing Autocomplete via vi.mock is not an option:
+ * a hoisted module mock does not apply once another test file has loaded widgets-core into the shared
+ * module registry (vitest runs with isolate: false), and Autocomplete cannot be spied on directly
+ * because an ESM namespace object is not configurable.
+ */
+interface DropDownSelectionInternals {
+	getSelectedItem: () => DropDownItem | undefined;
+	getEditItem: () => DropDownItem | undefined;
+}
 
-	function CapturingAutocomplete(props: React.ComponentProps<typeof AutocompleteType>) {
-		capturedAutocompleteValues.push(props.value);
+beforeEach(function recordRenderedAutocompleteValue() {
+	const prototype = DropDownSelection.prototype as unknown as DropDownSelectionInternals;
+	const originalGetSelectedItem = prototype.getSelectedItem;
+	const originalGetEditItem = prototype.getEditItem;
+	let selectedItem: DropDownItem | undefined;
 
-		return React.createElement(actual.Autocomplete, props);
-	}
+	vi.spyOn(prototype, "getSelectedItem").mockImplementation(function getSelectedItem(this: unknown) {
+		selectedItem = originalGetSelectedItem.call(this);
 
-	return { ...actual, Autocomplete: CapturingAutocomplete };
+		return selectedItem;
+	});
+
+	vi.spyOn(prototype, "getEditItem").mockImplementation(function getEditItem(this: unknown) {
+		const editItem = originalGetEditItem.call(this);
+
+		capturedAutocompleteValues.push(editItem || selectedItem);
+
+		return editItem;
+	});
+});
+
+afterEach(function restoreAccessors() {
+	vi.restoreAllMocks();
 });
 
 const TEST_LABEL = "test component";
@@ -185,10 +214,14 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.DropDownSele
 				</TestWrapper>
 			);
 
-			expect(capturedAutocompleteValues).toHaveLength(3);
+			// 4 captures, not 3: the deselect-triggered componentDidUpdate nonce bump forces one extra
+			// render before the reload (still correctly undefined, not stale) in addition to the 3
+			// value-changing renders (selected -> undefined -> undefined -> reloaded-selected).
+			expect(capturedAutocompleteValues).toHaveLength(4);
 			expect(capturedAutocompleteValues[1]).toBeUndefined();
-			expect(capturedAutocompleteValues[2]).not.toBe(capturedAutocompleteValues[0]);
-			expect(capturedAutocompleteValues[2]).toMatchObject({ label: "test item 1", value: "item/1" });
+			expect(capturedAutocompleteValues[2]).toBeUndefined();
+			expect(capturedAutocompleteValues[3]).not.toBe(capturedAutocompleteValues[0]);
+			expect(capturedAutocompleteValues[3]).toMatchObject({ label: "test item 1", value: "item/1" });
 		});
 
 		test("passes the same converted editItem reference to Autocomplete across renders with an unchanged editItem reference", () => {

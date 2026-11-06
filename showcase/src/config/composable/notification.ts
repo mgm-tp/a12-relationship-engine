@@ -34,4 +34,4 @@ import { addWrapper, NotificationViews, type A12ApplicationConfig } from "@com.m
 /**
  * Wraps the application with the NotificationFrame for displaying notifications
  */
-export const withNotification = <T extends A12ApplicationConfig>(cfg: T) => addWrapper<T>(NotificationViews.Frame)(cfg);
+export const withNotification = <T extends A12ApplicationConfig>(cfg: T) => addWrapper(NotificationViews.Frame)(cfg);

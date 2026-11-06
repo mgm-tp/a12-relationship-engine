@@ -160,6 +160,7 @@ test.describe("Product bindings", () => {
 
 		const linkVF = links.getByRole("row").filter(byText("VF Corporation"));
 		await expect(linkVF).toBeVisible();
+		await expect(linkVF).toContainText("Local");
 		await expect(candidateVF.locator("button")).toBeDisabled();
 		// await expect(links.getByRole("heading", { name: "Selected Elements 1/1 Entries" })).toBeVisible();
 
@@ -302,6 +303,11 @@ test.describe("Product bindings", () => {
 			const selectedItem = selectedItems.getByRole("row").filter({ hasText: "Wegin Set" });
 			await expect(selectedItem).toBeVisible();
 
+			await selectedItem.locator("button").filter({ hasText: "edit" }).click();
+			const reopenedModal = page.locator(Selector.MODAL_OVERLAY).filter({ hasText: "Edit relationship" });
+			await expect(reopenedModal.getByRole("textbox", { name: "Available from" })).toHaveValue("12/01/2022");
+			await reopenedModal.getByRole("button", { name: "OK" }).click();
+
 			// Candidate should remain enabled once linked
 			await expect(availableItem.locator("button")).not.toBeDisabled();
 
@@ -341,6 +347,12 @@ test.describe("Product bindings", () => {
 			// Add again
 			await addFoodForPrinter();
 			await expect(linkFood).toBeVisible();
+
+			await linkFood.locator("button").filter({ hasText: "edit" }).click();
+			await expect(page.getByText("Edit relationship", { exact: true })).toBeVisible();
+			await expect(page.getByRole("textbox", { name: "Available from*" })).toHaveValue("12/01/2022");
+			await page.getByRole("button", { name: "OK" }).click();
+			await expect(page.getByText("Edit relationship", { exact: true })).toHaveCount(0);
 
 			// Cancel — all pending changes should be rolled back
 			await page.getByRole("button", { name: "Cancel Changes" }).click();

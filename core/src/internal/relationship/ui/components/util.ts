@@ -35,7 +35,6 @@
  * @module relationship
  */
 
-import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 import type { RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import {
 	SortingOrder,
@@ -43,10 +42,11 @@ import {
 	type OverviewEngineApi,
 	type OverviewEngineState
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 
-import type { Relationship } from "../../relationship.js";
-import { DocumentModelUtils } from "../../../shared/utils.js";
 import { getEntityByRole } from "../../../cdm/commons/relationshipModelUtils.js";
+import { DocumentModelUtils } from "../../../shared/utils.js";
+import type { Relationship } from "../../relationship.js";
 
 /** @internal */
 export function getSortingProps(
@@ -167,6 +167,10 @@ export interface DocumentId {
 	readonly documentId: string;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface LocalizedLabelConfig {
 	// we cannot use an index signature since this structure can be described in a picus model
 	readonly label?: LocalizedModelText;

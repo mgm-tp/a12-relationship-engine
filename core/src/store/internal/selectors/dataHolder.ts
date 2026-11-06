@@ -32,14 +32,13 @@
 
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import { FormActivity, type DocumentDescriptor } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
 
-import { ModelSelectors } from "./model.js";
+import { DocumentSelectors } from "./document.js";
 import { createSelector } from "./selector.js";
-import { DocumentGraphSelectors } from "./documentGraph.js";
 
 /** @internal */
 export namespace DataHolderSelectors {
@@ -50,6 +49,32 @@ export namespace DataHolderSelectors {
 
 	const defaultDataHolderReselect = (state: object, activityId: string) =>
 		ActivitySelectors.activityPropById(activityId, Activity.findDefaultDataHolder)(state);
+
+	/** Selects the data holder whose descriptor deep-equals `descriptor`; the optional guard narrows the result. */
+	export function byDescriptor(
+		activityId: string,
+		descriptor: Activity.DataHolderDescriptor
+	): Selector<Activity.DataHolder | undefined>;
+	export function byDescriptor<T extends Activity.DataHolder>(
+		activityId: string,
+		descriptor: Activity.DataHolderDescriptor,
+		isInstance: (dataHolder: Activity.DataHolder) => dataHolder is T
+	): Selector<T | undefined>;
+	export function byDescriptor<T extends Activity.DataHolder>(
+		activityId: string,
+		descriptor: Activity.DataHolderDescriptor,
+		isInstance?: (dataHolder: Activity.DataHolder) => dataHolder is T
+	): Selector<Activity.DataHolder | T | undefined> {
+		return function selectDataHolderByDescriptor(state) {
+			const dataHolder = ActivitySelectors.dataHolderByDescriptor(activityId, descriptor)(state);
+
+			if (dataHolder === undefined || isInstance === undefined) {
+				return dataHolder;
+			}
+
+			return isInstance(dataHolder) ? dataHolder : undefined;
+		};
+	}
 
 	/** Selects the changelog data holder for the activity. */
 	export function changelogDataHolder(
@@ -115,6 +140,26 @@ export namespace DataHolderSelectors {
 			)
 	);
 
+	/** Selects all dropdown selection data holders for the activity. */
+	export function dropdownSelectionDataHolders(
+		activityId: string
+	): Selector<RelationshipEngineDataHolder.DropdownSelectionDataHolder[]> {
+		return (state) => dropdownSelectionDataHoldersReselect(state, activityId);
+	}
+
+	const dropdownSelectionDataHoldersReselect = createSelector(
+		[
+			(state: object, activityId: string) =>
+				ActivitySelectors.activityPropById(activityId, (activity) => activity.dataHolders ?? [])(state) ?? []
+		],
+		(dataHolders) =>
+			dataHolders.filter(
+				RelationshipEngineDataHolder.DropdownSelectionDataHolder.isInstance as (
+					dataHolder: Activity.DataHolder
+				) => dataHolder is RelationshipEngineDataHolder.DropdownSelectionDataHolder
+			)
+	);
+
 	/** Selects all relationship instance data holders (available + selected items) for the activity. */
 	export function relationshipInstanceDataHolders(
 		activityId: string
@@ -141,37 +186,26 @@ export namespace DataHolderSelectors {
 
 	export function documentDescriptor(activityId: string, documentPath: EntityInstancePath) {
 		return (state: object): DocumentDescriptorResult | undefined => {
-			const isCdm = ModelSelectors.isCdmActivity(activityId)(state);
+			const result = DocumentSelectors.docRef(activityId, documentPath)(state);
 
-			if (isCdm) {
-				const result = DocumentGraphSelectors.docRef(activityId, documentPath)(state);
+			if (result !== undefined) {
+				const document = DocumentSelectors.document(activityId, result.docRef)(state);
 
-				if (result !== undefined) {
-					const document = DocumentGraphSelectors.documentByRef(activityId, result.docRef)(state);
-
-					if (!document) {
-						return undefined;
-					}
-
-					return {
-						documentId: result.docRef,
-						documentModelName: result.documentModelName,
-						document
-					};
+				if (document) {
+					return { documentId: result.docRef, documentModelName: result.documentModelName, document };
 				}
+				// document is undefined (no CDM graph) — fall through to SingleDocumentData fallback
 			}
 
+			// Fallback for activities that carry a SingleDocumentData document but have no document graph
+			// (e.g. dynamicLinkForm activities whose RelationshipEngineDataProvider.canHandle returns false)
 			const data = ActivitySelectors.data(activityId)(state);
 
 			if (!FormActivity.Data.SingleDocumentData.isInstance(data) || !data.document) {
 				return undefined;
 			}
 
-			return {
-				documentId: data.document.id,
-				documentModelName: data.document.modelId,
-				document: data.document
-			};
+			return { documentId: data.document.id, documentModelName: data.document.modelId, document: data.document };
 		};
 	}
 }

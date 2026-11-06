@@ -34,10 +34,10 @@ import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import type { RelationshipUiModel } from "./relationship-ui-model.js";
 
-/** Model type identifier for relationship UI models */
+/** @internal Model type identifier for relationship UI models */
 export const RELATIONSHIP_UI_MODEL_TYPE = "relationship-ui";
 
-/** Annotation name used to reference a relationship UI model from a DetachedRepeat element. */
+/** @internal Annotation name used to reference a relationship UI model from a DetachedRepeat element. */
 export const RELATIONSHIP_UI_MODEL_REFERENCE_ANNOTATION = "a12-relationship-ui-model-reference";
 
 /**
@@ -64,12 +64,7 @@ export function getRelationshipUiModelRef(element: FormModel.ScreenElement): str
 	return undefined;
 }
 
-/**
- * Type guard to check if a model is a RelationshipUiModel.
- *
- * @param model - The model to check
- * @returns True if the model is a RelationshipUiModel
- */
+/** Checks that `header.modelType` matches `RELATIONSHIP_UI_MODEL_TYPE` and `content` is a valid Content. */
 export function isRelationshipUiModel(model: unknown): model is RelationshipUiModel {
 	if (typeof model !== "object" || model === null) {
 		return false;
@@ -92,12 +87,7 @@ export function isRelationshipUiModel(model: unknown): model is RelationshipUiMo
 	return isContent(content);
 }
 
-/**
- * Type guard to check if an object is a valid Content.
- *
- * @param content - The object to check
- * @returns True if the object is a valid Content
- */
+/** @internal */
 export function isContent(content: unknown): content is RelationshipUiModel.Content {
 	if (typeof content !== "object" || content === null) {
 		return false;
@@ -108,12 +98,7 @@ export function isContent(content: unknown): content is RelationshipUiModel.Cont
 	return typeof relationshipName === "string" && typeof targetRole === "string" && isComponentConfiguration(component);
 }
 
-/**
- * Type guard to check if an object is a valid ComponentConfiguration.
- *
- * @param component - The object to check
- * @returns True if the object is a valid ComponentConfiguration
- */
+/** @internal */
 export function isComponentConfiguration(component: unknown): component is RelationshipUiModel.ComponentConfiguration {
 	if (typeof component !== "object" || component === null) {
 		return false;

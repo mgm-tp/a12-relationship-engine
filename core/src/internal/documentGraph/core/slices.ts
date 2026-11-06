@@ -35,19 +35,39 @@
  * @experimental
  */
 
-import type { DeepReadonly } from "./utilityTypes.js";
-import type { DocumentGraph } from "./documentGraph.js";
 import type { Change, ChangeLog } from "./changeLog/changeLog.js";
+import type { DocumentGraph } from "./documentGraph.js";
+import type { DeepReadonly } from "./utilityTypes.js";
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export type _ChangeLogT_ = DeepReadonly<DocumentGraph>;
 
+/**
+ * @deprecated Use `ChangelogSelectors` from the new architecture instead.
+ * @legacy
+ */
 export interface DgSlice {
 	readonly documentGraph: DeepReadonly<DocumentGraph>;
 }
 
+/**
+ * @deprecated Use the new architecture instead.
+ * @legacy
+ */
 export interface DgChangeLogSlice {
 	readonly changeLog: DgChangeLog; // <=== own Dataholder and managed by own reducers
 }
 
+/**
+ * @deprecated Use `Changelog.Change` from the new architecture instead.
+ * @legacy
+ */
 export type DgChange = Change<_ChangeLogT_>;
+/**
+ * @deprecated Use `ChangelogSelectors.changes` from the new architecture instead.
+ * @legacy
+ */
 export type DgChangeLog = ChangeLog<_ChangeLogT_>;

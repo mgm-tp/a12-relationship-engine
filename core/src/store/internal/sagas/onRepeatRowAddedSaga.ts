@@ -37,23 +37,23 @@ import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Action, AnyAction } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 import {
-	type DocumentModel,
-	DocumentServiceFactory,
-	type EntityInstancePath
-} from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import {
 	Events,
 	Commands,
 	UiStateSelectors,
 	FormEngineActions,
 	FormEngineSelectors
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import {
+	type DocumentModel,
+	DocumentServiceFactory,
+	type EntityInstancePath
+} from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { ModelSelectors } from "../selectors/model.js";
 import { RelationshipEngineActions } from "../actions.js";
-import { ChangelogSelectors } from "../selectors/changelog.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
 import { DocumentGraphSelectors } from "../selectors/documentGraph.js";
+import { ModelSelectors } from "../selectors/model.js";
+import type { Changelog } from "../state.js";
 import { nextDraftingDocRef, nextDraftingLinkId } from "../utils/linkIdAndDocRef.js";
 
 export function* onRepeatRowAddedSaga(): SagaGenerator<void> {
@@ -77,7 +77,7 @@ export function* onRepeatRowAddedSaga(): SagaGenerator<void> {
  * Once the row path is known, the saga dispatches:
  * - `docAdded` — creates a drafting child document in the DocumentGraph
  * - `linkAdded` — immediately links the drafting document to the source to keep the DocumentGraph consistent
- * - `trackDraftingDocumentRow` — stores the rowPath→docRef mapping on the SelectedItemsDataHolder
+ * - `trackActiveDetachedRepeatRow` — stores the rowPath→docRef mapping on the SelectedItemsDataHolder
  */
 function* handleRepeatRowAdded(action: Action<FormEngineActions.FormEngineEventActions>): SagaGenerator<void> {
 	if (!Events.Repeat.addRow.match(action.payload.engineEvent)) {
@@ -153,48 +153,41 @@ function* handleRepeatRowAdded(action: Action<FormEngineActions.FormEngineEventA
 		return;
 	}
 
-	const changelog = yield* select(ChangelogSelectors.changelog(activityId));
-	const draftingDocRef = nextDraftingDocRef(targetDocumentModel, changelog);
+	const draftingDocRef = nextDraftingDocRef(targetDocumentModel);
 	const { relationshipName, targetRole } = linkDataHolder.slices.uiConfiguration;
 	const { docRef: sourceDocRef, role: sourceRole } = linkDataHolder.slices.sourceEntity;
 
-	yield* put(
-		RelationshipEngineActions.Commands.addChangeLog({
-			activityId,
-			change: {
-				kind: "docAdded",
-				docRef: draftingDocRef,
-				document: {},
-				documentModelName: targetDocumentModel
-			}
-		})
-	);
+	const docAdded: Changelog.DocAdded = {
+		kind: "docAdded",
+		docRef: draftingDocRef,
+		document: {},
+		documentModelName: targetDocumentModel
+	};
+
+	yield* put(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: docAdded }));
 
 	if (sourceDocRef) {
-		const linkId = nextDraftingLinkId(relationshipName, changelog ?? undefined);
-		yield* put(
-			RelationshipEngineActions.Commands.addChangeLog({
-				activityId,
-				change: {
-					kind: "linkAdded",
-					linkId,
-					linkRef: {
-						id: linkId,
-						linkDescriptor: {
-							relationshipModel: relationshipName,
-							entities: [
-								{ role: sourceRole, docRef: sourceDocRef },
-								{ role: targetRole, docRef: draftingDocRef }
-							]
-						}
-					}
+		const linkId = nextDraftingLinkId(relationshipName);
+		const linkAdded: Changelog.LinkAdded = {
+			kind: "linkAdded",
+			linkId,
+			linkRef: {
+				id: linkId,
+				linkDescriptor: {
+					relationshipModel: relationshipName,
+					entities: [
+						{ role: sourceRole, docRef: sourceDocRef },
+						{ role: targetRole, docRef: draftingDocRef }
+					]
 				}
-			})
-		);
+			}
+		};
+
+		yield* put(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkAdded }));
 	}
 
 	yield* put(
-		RelationshipEngineActions.Commands.trackDraftingDocumentRow({
+		RelationshipEngineActions.Commands.trackActiveDetachedRepeatRow({
 			activityId,
 			instanceId: linkDataHolder.descriptor.instanceId,
 			rowInstancePath,

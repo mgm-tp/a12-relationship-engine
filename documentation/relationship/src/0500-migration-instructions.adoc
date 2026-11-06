@@ -24,9 +24,40 @@ TIP: For migrating from the current architecture to the new architecture, see th
 CAUTION: Please have a look at link:/docs/OVERALL/migration_guide/index.html[Migration to latest A12] chapter
 for an explanation of general steps.
 
-=== 3.0.1
+=== 3.1.0
 
-No breaking changes in 3.0.1. No action required.
+==== Server errors of a relationship are shown in the validation bar
+
+*Tooling:* none — no change required unless you replace a relationship component.
+
+An error the server reports for a relationship — exceeding its upper limit, for example — is
+now shown on the element that displays the relationship, in the Form Engine's validation bar,
+instead of only in the error panel above the screen. Errors that belong to no element are
+unaffected and still appear in that panel.
+
+Projects replacing `DualPaneNG`, `TableListNG` or `DropDownNG` through
+`RelationshipEngineFactories.createFormModelMap({ componentMap })` should render the new
+optional `uiId` prop on their root element, otherwise the validation bar cannot jump to the
+component:
+
+[source,tsx]
+----
+export function MyDualPane({ uiId, uiModel, activityId }: DualPaneNG.Props) {
+    return <div id={uiId}>{/* ... */}</div>;
+}
+----
+
+The prop is optional, so a component that ignores it keeps working; only the jump link is
+lost. See the <<relationship-error-handling,Error Handling>> chapter.
+
+Projects that replaced the legacy `CustomScreenElement` (the component the Form Engine
+renders for a relationship on the non-composable route) do not need to change anything: the
+`uiId` is rendered on its root element by the platform, not passed through a componentMap
+override, so there is nothing for the project to opt into.
+
+Projects that copied the CRUD error panel keep working unchanged. The panel is no longer
+injected as a synthetic `CustomScreenElement`, but it was never public API, and a copy of it
+continues to render the activity errors it reads.
 
 === 3.0.0
 

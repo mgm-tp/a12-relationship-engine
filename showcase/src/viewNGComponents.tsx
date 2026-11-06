@@ -32,9 +32,9 @@
 
 import type { JSX, ComponentType } from "react";
 
+import { type View, FrameFactories, type ViewNGProps } from "@com.mgmtp.a12.client/client-core";
 import { CRUDViews } from "@com.mgmtp.a12.crud/crud-core";
 import { FormEngineViews } from "@com.mgmtp.a12.formengine/formengine-core";
-import { type View, FrameFactories, type ViewNGProps } from "@com.mgmtp.a12.client/client-core";
 
 import { CustomRelationshipFormEngine } from "./modules/relationships/simpleCDM/CustomRelationshipFormEngine.js";
 

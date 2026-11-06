@@ -30,12 +30,12 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 import type { GenericModel } from "@com.mgmtp.a12.migrationtool/migrationtool-core/types";
+import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 
-import { isFormModel } from "../model-accessors/type-guards.js";
 import type { FormModel } from "../../../../../models/form-model.js";
 import { isValidLocalizedModelText } from "../model-accessors/localization-helpers.js";
+import { isFormModel } from "../model-accessors/type-guards.js";
 
 interface MultilingualTitleCandidate {
 	readonly type?: unknown;

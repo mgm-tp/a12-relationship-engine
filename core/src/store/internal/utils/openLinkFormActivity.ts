@@ -31,11 +31,11 @@
  */
 
 import { ActivityActions } from "@com.mgmtp.a12.client/client-core";
-import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import { NEW_INSTANCE_IDENTIFIER } from "@com.mgmtp.a12.client/client-core";
-import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
-import type { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
 import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
+import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { FormActivity } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import { ensureDynamicLinkFormModule } from "./dynamicLinkFormModule.js";
 

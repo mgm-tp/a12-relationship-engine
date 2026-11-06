@@ -34,14 +34,16 @@ import React from "react";
 import { useSelector } from "react-redux";
 
 import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import { Links as OELinks } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
 import { RelationshipEngineDataHolder } from "../../../../store/index.js";
+
+import { alreadyLinkedDocRefs } from "./alreadyLinkedDocRefs.js";
 
 const EMPTY_SET: ReadonlySet<string> = new Set<string>();
 
 /**
- * Returns the set of candidate docRefs that are already linked via the server-provided OE Links.
+ * Returns the set of candidate docRefs already linked for the given relationship,
+ * read from the DocumentGraph (DG-backed, works for both CDM and non-CDM activities).
  * @internal
  */
 export function useAlreadyLinkedDocRefs(
@@ -51,17 +53,33 @@ export function useAlreadyLinkedDocRefs(
 ): ReadonlySet<string> {
 	const selector = React.useMemo(() => {
 		return ActivitySelectors.activityPropById(activityId, function selectAlreadyLinked(activity) {
-			const dataHolder = activity?.dataHolders
-				.filter(Activity.DataHolder.hasDescriptor(availableItemsDataHolderDescriptor))
-				.find(RelationshipEngineDataHolder.AvailableItemsDataHolder.isInstance);
-
-			if (!dataHolder?.data?.links) {
+			if (!activity) {
 				return EMPTY_SET;
 			}
 
-			const result = OELinks.getSourceDocRefsForRelationship(relationshipName)(dataHolder?.data?.links);
+			const availableDataHolder = activity.dataHolders
+				.filter(Activity.DataHolder.hasDescriptor(availableItemsDataHolderDescriptor))
+				.find(RelationshipEngineDataHolder.AvailableItemsDataHolder.isInstance);
 
-			return result.size > 0 ? result : EMPTY_SET;
+			const targetRole = availableDataHolder?.slices.uiConfiguration.targetRole;
+
+			if (!targetRole) {
+				return EMPTY_SET;
+			}
+
+			const documentGraph = activity.dataHolders.find(
+				RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance
+			)?.data;
+
+			if (!documentGraph) {
+				return EMPTY_SET;
+			}
+
+			const sourceDocRef = availableDataHolder?.slices.sourceEntity.docRef ?? undefined;
+			const sourceRole = availableDataHolder?.slices.sourceEntity.role;
+			const linkedDocRefs = alreadyLinkedDocRefs(documentGraph, relationshipName, targetRole, sourceDocRef, sourceRole);
+
+			return linkedDocRefs.size > 0 ? linkedDocRefs : EMPTY_SET;
 		});
 	}, [activityId, availableItemsDataHolderDescriptor, relationshipName]);
 

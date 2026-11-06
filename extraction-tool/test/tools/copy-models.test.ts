@@ -30,9 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
+import { rmSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, basename } from "node:path";
-import { rmSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 
 import { it, expect, describe, afterEach } from "vitest";
 
@@ -141,7 +141,7 @@ describe("copy-models", function testCopyModels() {
 		}).toThrow(/steps path not found/);
 	});
 
-	it("formats copied files and generated metadata with Prettier by default", function testFormatsCopiedFiles() {
+	it("formats copied files and generated metadata with oxfmt by default", function testFormatsCopiedFiles() {
 		const toolDir = createToolDir();
 		const packageDir = createPackageDir(toolDir, "@scope/upstream-package");
 		const stepsDir = join(packageDir, "steps");
@@ -161,8 +161,7 @@ describe("copy-models", function testCopyModels() {
 			{
 				command: "pnpm",
 				args: [
-					"prettier",
-					"--write",
+					"oxfmt",
 					`${basename(toolDir)}/src/models/copied-model.ts`,
 					`${basename(toolDir)}/src/models/resolved-model-versions.ts`
 				],

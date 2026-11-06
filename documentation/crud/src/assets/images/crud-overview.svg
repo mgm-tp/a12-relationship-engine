@@ -1,0 +1,164 @@
+<!--
+SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+Copyright (c) 2012-2026 mgm technology partners GmbH
+Dual License
+This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
+1. Open-Source License - EUPL v1.2
+You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
+2. Commercial License
+Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
+
+Please contact a12-license@mgm-tp.com for more information.
+
+You must select and comply with exactly one of the above license options.
+
+Warranty Disclaimer (applies to either option)
+THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+
+FILE: documentation/crud/src/assets/images/crud-overview.svg
+
+EMBED: image::assets/images/crud-overview.svg[alt="CRUD as a client-side extension inside the process of an A12 client application, registered alongside Form Engine, Overview Engine, and Relationship Engine, with the models and documents it works on and Data Services outside the process"]
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1450 800" width="1450" height="800" role="img" aria-labelledby="t d" font-family="'Segoe UI', Inter, system-ui, sans-serif">
+  <title id="t">CRUD overview</title>
+  <desc id="d">This diagram shows CRUD as a client-side extension registered in an A12 client application alongside Form Engine, Overview Engine, and Relationship Engine, with no process of its own. CRUD's own parts are a setup entry point called withCRUD, the Overview CRUD view wrapping Overview Engine's view component, a Form Engine view, a middleware that turns Form Engine button events into activity actions, and three sagas that drive create, select, and delete operations. In the same process, CRUD integrates with Form Engine to intercept save, submit, and cancel events, with Overview Engine to intercept add and delete events from the view wrapper, and with Relationship Engine for the setup configuration that determines which Form Engine view to use. CRUD works on the Overview Model's CRUD events, the Form Model's event buttons, and the documents that an activity creates, selects, and deletes. Data Services, outside the process, handles saving and storing of documents.</desc>
+
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .zone  { font-size:11px; font-weight:600; letter-spacing:.09em; fill:#94a3b8 }
+      .card  { fill:#f8fafc; stroke:#cbd5e1; stroke-width:1 }   /* context, outside the boundary */
+      .block { fill:#ffffff; stroke:#cbd5e1; stroke-width:1 }   /* the component's own parts     */
+      .lib   { fill:#eef4ff; stroke:#93b4e8; stroke-width:1 }   /* A12 libraries, same process   */
+      .name  { font-size:14px; fill:#0f172a }
+      .libnm { font-size:14px; fill:#1e3a8a }
+      .lead  { font-size:15px; font-weight:600; fill:#0f172a }
+      .sub   { font-size:12px; fill:#64748b }
+      .cap   { font-size:11px; fill:#64748b; font-style:italic }
+      .libcp { font-size:11px; fill:#3b6bb5; font-style:italic }
+      .band  { font-size:11px; font-weight:600; letter-spacing:.06em; fill:#94a3b8 }
+      .edge  { stroke:#64748b; stroke-width:1.4; fill:none; marker-end:url(#arw) }
+    </style>
+  </defs>
+
+  <!-- ── context column: the models it interprets and the data it operates on ── -->
+  <text class="zone" x="24" y="90">WORKS ON</text>
+
+  <g class="card"><rect x="24" y="100" width="220" height="110" rx="8"/></g>
+  <text class="name" x="42" y="124">Overview Model</text>
+  <text class="name" x="42" y="139">CRUD events</text>
+  <text class="cap"  x="42" y="156">add and delete events</text>
+  <text class="cap"  x="42" y="169">the Overview CRUD view</text>
+  <text class="cap"  x="42" y="182">intercepts from Overview</text>
+  <text class="cap"  x="42" y="195">Engine</text>
+
+  <g class="card"><rect x="24" y="226" width="220" height="110" rx="8"/></g>
+  <text class="name" x="42" y="250">Form Model</text>
+  <text class="name" x="42" y="265">event buttons</text>
+  <text class="cap"  x="42" y="282">save, submit, cancel</text>
+  <text class="cap"  x="42" y="295">events the middleware</text>
+  <text class="cap"  x="42" y="308">and sagas turn into</text>
+  <text class="cap"  x="42" y="321">activity actions</text>
+
+  <g class="card"><rect x="24" y="352" width="220" height="120" rx="8"/></g>
+  <text class="name" x="42" y="376">Documents</text>
+  <text class="cap"  x="42" y="393">the documents an</text>
+  <text class="cap"  x="42" y="406">activity creates, selects,</text>
+  <text class="cap"  x="42" y="419">and deletes through CRUD</text>
+  <text class="cap"  x="42" y="432">operations (create,</text>
+  <text class="cap"  x="42" y="445">select, delete)</text>
+
+  <path class="edge" d="M244 155 H 274"/>
+  <path class="edge" d="M244 281 H 274"/>
+  <path class="edge" d="M244 412 H 274"/>
+
+  <!-- ── the process ─────────────────────────────────────────── -->
+  <rect x="274" y="72" width="926" height="640" rx="14" fill="#fcfdfe" stroke="#94a3b8" stroke-width="1.5"/>
+  <text class="lead" x="298" y="104">An A12 client application</text>
+  <text class="sub"  x="298" y="124">one process — CRUD is a client-side extension registered alongside Form Engine, Overview Engine, and Relationship Engine.</text>
+
+  <text class="band" x="298" y="150">CRUD</text>
+
+  <g class="block"><rect x="298" y="160" width="170" height="100" rx="8"/></g>
+  <text class="name" x="316" y="184">withCRUD</text>
+  <text class="cap"  x="316" y="202">setup entry point;</text>
+  <text class="cap"  x="316" y="215">requires Form Engine,</text>
+  <text class="cap"  x="316" y="228">Overview Engine,</text>
+  <text class="cap"  x="316" y="241">Relationship Engine</text>
+
+  <g class="block"><rect x="484" y="160" width="150" height="100" rx="8"/></g>
+  <text class="name" x="502" y="184">OverviewCRUD</text>
+  <text class="name" x="502" y="199">view</text>
+  <text class="cap"  x="502" y="216">wraps Overview</text>
+  <text class="cap"  x="502" y="229">Engine's view;</text>
+  <text class="cap"  x="502" y="242">intercepts add,</text>
+  <text class="cap"  x="502" y="255">delete</text>
+
+  <g class="block"><rect x="650" y="160" width="150" height="100" rx="8"/></g>
+  <text class="name" x="668" y="184">Form Engine</text>
+  <text class="name" x="668" y="199">view</text>
+  <text class="cap"  x="668" y="216">registered for the</text>
+  <text class="cap"  x="668" y="229">Relationship Engine</text>
+  <text class="cap"  x="668" y="242">setup the application</text>
+  <text class="cap"  x="668" y="255">configured</text>
+
+  <g class="block"><rect x="816" y="160" width="150" height="100" rx="8"/></g>
+  <text class="name" x="834" y="184">CRUD</text>
+  <text class="name" x="834" y="199">middleware</text>
+  <text class="cap"  x="834" y="216">turns Form Engine</text>
+  <text class="cap"  x="834" y="229">save, submit,</text>
+  <text class="cap"  x="834" y="242">cancel into activity</text>
+  <text class="cap"  x="834" y="255">actions</text>
+
+  <g class="block"><rect x="982" y="160" width="130" height="100" rx="8"/></g>
+  <text class="name" x="1000" y="184">CRUD</text>
+  <text class="name" x="1000" y="199">sagas</text>
+  <text class="cap"  x="1000" y="216">drive create,</text>
+  <text class="cap"  x="1000" y="229">select, delete</text>
+  <text class="cap"  x="1000" y="242">operations</text>
+
+  <text class="band" x="298" y="296">Default wiring: middleware and sagas so the consuming application need not wire these operations itself.</text>
+
+  <text class="band" x="298" y="330">IN THE SAME PROCESS</text>
+
+  <g class="lib"><rect x="298" y="340" width="200" height="100" rx="8"/></g>
+  <text class="libnm" x="316" y="364">Form Engine</text>
+  <text class="libcp" x="316" y="382">provides save, submit,</text>
+  <text class="libcp" x="316" y="395">cancel events CRUD</text>
+  <text class="libcp" x="316" y="408">intercepts; hosts the</text>
+  <text class="libcp" x="316" y="421">Form CRUD view</text>
+
+  <g class="lib"><rect x="514" y="340" width="200" height="100" rx="8"/></g>
+  <text class="libnm" x="532" y="364">Overview Engine</text>
+  <text class="libcp" x="532" y="382">provides add and delete</text>
+  <text class="libcp" x="532" y="395">events from its view,</text>
+  <text class="libcp" x="532" y="408">which the Overview CRUD</text>
+  <text class="libcp" x="532" y="421">view wraps</text>
+
+  <g class="lib"><rect x="730" y="340" width="200" height="100" rx="8"/></g>
+  <text class="libnm" x="748" y="364">Relationship Engine</text>
+  <text class="libcp" x="748" y="382">determines which Form</text>
+  <text class="libcp" x="748" y="395">Engine view CRUD</text>
+  <text class="libcp" x="748" y="408">registers (its own setup</text>
+  <text class="libcp" x="748" y="421">configuration)</text>
+
+  <text class="cap" x="298" y="470">Provided by the consuming application as peer dependencies.</text>
+
+  <text class="cap" x="298" y="695">Composition and context only: which part calls which is not shown.</text>
+
+  <!-- ── context column, right ── -->
+  <text class="zone" x="1270" y="104">EXTERNAL INFRASTRUCTURE</text>
+  <g class="card"><rect x="1270" y="120" width="160" height="75" rx="8"/></g>
+  <text class="name" x="1288" y="144">Data Services</text>
+  <text class="cap"  x="1288" y="161">saving and storing</text>
+  <text class="cap"  x="1288" y="174">documents</text>
+  <path class="edge" d="M1200 157 H 1270"/>
+
+  <!-- legend -->
+  <g class="block"><rect x="274" y="752" width="14" height="14" rx="3"/></g>
+  <text class="cap" x="296" y="763">CRUD</text>
+  <g class="lib"><rect x="390" y="752" width="14" height="14" rx="3"/></g>
+  <text class="cap" x="412" y="763">A12 libraries it builds on</text>
+</svg>
