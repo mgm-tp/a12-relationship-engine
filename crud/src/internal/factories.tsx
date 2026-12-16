@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Middleware } from "redux";
 import { call, type SagaGenerator } from "typed-redux-saga";
@@ -41,7 +13,7 @@ import { deleteRowSaga, selectRowSaga, createNewDocumentSaga } from "./sagas.js"
 
 export namespace CRUDFactories {
 	/**
-	 * Provides the application sagas necessary for the CRUD functionality.
+	 * The CRUD sagas: create, open and delete documents for the CRUD overview view.
 	 */
 	export function createSagas(): (() => SagaGenerator<void>)[] {
 		return [
@@ -58,14 +30,16 @@ export namespace CRUDFactories {
 	}
 
 	/**
-	 * Provides the views (React components) to be used for the CRUD functionality.
+	 * Returns the CRUD overview view for the view name `"OverviewCRUD"`, `undefined` otherwise.
+	 * The CRUD form view is not included; take it from `CRUDViews`.
 	 */
 	export function createCRUDRenderer(componentName: string): React.ComponentType<View> | undefined {
 		return Views[componentName];
 	}
 
 	/**
-	 * A middleware that provides the CRUD functionality for the Form Engine.
+	 * The CRUD middleware: turns save, submit and cancel event buttons of any Form Engine view
+	 * into activity actions.
 	 */
 	export function createCRUDMiddleware(): Middleware {
 		return crudMiddlewareWithoutValidation;

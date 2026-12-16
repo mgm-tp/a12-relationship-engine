@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { expectSaga } from "redux-saga-test-plan";
 import { vi, test, expect, describe, afterEach } from "vitest";
@@ -99,8 +71,42 @@ function stateWithDropdownHolder(
 	};
 }
 
-function deletedChange(linkRef: Relationship.LinkRef, linkDocument?: object): Changelog.LinkDeleted {
-	return { kind: "linkDeleted", linkId: linkRef.id, linkRef, linkDocument };
+function deletedChange(
+	linkRef: Relationship.LinkRef,
+	linkDocument?: object,
+	linkDocRef?: string
+): Changelog.LinkDeleted {
+	return {
+		kind: "linkDeleted",
+		linkId: linkRef.id,
+		linkRef,
+		linkDocument,
+		...(linkDocRef !== undefined ? { linkDocRef } : {})
+	};
+}
+
+function withDocumentGraphHolder(state: object, linkId: string, linkDocRef: string): object {
+	const activity = (state as { activities: Record<string, { dataHolders: unknown[] }> }).activities[ACTIVITY_ID];
+
+	return {
+		activities: {
+			[ACTIVITY_ID]: {
+				...activity,
+				dataHolders: [
+					...activity.dataHolders,
+					{
+						descriptor: { type: "document_graph", feature: "relationship" },
+						data: {
+							documents: { byDocRef: {} },
+							links: { byId: { [linkId]: { linkDocRef } }, linkIdsByDocId: {} },
+							changelogIndex: 0
+						},
+						slices: {}
+					}
+				]
+			}
+		}
+	};
 }
 
 afterEach(() => {
@@ -108,7 +114,7 @@ afterEach(() => {
 });
 
 describe("com.mgmtp.a12.relationshipengine-core.store.sagas.helpers.enforceSingleSelection", () => {
-	test("captures the resolved linkDocument when deleting a superseded pending addition", async () => {
+	test("captures the resolved linkDocument and the pre-deletion Document Graph linkDocRef when deleting a superseded pending addition", async () => {
 		vi.spyOn(ChangelogSelectors, "pendingAdded").mockReturnValue(() => ["other-target"]);
 		vi.spyOn(LinkSelectors, "linkByParticipants").mockReturnValue(() => [
 			makeLinkRef("other-target", "link-other"),
@@ -118,17 +124,17 @@ describe("com.mgmtp.a12.relationshipengine-core.store.sagas.helpers.enforceSingl
 		const justAddedLinkRef = makeLinkRef("just-added", "link-just-added");
 
 		await expectSaga(enforceSingleSelection, ACTIVITY_ID, justAddedLinkRef)
-			.withState(stateWithDropdownHolder(undefined))
+			.withState(withDocumentGraphHolder(stateWithDropdownHolder(undefined), "link-other", "docRef/42"))
 			.put(
 				RelationshipEngineActions.Commands.addChangeLog({
 					activityId: ACTIVITY_ID,
-					change: deletedChange(makeLinkRef("other-target", "link-other"), { v: 1 })
+					change: deletedChange(makeLinkRef("other-target", "link-other"), { v: 1 }, "docRef/42")
 				})
 			)
 			.silentRun();
 	});
 
-	test("forwards undefined linkDocument when removing the persisted selection with no document", async () => {
+	test("forwards undefined linkDocument while still capturing the linkDocRef when removing the persisted selection with no document", async () => {
 		vi.spyOn(ChangelogSelectors, "pendingAdded").mockReturnValue(() => []);
 		vi.spyOn(LinkSelectors, "linkByParticipants").mockReturnValue(() => [
 			makeLinkRef("persisted-target", "link-persisted"),
@@ -138,11 +144,11 @@ describe("com.mgmtp.a12.relationshipengine-core.store.sagas.helpers.enforceSingl
 		const justAddedLinkRef = makeLinkRef("just-added", "link-just-added");
 
 		await expectSaga(enforceSingleSelection, ACTIVITY_ID, justAddedLinkRef)
-			.withState(stateWithDropdownHolder("persisted-target"))
+			.withState(withDocumentGraphHolder(stateWithDropdownHolder("persisted-target"), "link-persisted", "docRef/99"))
 			.put(
 				RelationshipEngineActions.Commands.addChangeLog({
 					activityId: ACTIVITY_ID,
-					change: deletedChange(makeLinkRef("persisted-target", "link-persisted"))
+					change: deletedChange(makeLinkRef("persisted-target", "link-persisted"), undefined, "docRef/99")
 				})
 			)
 			.silentRun();

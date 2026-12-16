@@ -1,0 +1,81 @@
+{
+	"header": {
+		"id": "TeamMemberLinks-overview-tableList",
+		"modelType": "overview",
+		"modelVersion": "39.2.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"labels": [],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "document-model-for-overview",
+				"modelType": "document",
+				"alias": "DM",
+				"reference": "Team-document"
+			},
+			{
+				"purpose": "query-model-for-overview",
+				"modelType": "query",
+				"reference": "TeamMemberLinks-overview-query"
+			}
+		]
+	},
+	"content": {
+		"rowActionGroup": {},
+		"columns": [
+			{
+				"id": "column_c9ad3",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_c9ad3",
+				"sortable": false,
+				"linkReferences": [
+					{
+						"relationship": "TeamMember",
+						"targetRole": "team",
+						"type": "CHILD"
+					}
+				]
+			},
+			{
+				"id": "column_c2497",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_c2497",
+				"sortable": false,
+				"linkReferences": [
+					{
+						"relationship": "TeamMember",
+						"targetRole": "team",
+						"type": "CHILD"
+					}
+				]
+			}
+		],
+		"subHeaderBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"footerBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"configuration": {
+			"enableFilter": false,
+			"showFullTextSearch": false,
+			"pagingSize": 10
+		}
+	}
+}

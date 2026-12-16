@@ -1,0 +1,76 @@
+{
+	"header": {
+		"id": "TeamMemberLinks-overview",
+		"modelType": "overview",
+		"modelVersion": "39.2.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"labels": [],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "document-model-for-overview",
+				"modelType": "document",
+				"alias": "DM",
+				"reference": "TeamMember_team____generated"
+			}
+		]
+	},
+	"content": {
+		"rowActionGroup": {
+			"actions": []
+		},
+		"columns": [
+			{
+				"id": "column-3f1c2",
+				"width": 1,
+				"styles": {},
+				"elementRef": "I4_field_c9ad3",
+				"sortable": false
+			},
+			{
+				"id": "column-7b9d4",
+				"width": 1,
+				"styles": {},
+				"elementRef": "I4_field_c2497",
+				"sortable": false
+			}
+		],
+		"subHeaderBox": {
+			"leftSlot": [],
+			"rightSlot": [
+				{
+					"type": "search"
+				},
+				{
+					"type": "filter"
+				}
+			]
+		},
+		"footerBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"configuration": {
+			"enableFilter": true,
+			"showFullTextSearch": true,
+			"pagingSize": 10,
+			"filterConfiguration": {
+				"showFilterButton": true,
+				"showFilterBar": true,
+				"filterMode": "all_columns"
+			}
+		}
+	}
+}

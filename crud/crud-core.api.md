@@ -14,7 +14,7 @@ import { RequireFeatures } from '@com.mgmtp.a12.client/client-core';
 import { SagaGenerator } from 'typed-redux-saga';
 import { View } from '@com.mgmtp.a12.client/client-core';
 
-// @public
+// @public @experimental
 export type ApplicationWithCRUDConfig = RequireFeatures<A12ApplicationConfig & {
     configured: {
         relationshipEngine: true;
@@ -32,6 +32,13 @@ export const CRUD_RESOURCE_KEYS: {
             selection: {
                 title: string;
                 "variant-label": string;
+            };
+        };
+        error: {
+            unexpected: {
+                title: string;
+                description: string;
+                detail: string;
             };
         };
     };
@@ -64,7 +71,8 @@ export namespace CRUDOverviewView {
 // @public
 export namespace CRUDViews {
     const FormEngineView: React_2.FC<LegacyRelationshipFormEngineView.Props>;
-    const FormEngineWithRelationshipEngineView: React_2.FC<CRUDFormEngineView.Props>;
+    const // @experimental
+    FormEngineWithRelationshipEngineView: React_2.FC<CRUDFormEngineView.Props>;
     const OverviewEngineView: React_2.FC<CRUDOverviewView.Props>;
 }
 
@@ -84,13 +92,13 @@ export namespace LegacyRelationshipFormEngineView {
     export type Props = View & Omit<FormEngineViews.FormEngineProps, "widgetMap" | "formModelMap">;
 }
 
-// @public
+// @public @experimental
 export const withCRUD: <T extends ApplicationWithCRUDConfig>(cfg: T) => ApplicationWithConfiguredFeature<T, "crud">;
 
-// @public
+// @public @experimental
 export const withCRUDMiddleware: <T extends ApplicationWithCRUDConfig>(cfg: T) => T;
 
-// @public
+// @public @experimental
 export const withCRUDSagas: <T extends ApplicationWithCRUDConfig>(cfg: T) => T;
 
 // (No @packageDocumentation comment for this package)

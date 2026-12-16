@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe, beforeAll } from "vitest";
 
@@ -74,7 +46,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "id", index: nonRepeatIdx }
 			];
 			const docRef = getDocRefByCddPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/21");
+			expect(docRef).toBe("BusinessPartner-document/21");
 		});
 		test("Path to field in N-relationship", () => {
 			const path = [
@@ -84,13 +56,13 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "street", index: nonRepeatIdx }
 			];
 			const docRef = getDocRefByCddPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("Address/19");
+			expect(docRef).toBe("Address/19");
 		});
 
 		test("Path to N-relationship", () => {
 			const path = [{ elementName: "CoInsurer", index: 1 }];
 			const docRef = getDocRefByCddPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/22");
+			expect(docRef).toBe("BusinessPartner-document/22");
 		});
 		test("Path to nested N-relationship", () => {
 			const path = [
@@ -98,7 +70,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "Location", index: 1 }
 			];
 			const docRef = getDocRefByCddPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("Address/19");
+			expect(docRef).toBe("Address/19");
 		});
 	});
 
@@ -108,7 +80,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const relshName = "PolicyHolder";
 
 			const docRef = getDocRefTopDown(path, relshName, cdd, contractCDM);
-			expect(docRef).to.be.eq("Contract-document/24");
+			expect(docRef).toBe("Contract-document/24");
 		});
 		test("Wiki Testcase #1.1a without target", () => {
 			const path: EntityInstancePath = [];
@@ -117,14 +89,14 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const [dgWithoutTarget] = removeLink(policeHolderLinkRef, dg);
 			const cddWithoutTarget = toCdd(dgWithoutTarget, rootDocRef, modelRoot) as GroupInstance;
 			const docRef = getDocRefTopDown(path, relshName, cddWithoutTarget, contractCDM);
-			expect(docRef).to.be.eq("Contract-document/24");
+			expect(docRef).toBe("Contract-document/24");
 		});
 		test("Wiki Testcase #1.1b", () => {
 			const path: EntityInstancePath = [{ elementName: "PolicyHolder", index: nonRepeatIdx }];
 			const relshName = "PostAddress";
 
 			const docRef = getDocRefTopDown(path, relshName, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/21");
+			expect(docRef).toBe("BusinessPartner-document/21");
 		});
 		test("Wiki Testcase #1.1b without target", () => {
 			const path: EntityInstancePath = [{ elementName: "PolicyHolder", index: nonRepeatIdx }];
@@ -133,7 +105,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const [dgWithoutTarget] = removeLink(policeHolderPostAddressLinkRef, dg);
 			const cddWithoutTarget = toCdd(dgWithoutTarget, rootDocRef, modelRoot) as GroupInstance;
 			const docRef = getDocRefTopDown(path, relshName, cddWithoutTarget, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/21");
+			expect(docRef).toBe("BusinessPartner-document/21");
 		});
 
 		test("Wiki Testcase #1.2", () => {
@@ -141,7 +113,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const relshName = "PostAddress";
 
 			const docRef = getDocRefTopDown(path, relshName, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/23");
+			expect(docRef).toBe("BusinessPartner-document/23");
 		});
 
 		test("Failure Case", () => {
@@ -149,7 +121,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const relshName = "XXXX";
 
 			const docRef = getDocRefTopDown(path, relshName, cdd, contractCDM);
-			expect(docRef).to.be.eq(undefined);
+			expect(docRef).toBe(undefined);
 		});
 	});
 
@@ -161,7 +133,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "id", index: nonRepeatIdx }
 			];
 			const docRef = getSourceDocRefFromTargetDocPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("Contract-document/24");
+			expect(docRef).toBe("Contract-document/24");
 		});
 		test("Wiki Testcase #2.1a without target", () => {
 			const path = [
@@ -172,7 +144,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const [dgWithoutTarget] = removeLink(policeHolderLinkRef, dg);
 			const cddWithoutTarget = toCdd(dgWithoutTarget, rootDocRef, modelRoot) as GroupInstance;
 			const docRef = getSourceDocRefFromTargetDocPath(path, cddWithoutTarget, contractCDM);
-			expect(docRef).to.be.eq("Contract-document/24");
+			expect(docRef).toBe("Contract-document/24");
 		});
 		test("Wiki Testcase #2.1b", () => {
 			const path = [
@@ -182,7 +154,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "street", index: nonRepeatIdx }
 			];
 			const docRef = getSourceDocRefFromTargetDocPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/21");
+			expect(docRef).toBe("BusinessPartner-document/21");
 		});
 		test("Wiki Testcase #2.1b without target", () => {
 			const path = [
@@ -195,7 +167,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const cddWithoutTarget = toCdd(dgWithoutTarget, rootDocRef, modelRoot);
 
 			const docRef = getSourceDocRefFromTargetDocPath(path, cddWithoutTarget, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/21");
+			expect(docRef).toBe("BusinessPartner-document/21");
 		});
 
 		test("Wiki Testcase #2.2", () => {
@@ -206,13 +178,13 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "street", index: nonRepeatIdx }
 			];
 			const docRef = getSourceDocRefFromTargetDocPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/23");
+			expect(docRef).toBe("BusinessPartner-document/23");
 		});
 
 		test("Wiki Testcase #3.1a", () => {
 			const path = [{ elementName: "PolicyHolder", index: nonRepeatIdx }];
 			const docRef = getSourceDocRefFromTargetDocPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("Contract-document/24");
+			expect(docRef).toBe("Contract-document/24");
 		});
 		test("Wiki Testcase #3.1b", () => {
 			const path = [
@@ -220,7 +192,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "PostAddress", index: nonRepeatIdx }
 			];
 			const docRef = getSourceDocRefFromTargetDocPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/21");
+			expect(docRef).toBe("BusinessPartner-document/21");
 		});
 		test("Wiki Testcase #3.2", () => {
 			const path = [
@@ -228,22 +200,22 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				{ elementName: "PostAddress", index: nonRepeatIdx }
 			];
 			const docRef = getSourceDocRefFromTargetDocPath(path, cdd, contractCDM);
-			expect(docRef).to.be.eq("BusinessPartner-document/23");
+			expect(docRef).toBe("BusinessPartner-document/23");
 		});
 	});
 
 	describe("collectRelshPathsForRelsh Helper", () => {
 		test("PostAddress with 2 usages", () => {
 			const result = collectRelshPathsForRelsh(modelRoot, "PostAddress");
-			expect(result).to.have.members(["CoInsurer/PostAddress", "PolicyHolder/PostAddress"]);
+			expect([...result].sort()).toEqual(["CoInsurer/PostAddress", "PolicyHolder/PostAddress"]);
 		});
 		test("PolicyHolder", () => {
 			const result = collectRelshPathsForRelsh(modelRoot, "PolicyHolder");
-			expect(result).to.have.members(["PolicyHolder"]);
+			expect(result).toEqual(["PolicyHolder"]);
 		});
 		test("Non-existant Relsh", () => {
 			const result = collectRelshPathsForRelsh(modelRoot, "XXX");
-			expect(result).to.have.members([]);
+			expect(result).toEqual([]);
 		});
 	});
 });

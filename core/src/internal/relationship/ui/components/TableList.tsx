@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 /**
  * @packageDocumentation
@@ -68,6 +40,7 @@ import {
 
 import type { ListItem, ListProps } from "./api.js";
 import { EditDialogVetoComponent } from "./EditDialogVetoComponent.js";
+import { paginationWidgetMap } from "./paginationWidgetMap.js";
 import { ProgressIndicator as RelshProgressIndicator } from "./ProgressIndicator.js";
 import { normalizeCssLength, omitActionColumnWidth, type LocalizedLabelConfig } from "./util.js";
 
@@ -86,6 +59,13 @@ export interface TableListProps extends ListProps, ModelableEditDialogProps, Pic
 	 * Leave unset for `auto`.
 	 */
 	readonly height?: string;
+	/**
+	 * The pagination of the list. `"input"` renders the `Pagination` widget with `type="input"`, which scales to
+	 * any page count. Leave unset for the Overview Engine's default.
+	 * Set it application-wide through `createRelationshipFormModelMap`.
+	 * Unnecessary from A12 Widgets 40.0.0 (A12W-11795), where `type="input"` is the default of `Pagination`.
+	 */
+	readonly paginationType?: "default" | "input";
 }
 
 /**
@@ -153,7 +133,8 @@ export function LinkTableTemplate(props: TableListProps): React.ReactNode {
 					{...overviewProps}
 					data={shownItems.filter((e) => e.visible).map(({ documentJson }) => documentJson)}
 					eventHandlers={{ onRowClick, onPageChange: props.onPageChange }}
-					thumbnails={props.thumbnails}>
+					thumbnails={props.thumbnails}
+					widgetMap={paginationWidgetMap(props.paginationType)}>
 					<OverviewTable />
 					<LinkTableFooter {...props} />
 					{!props.disabled && props.items.loadingState !== "loaded" ? (

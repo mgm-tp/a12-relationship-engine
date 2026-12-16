@@ -2,13 +2,13 @@
 	"name": "documentation",
 	"private": true,
 	"type": "module",
-	"version": "3.1.1-SNAPSHOT",
+	"version": "3.2.0",
 	"scripts": {
 		"compile": "pnpm run --sequential \"/compile:/\"",
 		"compile:diagrams": "node scripts/render-diagrams.js",
 		"compile:typedoc": "pnpm -F \"*-core\" -r exec typedoc",
 		"compile:doc": "node scripts/compile",
-		"start": "node scripts/start"
+		"dev": "node scripts/start"
 	},
 	"devDependencies": {
 		"@com.mgmtp.a12.base/base-model-api": "catalog:a12",
@@ -28,7 +28,7 @@
 		"@types/react-dom": "catalog:libs",
 		"asciidoctor": "2.2.6",
 		"asciidoctor-highlight.js": "0.4.0",
-		"browser-sync": "^3.0.2",
+		"fp-ts": "catalog:libs",
 		"highlight.js": "11.5.1",
 		"react": "catalog:libs",
 		"react-dnd": "catalog:libs",
@@ -37,6 +37,7 @@
 		"redux": "catalog:libs",
 		"redux-saga": "catalog:libs",
 		"styled-components": "catalog:libs",
-		"typescript": "catalog:libs"
+		"typescript": "catalog:libs",
+		"vite": "catalog:devLibs"
 	}
 }

@@ -1,0 +1,158 @@
+{
+	"header": {
+		"id": "Team-document",
+		"modelType": "document",
+		"modelVersion": "29.8.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"labels": [
+			{
+				"locale": "en",
+				"text": "Team"
+			},
+			{
+				"locale": "de",
+				"text": "Team"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": []
+	},
+	"content": {
+		"modelInfo": {
+			"name": "Team-document",
+			"immutable": false
+		},
+		"modelConfig": {
+			"timeZone": "UTC",
+			"decimalSeparator": ".",
+			"conditionLanguage": {
+				"code": "en_US"
+			}
+		},
+		"modelRoot": {
+			"rootGroups": [
+				{
+					"type": "Group",
+					"id": "group_4d78f",
+					"name": "Team",
+					"Group": {
+						"repeatability": 1,
+						"elements": [
+							{
+								"type": "Field",
+								"id": "field_c9ad3",
+								"name": "TeamName",
+								"annotations": [
+									{
+										"name": "enable_approximate_match_search",
+										"value": "true"
+									}
+								],
+								"Field": {
+									"fieldType": {
+										"type": "StringType"
+									},
+									"label": [
+										{
+											"locale": "en",
+											"text": "Team Name"
+										},
+										{
+											"locale": "de",
+											"text": "Name des Teams"
+										}
+									],
+									"requirednessConfig": {
+										"mode": "absoluteOrRelativeToNextRepAncestor"
+									}
+								}
+							},
+							{
+								"type": "Field",
+								"id": "field_c2497",
+								"name": "Location",
+								"annotations": [
+									{
+										"name": "enable_approximate_match_search",
+										"value": "true"
+									}
+								],
+								"Field": {
+									"fieldType": {
+										"type": "EnumerationType",
+										"EnumerationType": {
+											"values": [
+												{
+													"value": "Munich",
+													"label": [
+														{
+															"locale": "en",
+															"text": "Munich"
+														},
+														{
+															"locale": "de",
+															"text": "München"
+														}
+													]
+												},
+												{
+													"value": "Hamburg",
+													"label": [
+														{
+															"locale": "en",
+															"text": "Hamburg"
+														},
+														{
+															"locale": "de",
+															"text": "Hamburg"
+														}
+													]
+												},
+												{
+													"value": "Leipzig",
+													"label": [
+														{
+															"locale": "en",
+															"text": "Leipzig"
+														},
+														{
+															"locale": "de",
+															"text": "Leipzig"
+														}
+													]
+												}
+											],
+											"alphabeticalSorting": true
+										}
+									},
+									"label": [
+										{
+											"locale": "en",
+											"text": "Location"
+										},
+										{
+											"locale": "de",
+											"text": "Niederlassung"
+										}
+									]
+								}
+							}
+						]
+					}
+				}
+			]
+		}
+	}
+}

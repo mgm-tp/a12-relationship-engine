@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe } from "vitest";
 
@@ -157,16 +129,16 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 				fullCount: 2
 			};
 
-			expect(PaginationUtils.getMaxPageNumber(basicParams)).to.be.deep.equal(0);
-			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, newLinksCount: 1 })).to.be.deep.equal(1);
-			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, newLinksCount: 2 })).to.be.deep.equal(1);
-			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, newLinksCount: 3 })).to.be.deep.equal(2);
+			expect(PaginationUtils.getMaxPageNumber(basicParams)).toEqual(0);
+			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, newLinksCount: 1 })).toEqual(1);
+			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, newLinksCount: 2 })).toEqual(1);
+			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, newLinksCount: 3 })).toEqual(2);
 
-			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 3 })).to.be.deep.equal(1);
-			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 4 })).to.be.deep.equal(1);
-			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 5 })).to.be.deep.equal(2);
+			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 3 })).toEqual(1);
+			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 4 })).toEqual(1);
+			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 5 })).toEqual(2);
 
-			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 3, newLinksCount: 2 })).to.be.deep.equal(2);
+			expect(PaginationUtils.getMaxPageNumber({ ...basicParams, fullCount: 3, newLinksCount: 2 })).toEqual(2);
 		});
 	});
 
@@ -182,17 +154,17 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 				limit: 4
 			};
 
-			expect(PaginationUtils.getQuery(paginationParams, 0)).to.be.deep.equal(undefined);
-			expect(PaginationUtils.getQuery(paginationParams, 1)).to.be.deep.equal({
+			expect(PaginationUtils.getQuery(paginationParams, 0)).toEqual(undefined);
+			expect(PaginationUtils.getQuery(paginationParams, 1)).toEqual({
 				offset: 0,
 				limit: 3
 			});
-			expect(PaginationUtils.getQuery(paginationParams, 2)).to.be.deep.equal(undefined);
-			expect(PaginationUtils.getQuery(paginationParams, 3)).to.be.deep.equal({
+			expect(PaginationUtils.getQuery(paginationParams, 2)).toEqual(undefined);
+			expect(PaginationUtils.getQuery(paginationParams, 3)).toEqual({
 				offset: 7,
 				limit: 4
 			});
-			expect(PaginationUtils.getQuery(paginationParams, 4)).to.be.deep.equal(undefined);
+			expect(PaginationUtils.getQuery(paginationParams, 4)).toEqual(undefined);
 		});
 	});
 
@@ -207,17 +179,17 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 				newLinksCount: 5
 			};
 
-			expect(PaginationUtils.getSlices(paginationParams, 0)).to.be.deep.equal(undefined);
-			expect(PaginationUtils.getSlices(paginationParams, 1)).to.be.deep.equal({
+			expect(PaginationUtils.getSlices(paginationParams, 0)).toEqual(undefined);
+			expect(PaginationUtils.getSlices(paginationParams, 1)).toEqual({
 				startIndex: 0,
 				endIndex: 3
 			});
-			expect(PaginationUtils.getSlices(paginationParams, 2)).to.be.deep.equal({
+			expect(PaginationUtils.getSlices(paginationParams, 2)).toEqual({
 				startIndex: 3,
 				endIndex: 7
 			});
-			expect(PaginationUtils.getSlices(paginationParams, 3)).to.be.deep.equal(undefined);
-			expect(PaginationUtils.getSlices(paginationParams, 4)).to.be.deep.equal(undefined);
+			expect(PaginationUtils.getSlices(paginationParams, 3)).toEqual(undefined);
+			expect(PaginationUtils.getSlices(paginationParams, 4)).toEqual(undefined);
 		});
 	});
 
@@ -229,7 +201,7 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 						{ fullCount: 4, offset: 1, limit: 2, list: ["a", "b"] },
 						{ fullCount: 5, offset: 1, limit: 2, list: ["a", "b"] }
 					)
-				).to.be.deep.equal({ fullCount: 5, offset: 1, limit: 2, list: ["a", "b"] });
+				).toEqual({ fullCount: 5, offset: 1, limit: 2, list: ["a", "b"] });
 			});
 		});
 
@@ -240,7 +212,7 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 						{ fullCount: 5, offset: 3, limit: 2, list: ["c", "d"] },
 						{ fullCount: 5, offset: 1, limit: 2, list: ["a", "b"] }
 					)
-				).to.be.deep.equal({ fullCount: 5, offset: 1, limit: 4, list: ["a", "b", "c", "d"] });
+				).toEqual({ fullCount: 5, offset: 1, limit: 4, list: ["a", "b", "c", "d"] });
 			});
 		});
 
@@ -251,7 +223,7 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 						{ fullCount: 5, offset: 1, limit: 2, list: ["a", "b"] },
 						{ fullCount: 5, offset: 3, limit: 2, list: ["c", "d"] }
 					)
-				).to.be.deep.equal({ fullCount: 5, offset: 1, limit: 4, list: ["a", "b", "c", "d"] });
+				).toEqual({ fullCount: 5, offset: 1, limit: 4, list: ["a", "b", "c", "d"] });
 			});
 		});
 
@@ -262,7 +234,7 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 						{ fullCount: 7, offset: 1, limit: 2, list: ["a", "b"] },
 						{ fullCount: 7, offset: 4, limit: 2, list: ["d", "e"] }
 					)
-				).to.be.deep.equal({ fullCount: 7, offset: 4, limit: 2, list: ["d", "e"] });
+				).toEqual({ fullCount: 7, offset: 4, limit: 2, list: ["d", "e"] });
 			});
 		});
 	});
@@ -286,20 +258,29 @@ describe("com.mgmtp.a12.relationshipengine-core.lib.extensions.relationship.util
 
 									const stringParams = JSON.stringify({ paginationParams, nextPageNumber });
 
-									expect(PaginationUtils.getMaxPageNumber(paginationParams)).to.be.equal(
-										ReferencePaginationUtils.getMaxPageNumber(paginationParams),
-										stringParams
-									);
+									expect({
+										stringParams,
+										maxPageNumber: PaginationUtils.getMaxPageNumber(paginationParams)
+									}).toEqual({
+										stringParams,
+										maxPageNumber: ReferencePaginationUtils.getMaxPageNumber(paginationParams)
+									});
 
-									expect(PaginationUtils.getQuery(paginationParams, nextPageNumber)).to.be.deep.equal(
-										ReferencePaginationUtils.getQuery(paginationParams, nextPageNumber),
-										stringParams
-									);
+									expect({
+										stringParams,
+										query: PaginationUtils.getQuery(paginationParams, nextPageNumber)
+									}).toEqual({
+										stringParams,
+										query: ReferencePaginationUtils.getQuery(paginationParams, nextPageNumber)
+									});
 
-									expect(PaginationUtils.getSlices(paginationParams, nextPageNumber)).to.be.deep.equal(
-										ReferencePaginationUtils.getSlices(paginationParams, nextPageNumber),
-										stringParams
-									);
+									expect({
+										stringParams,
+										slices: PaginationUtils.getSlices(paginationParams, nextPageNumber)
+									}).toEqual({
+										stringParams,
+										slices: ReferencePaginationUtils.getSlices(paginationParams, nextPageNumber)
+									});
 								}
 							}
 						}

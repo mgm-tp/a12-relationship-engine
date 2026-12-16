@@ -1,43 +1,26 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe } from "vitest";
 
 import type { Model } from "@com.mgmtp.a12.client/client-core";
-import type { Models, FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
+import {
+	type Models,
+	type FormModel,
+	type EngineState,
+	findNotRelevantPaths
+} from "@com.mgmtp.a12.formengine/formengine-core";
 import type { Document, DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
+import { selectEngineStateForFullValidation } from "../../../../internal/cdm/cdd/redux/cddMiddlewareAdapterFactory.js";
 import type { CdmData } from "../../../../internal/cdm/cddUtils/cdmData.js";
-import { filterCdmDataByRelevance } from "../../../../internal/cdm/cddUtils/notRelevant/filterCdmDataByRelevance.js";
+import {
+	filterCddByRelevance,
+	filterCdmDataByRelevance,
+	resolvePathsToRemove,
+	removeRelatedDocumentDependencies
+} from "../../../../internal/cdm/cddUtils/notRelevant/filterCdmDataByRelevance.js";
 import type {
 	DgDocs,
 	DgChange,
@@ -400,6 +383,116 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 				});
 			});
 
+			describe("filterCddByRelevance", () => {
+				function createCdd(params: CreateParams): Document {
+					const cdd = createInitialCdmData(params).cddState.cachedCdd?.cdd;
+					assertCondition(cdd !== undefined);
+
+					return cdd as Document;
+				}
+
+				test("drops the whole relationship group instance of a not relevant related document element", () => {
+					const cdd = createCdd({ withoutPostAddressDocument: true });
+
+					const result = filterCddByRelevance(cdd, testModels);
+
+					expect(cdd).toHaveProperty("PostAddress");
+					expect(result).not.toHaveProperty("PostAddress");
+				});
+
+				test.each<[string, CreateParams]>([
+					["a not relevant field", { withoutMartialStatus: true }],
+					["the instances of a not relevant repeatable group", { withoutNotes: true }],
+					["a not relevant related document element", { withoutPostAddressDocument: true }]
+				])("removes %s the same way as on save", (_, params) => {
+					const savedCdd = filterCdmDataByRelevance(
+						createInitialCdmData(params),
+						testModels,
+						documentModels,
+						MOCK_MODEL_GRAPH
+					).cddState.cachedCdd?.cdd;
+
+					expect(filterCddByRelevance(createCdd(params), testModels)).toEqual(savedCdd);
+				});
+			});
+
+			describe("selectEngineStateForFullValidation", () => {
+				test("hands full validation the cdd without the relationship group instance that is unlinked on save", () => {
+					const cdd = createInitialCdmData({ withoutPostAddressDocument: true }).cddState.cachedCdd?.cdd;
+					const engineState = { data: { dirty: false, document: cdd }, models: testModels } as unknown as EngineState;
+
+					const selected = selectEngineStateForFullValidation(() => engineState)({});
+
+					expect(engineState.data.document).toHaveProperty("PostAddress");
+					expect(selected?.data.document).not.toHaveProperty("PostAddress");
+					expect(selected?.models.documentModel).toBe(testModels.documentModel);
+				});
+
+				test("ignores the relevance of a field nested inside a related document, as the save does", () => {
+					const models = addCityDependency(testModels);
+					const cdd = createInitialCdmData({}).cddState.cachedCdd?.cdd;
+					const engineState = { data: { dirty: false, document: cdd }, models } as unknown as EngineState;
+					const cityPath = [
+						{ elementName: "PostAddress", index: 1 },
+						{ elementName: "address", index: 1 },
+						{ elementName: "city", index: 1 }
+					];
+
+					const selected = selectEngineStateForFullValidation(() => engineState)({});
+					assertCondition(selected !== undefined);
+
+					expect(findNotRelevantPaths(cdd as Document, models)).toContainEqual(cityPath);
+					expect(findNotRelevantPaths(selected.data.document as Document, selected.models)).not.toContainEqual(
+						cityPath
+					);
+				});
+			});
+
+			describe("removeRelatedDocumentDependencies", () => {
+				const result = removeRelatedDocumentDependencies(addCityDependency(testModels));
+				const { fieldMap } = result.formModel.content.fieldConfiguration;
+				const { groupMap } = result.formModel.content.groupConfiguration;
+
+				test("drops the dependency of a field nested inside a related document but keeps its entry", () => {
+					expect(fieldMap["/PostAddress/address/city"]?.dependentField).toBeUndefined();
+					expect(fieldMap["/PostAddress/address/city"]?.elementRef).toBe("include_2e0af_field_city");
+				});
+
+				test.each([
+					["the related document element", groupMap["/PostAddress/address"]?.dependentGroup],
+					["the relationship group", groupMap["/PostAddress"]?.dependentGroup],
+					["a field of a link document", fieldMap["/CoInsurer/relationship/additionalFields/since"]?.dependentField],
+					[
+						"a field outside of relationship groups",
+						fieldMap["/businessPartner/additionalData/maritalStatus"]?.dependentField
+					]
+				])("keeps the dependency of %s", (_, dependency) => {
+					expect(dependency).toBeDefined();
+				});
+			});
+
+			describe("resolvePathsToRemove", () => {
+				const cdm = testModelList[0] as DocumentModel;
+				const postAddressPath = { elementName: "PostAddress", index: 1 };
+				const addressPath = { elementName: "address", index: 1 };
+
+				test("replaces the related document element by its relationship group, which unlinks the document", () => {
+					expect(resolvePathsToRemove([postAddressPath, addressPath], cdm)).toEqual([[postAddressPath]]);
+				});
+
+				test("yields nothing for a field nested inside the related document, so the link and its values stay", () => {
+					const fieldPath = { elementName: "city", index: 1 };
+
+					expect(resolvePathsToRemove([postAddressPath, addressPath, fieldPath], cdm)).toEqual([]);
+				});
+
+				test("keeps a path that does not cross a relationship group", () => {
+					const path = [{ elementName: "businessPartner", index: 1 }];
+
+					expect(resolvePathsToRemove(path, cdm)).toEqual([path]);
+				});
+			});
+
 			describe("given a field of a link document is not relevant", () => {
 				test("keeps the link and the related document, since the value belongs to the link", () => {
 					const initialCdmData = createInitialCdmData({ withCoInsurer: true });
@@ -416,6 +509,34 @@ describe("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 				});
 			});
 		});
+
+		/** Adds a triggered not relevant dependency on a field nested inside the PostAddress related document. */
+		function addCityDependency(models: Models): Models {
+			const { fieldConfiguration } = models.formModel.content;
+			const city = {
+				elementRef: "include_2e0af_field_city",
+				elementPath: [{ elementName: "PostAddress" }, { elementName: "address" }, { elementName: "city" }],
+				dependentField: {
+					masterField: "field_7759c",
+					masterFieldPath: [{ elementName: "cdm" }, { elementName: "isCoInsured" }],
+					case: [{ masterValue: "false", masterValueTyped: false, notRelevant: true }]
+				}
+			};
+
+			return {
+				...models,
+				formModel: {
+					...models.formModel,
+					content: {
+						...models.formModel.content,
+						fieldConfiguration: {
+							...fieldConfiguration,
+							fieldMap: { ...fieldConfiguration.fieldMap, "/PostAddress/address/city": city }
+						}
+					}
+				}
+			} as unknown as Models;
+		}
 
 		interface CreateParams {
 			withoutMartialStatus?: true;

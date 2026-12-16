@@ -1,0 +1,92 @@
+{
+	"header": {
+		"id": "ProductCategory",
+		"modelType": "relationship",
+		"modelVersion": "4.0.0",
+		"labels": [
+			{
+				"locale": "en",
+				"text": "ProductCategory"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"locales": [
+			{
+				"code": "en"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "Product",
+				"reference": "Product-document"
+			},
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "Category",
+				"reference": "Category-document"
+			}
+		]
+	},
+	"content": {
+		"linkDocumentModel": null,
+		"duplicatesAllowed": true,
+		"labels": [
+			{
+				"locale": "en",
+				"text": "ProductCategory"
+			}
+		],
+		"entityCharacteristics": [
+			{
+				"role": "Product",
+				"documentModel": "Product-document",
+				"ordered": false,
+				"labels": [
+					{
+						"locale": "en",
+						"text": "offers"
+					},
+					{
+						"locale": "de",
+						"text": "enthält"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": true,
+						"upperLimit": null
+					}
+				}
+			},
+			{
+				"role": "Category",
+				"documentModel": "Category-document",
+				"ordered": false,
+				"labels": [
+					{
+						"locale": "en",
+						"text": "is offered in"
+					},
+					{
+						"locale": "de",
+						"text": "ist enthalten in"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": true,
+						"upperLimit": null
+					}
+				}
+			}
+		]
+	}
+}

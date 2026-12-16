@@ -1,0 +1,143 @@
+{
+	"header": {
+		"id": "TeamMemberCDM",
+		"modelType": "document",
+		"modelVersion": "29.8.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"annotations": [
+			{
+				"name": "cdm.queryRoot",
+				"value": "Member-document"
+			},
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"modelType": "document",
+				"purpose": "composedData",
+				"reference": "Member-document"
+			},
+			{
+				"modelType": "document",
+				"purpose": "composedData",
+				"reference": "Team-document"
+			},
+			{
+				"modelType": "document",
+				"purpose": "include",
+				"reference": "Member-document"
+			},
+			{
+				"modelType": "document",
+				"purpose": "include",
+				"reference": "Team-document"
+			}
+		]
+	},
+	"content": {
+		"modelInfo": {
+			"name": "TeamMemberCDM"
+		},
+		"modelConfig": {
+			"timeZone": "UTC",
+			"decimalSeparator": ".",
+			"conditionLanguage": {
+				"code": "en_US"
+			}
+		},
+		"modelRoot": {
+			"rootGroups": [
+				{
+					"type": "Group",
+					"id": "include_cd2dd",
+					"name": "Member",
+					"Group": {
+						"repeatability": 1,
+						"includeConfig": {
+							"reference": "Member-document"
+						}
+					}
+				},
+				{
+					"type": "Group",
+					"id": "group_70408",
+					"name": "TeamMember",
+					"annotations": [
+						{
+							"name": "cdm.relationship",
+							"value": "TeamMember"
+						},
+						{
+							"name": "cdm.sourceRole",
+							"value": "member"
+						},
+						{
+							"name": "cdm.targetRole",
+							"value": "team"
+						},
+						{
+							"name": "cdm.targetDocumentModel",
+							"value": "Team-document"
+						}
+					],
+					"Group": {
+						"repeatability": 999,
+						"elements": [
+							{
+								"type": "Group",
+								"id": "include_e7bcc",
+								"name": "Team",
+								"Group": {
+									"repeatability": 1,
+									"includeConfig": {
+										"reference": "Team-document"
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "Group",
+					"id": "group_a241d",
+					"name": "Controls",
+					"Group": {
+						"repeatability": 1,
+						"elements": [
+							{
+								"type": "Field",
+								"id": "field_79cac",
+								"name": "HideTeamLink",
+								"Field": {
+									"fieldType": {
+										"type": "BooleanType"
+									},
+									"label": [
+										{
+											"locale": "en",
+											"text": "Hide Team Link"
+										},
+										{
+											"locale": "de",
+											"text": "Team Link ausblenden"
+										}
+									]
+								}
+							}
+						]
+					}
+				}
+			]
+		}
+	}
+}

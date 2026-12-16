@@ -1,41 +1,22 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Relationship, RelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
-import type { JSONDocument } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import { DataGraph as OEDataGraph } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { JSONDocument, DataGraph as OEDataGraph } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 
 import type { ChangelogSelectors } from "../selectors/changelog.js";
 import type { DocumentGraph } from "../state.js";
+
+/** Keys that make up an OE row's identity and are never taken from the Document Graph. */
+const ROW_IDENTITY_KEYS = new Set(["id", "modelId", "linkId"]);
+
+/**
+ * The last merge per OE row: the same row meeting the same Document Graph document returns the same patched row,
+ * so a table re-renders only the rows whose document changed (the DataTable re-renders a row when its object
+ * changes). Without it every merge built a new row, as nested values of the two copies never compare equal.
+ */
+const patchedRows = new WeakMap<JSONDocument, { readonly latestDocument: object; readonly patched: JSONDocument }>();
 
 /**
  * Centralized traversal/query/extension utilities for the experimental OE Link API.
@@ -272,28 +253,99 @@ export namespace OEDataGraphUtils {
 		return OEDataGraph.patchLinkDocuments(entries)(oeDataGraph);
 	}
 
+	/**
+	 * Merges the latest loaded Document Graph version of each row's document into the row, so edits not yet
+	 * saved show immediately. The row identity (`id`, `modelId`, `linkId`) is kept. Rows without a loaded
+	 * document stay as they are; returns the given graph when nothing changed.
+	 */
 	export function patchDocuments(oeDataGraph: OEDataGraph, documentGraph: DocumentGraph): OEDataGraph {
-		const entries: JSONDocument[] = [];
-
-		for (const jsonDocument of oeDataGraph.documents) {
-			if (!jsonDocument) {
-				continue;
+		let changed = false;
+		const documents = oeDataGraph.documents.map(function patchRow(row) {
+			if (!row) {
+				return row;
 			}
 
-			const docRef = jsonDocument.id;
+			const dgDocument = documentGraph.documents.byDocRef[row.id];
 
-			if (
-				documentGraph.documents.byDocRef[docRef] &&
-				documentGraph.documents.byDocRef[docRef].loadingState === "loaded"
-			) {
-				entries.push(jsonDocument);
+			if (dgDocument?.loadingState !== "loaded") {
+				return row;
 			}
-		}
 
-		if (entries.length === 0) {
+			const patched = patchRowCached(row, dgDocument.document);
+
+			if (patched !== row) {
+				changed = true;
+			}
+
+			return patched;
+		});
+
+		return changed ? { ...oeDataGraph, documents } : oeDataGraph;
+	}
+
+	/**
+	 * Puts rows not yet known to Data Services (drafting documents and links) in front of the loaded rows,
+	 * in the given order. A row already present (same `id` and `linkId`) is replaced in place instead.
+	 */
+	export function prependDocuments(oeDataGraph: OEDataGraph, rows: readonly JSONDocument[]): OEDataGraph {
+		if (rows.length === 0) {
 			return oeDataGraph;
 		}
 
-		return OEDataGraph.patchDocuments(entries)(oeDataGraph);
+		return OEDataGraph.patchDocuments(rows)(oeDataGraph);
+	}
+
+	/**
+	 * Drops the rows whose key — the document id, or the link id in exclude mode — is in `removedKeys`.
+	 * Rows without that key are kept; returns the given graph when nothing was dropped.
+	 */
+	export function removeDocuments(
+		oeDataGraph: OEDataGraph,
+		removedKeys: readonly string[],
+		keyOf: "id" | "linkId"
+	): OEDataGraph {
+		if (removedKeys.length === 0) {
+			return oeDataGraph;
+		}
+
+		const removed = new Set(removedKeys);
+		const documents = oeDataGraph.documents.filter(function isNotRemoved(row) {
+			const key = row?.[keyOf];
+
+			return key === undefined || !removed.has(key);
+		});
+
+		return documents.length === oeDataGraph.documents.length ? oeDataGraph : { ...oeDataGraph, documents };
+	}
+
+	function patchRowCached(row: JSONDocument, latestDocument: object): JSONDocument {
+		const cached = patchedRows.get(row);
+
+		if (cached?.latestDocument === latestDocument) {
+			return cached.patched;
+		}
+
+		const patched = mergeLatestDocument(row, latestDocument);
+		patchedRows.set(row, { latestDocument, patched });
+
+		return patched;
+	}
+
+	function mergeLatestDocument(row: JSONDocument, latestDocument: object): JSONDocument {
+		const patched: { -readonly [K in keyof JSONDocument]?: JSONDocument[K] } = { ...row };
+		let changed = false;
+
+		for (const [key, value] of Object.entries(latestDocument)) {
+			if (ROW_IDENTITY_KEYS.has(key)) {
+				continue;
+			}
+
+			if (patched[key] !== value) {
+				patched[key] = value;
+				changed = true;
+			}
+		}
+
+		return changed && JSONDocument.isInstance(patched) ? patched : row;
 	}
 }

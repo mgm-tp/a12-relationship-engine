@@ -1,0 +1,67 @@
+{
+	"header": {
+		"id": "ContractCDM-form-binding-policy-holder-selection_RuM",
+		"modelType": "relationship-ui",
+		"modelVersion": "2.2.0",
+		"modelReferences": [
+			{
+				"purpose": "availableItemsQuery",
+				"modelType": "query",
+				"reference": "ContractCDM-form-binding-policy-holder-selection-available-query"
+			},
+			{
+				"purpose": "selectedItemQuery",
+				"modelType": "query",
+				"reference": "ContractCDM-form-binding-policy-holder-selection-selected-query"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"labels": [
+			{
+				"locale": "en",
+				"text": "Policy Holder"
+			},
+			{
+				"locale": "de",
+				"text": "Policeninhaber"
+			}
+		]
+	},
+	"content": {
+		"relationshipName": "PolicyHolder",
+		"targetRole": "businessPartner",
+		"component": {
+			"componentType": "DropDownSelection",
+			"availableItemsQueryModel": "ContractCDM-form-binding-policy-holder-selection-available-query",
+			"selectedItemQueryModel": "ContractCDM-form-binding-policy-holder-selection-selected-query",
+			"elementRef": "field_4e3fe",
+			"buttons": [
+				{
+					"event": "event_add_document",
+					"icon": {
+						"name": "add"
+					},
+					"labelHidden": true,
+					"label": [
+						{
+							"locale": "en",
+							"text": "Add Policy Holder"
+						},
+						{
+							"locale": "de",
+							"text": "Versicherungsnehmer hinzufügen"
+						}
+					]
+				}
+			]
+		},
+		"modificationConfiguration": {
+			"extendParentActivityDescriptor": true
+		}
+	}
+}

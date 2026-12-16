@@ -1,35 +1,8 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
+import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { type Models, findNotRelevantPaths } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { Document, DocumentModel, EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade";
@@ -51,9 +24,9 @@ import { setValue } from "../setValue.js";
  * If regular group instances are marked as not relevant, we need to find the relsh group instances of first level
  * links nested within this group instance and remove them from the dg as well.
  *
- * A not relevant path reaching into a related document is truncated to the first relationship group on it, so that
- * the link is removed while the related document keeps its values. Relevance is scoped to the composition, whereas
- * the related document exists independently of it.
+ * A not relevant related document element is replaced by its relationship group, so that the link is removed while the
+ * related document keeps its values. Anything nested deeper inside the related document is left alone: relevance is
+ * scoped to the composition, whereas the related document exists independently of it.
  *
  * @param originalCdmData
  * @param models the form and document model (cdm) needed to determine not relevant fields
@@ -70,15 +43,7 @@ export function filterCdmDataByRelevance(
 	const cdd = originalCdmData.cddState.cachedCdd?.cdd;
 	assertObject(cdd, "Expected a cached cdd to exist.");
 
-	// not relevant field, relsh group and regular group instances
-	// sorted to remove the last items first
-	const notRelevantPaths = dropDuplicatePaths(
-		findNotRelevantPaths(cdd as Document, models).map((path) =>
-			truncateAtFirstRelationshipGroup(path, originalCdmData.cddState.cdm)
-		)
-	)
-		.sort(comparePaths)
-		.reverse();
+	const notRelevantPaths = findPathsToRemove(cdd as Document, models, originalCdmData.cddState.cdm);
 	const notRelevantEntityInstances: EntityInstance[] = notRelevantPaths.map((path) => ({
 		path,
 		value: undefined
@@ -93,23 +58,129 @@ export function filterCdmDataByRelevance(
 }
 
 /**
- * Shortens a path to its first relationship group instance, if it reaches into the related document below one.
- * Removing that instance unlinks the related document instead of clearing values inside it.
- *
- * Paths into the link document of a relationship group are left untouched, since those values belong to the link
- * rather than to the related document. Paths not crossing a relationship group are returned unchanged.
+ * @internal
+ * Removes the not relevant instances from a cdd the same way {@link filterCdmDataByRelevance} does on save.
  */
-function truncateAtFirstRelationshipGroup(path: EntityInstancePath, cdm: DocumentModel): EntityInstancePath {
+export function filterCddByRelevance(cdd: Document, models: Models): Document {
+	return findPathsToRemove(cdd, models, models.documentModel).reduce<Document>(
+		(document, path) => removeInstance(document, path) as Document,
+		cdd
+	);
+}
+
+/**
+ * @internal
+ * Drops the dependencies on elements nested inside a related document, since the save ignores their relevance as well.
+ */
+export function removeRelatedDocumentDependencies(models: Models): Models {
+	const { fieldConfiguration, groupConfiguration } = models.formModel.content;
+	const fieldMap = Object.fromEntries(
+		Object.entries(fieldConfiguration.fieldMap).map(([key, entry]) => {
+			if (entry === undefined || !isInsideRelatedDocument(key, models.documentModel)) {
+				return [key, entry];
+			}
+
+			const { dependentField, ...rest } = entry;
+
+			return [key, rest];
+		})
+	);
+	const groupMap = Object.fromEntries(
+		Object.entries(groupConfiguration.groupMap).map(([key, entry]) => {
+			if (entry === undefined || !isInsideRelatedDocument(key, models.documentModel)) {
+				return [key, entry];
+			}
+
+			const { dependentGroup, ...rest } = entry;
+
+			return [key, rest];
+		})
+	);
+
+	return {
+		...models,
+		formModel: {
+			...models.formModel,
+			content: {
+				...models.formModel.content,
+				fieldConfiguration: { ...fieldConfiguration, fieldMap },
+				groupConfiguration: { ...groupConfiguration, groupMap }
+			}
+		}
+	};
+}
+
+function isInsideRelatedDocument(modelPath: string, cdm: DocumentModel): boolean {
+	const path = ModelPath.fromString(modelPath).map(({ elementName }) => ({ elementName, index: 1 }));
+
+	return resolvePathsToRemove(path, cdm).length === 0;
+}
+
+/** Not relevant field, relsh group and regular group instances, sorted to remove the last items first. */
+function findPathsToRemove(cdd: Document, models: Models, cdm: DocumentModel): EntityInstancePath[] {
+	return dropDuplicatePaths(findNotRelevantPaths(cdd, models).flatMap((path) => resolvePathsToRemove(path, cdm)))
+		.sort(comparePaths)
+		.reverse();
+}
+
+function removeInstance(value: unknown, path: EntityInstancePath): unknown {
+	const [head, ...rest] = path;
+
+	if (head === undefined || !isPlainRecord(value) || value[head.elementName] === undefined) {
+		return value;
+	}
+
+	const child = value[head.elementName];
+
+	if (Array.isArray(child)) {
+		const position = head.index - 1;
+		const items =
+			rest.length === 0
+				? child.filter((_, index) => index !== position)
+				: child.map((item, index) => (index === position ? removeInstance(item, rest) : item));
+
+		return { ...value, [head.elementName]: items };
+	}
+
+	if (rest.length === 0) {
+		const { [head.elementName]: removed, ...others } = value;
+
+		return others;
+	}
+
+	return { ...value, [head.elementName]: removeInstance(child, rest) };
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * @internal
+ *
+ * Resolves the paths to remove for one not relevant path.
+ *
+ * The related document element directly below a relationship group is replaced by that group instance, which unlinks
+ * the related document instead of clearing its values. Paths nested deeper inside the related document yield nothing.
+ *
+ * Paths into the link document of a relationship group are kept, since those values belong to the link rather than
+ * to the related document. Paths not crossing a relationship group are kept as well.
+ */
+export function resolvePathsToRemove(path: EntityInstancePath, cdm: DocumentModel): EntityInstancePath[] {
 	for (let length = 1; length < path.length; length++) {
 		const ancestorPath = path.slice(0, length);
 		const modelElement = findModelElementByPath(cdm, ancestorPath);
 
 		if (modelElement !== undefined && isRelationshipGroup(modelElement)) {
-			return pathLeadsIntoLinkDocument(path, length, cdm) ? path : ancestorPath;
+			if (pathLeadsIntoLinkDocument(path, length, cdm)) {
+				return [path];
+			}
+
+			return path.length === length + 1 ? [ancestorPath] : [];
 		}
 	}
 
-	return path;
+	return [path];
 }
 
 function pathLeadsIntoLinkDocument(

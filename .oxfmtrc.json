@@ -8,6 +8,8 @@
 	"arrowParens": "always",
 	"sortPackageJson": false,
 	"ignorePatterns": [
+		"SECURITY.md",
+		"SUPPORT.md",
 		"licenses/**",
 		"schema.json",
 		"*.yaml",

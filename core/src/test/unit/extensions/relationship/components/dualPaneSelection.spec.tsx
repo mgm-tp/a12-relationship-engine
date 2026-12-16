@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { render, screen, within, configure } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -36,6 +8,7 @@ import { vi, test, expect, describe, afterAll, beforeAll, type Mock } from "vite
 
 import type { IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { DataRoles } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import { DualPaneSelection, type Relationship } from "../../../../../internal/relationship/index.js";
 import type { Items, MultiSelectionItem } from "../../../../../internal/relationship/ui/components/api.js";
@@ -99,7 +72,7 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.DualPaneSele
 
 			const rowActionButtons = within(firstCandidateRow).queryAllByTestId("button");
 
-			expect(rowActionButtons.length).to.be.equal(0);
+			expect(rowActionButtons.length).toBe(0);
 		});
 
 		test("should not trigger removing a link, when clicking on a row in the link table", async () => {
@@ -135,7 +108,7 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.DualPaneSele
 
 			const removeLinkButton = within(firstLinkRow).queryAllByText(REMOVE_LINK_ICON_FONT_CHAR);
 
-			expect(removeLinkButton.length).to.be.equal(0);
+			expect(removeLinkButton.length).toBe(0);
 		});
 
 		test("should render the additional properties button for a link row, when link doc form models are present", async () => {
@@ -153,7 +126,7 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.DualPaneSele
 
 			const additionalPropertiesButton = within(firstLinkRow).queryAllByText(ADDITIONAL_PROPERTIES_ICON_FONT_CHAR);
 
-			expect(additionalPropertiesButton.length).to.be.equal(1);
+			expect(additionalPropertiesButton.length).toBe(1);
 		});
 
 		test("should render the pagination in the candidates table", async () => {
@@ -183,10 +156,56 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.DualPaneSele
 
 			const filterButton = within(candidateOverviewSubheading).queryAllByText(FILTER_ICON_FONT_CHAR);
 
-			expect(filterButton.length).to.be.equal(1);
+			expect(filterButton.length).toBe(1);
+		});
+	});
+
+	describe("pagination type", () => {
+		test("should render the page select in both tables, when no pagination type is set", async () => {
+			render(
+				<TestWrapper>
+					<DualPaneSelection {...createPagedTestProps()} />
+				</TestWrapper>
+			);
+
+			const paginations = await screen.findAllByTestId(String(DataRoles.Pagination));
+
+			expect(paginations).toHaveLength(2);
+
+			for (const pagination of paginations) {
+				expect(within(pagination).getByTestId(String(DataRoles.Select))).toBeInTheDocument();
+				expect(within(pagination).queryByTestId(DataRoles.Pagination.PageInput)).not.toBeInTheDocument();
+			}
+		});
+
+		test("should render the page input in both tables, when the pagination type is 'input'", async () => {
+			render(
+				<TestWrapper>
+					<DualPaneSelection {...createPagedTestProps()} paginationType="input" />
+				</TestWrapper>
+			);
+
+			const paginations = await screen.findAllByTestId(String(DataRoles.Pagination));
+
+			expect(paginations).toHaveLength(2);
+
+			for (const pagination of paginations) {
+				expect(within(pagination).getByTestId(DataRoles.Pagination.PageInput)).toBeInTheDocument();
+				expect(within(pagination).queryByTestId(String(DataRoles.Select))).not.toBeInTheDocument();
+			}
 		});
 	});
 });
+
+function createPagedTestProps(): DualPaneSelectionProps {
+	return {
+		...createTestProps({ readonly: false }),
+		assignedItemsPagination: { pageCount: 3, pageNumber: 0, pageSize: 1 },
+		onAssignedItemsPageChange() {
+			/* noop */
+		}
+	};
+}
 
 function createTestProps(params: { readonly: boolean }): DualPaneSelectionProps {
 	const { readonly } = params;

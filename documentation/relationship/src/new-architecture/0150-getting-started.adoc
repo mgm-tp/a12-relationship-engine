@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 [#new-arch-getting-started]
 = Getting Started
@@ -26,7 +14,8 @@ The minimum integration is three steps: combine the engine composables when cons
 
 [source,typescript]
 ----
-import { combineFeatures, createA12ApplicationSetup, type A12ApplicationConfig } from "@com.mgmtp.a12.client/client-core";
+import { pipe } from "fp-ts/lib/function.js";
+import { createA12ApplicationSetup, type A12ApplicationConfig } from "@com.mgmtp.a12.client/client-core";
 import { withFormEngine } from "@com.mgmtp.a12.formengine/formengine-core";
 import { withOverviewEngine } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import { withRelationshipEngine, RelationshipEngineFactories } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
@@ -37,12 +26,13 @@ const initialConfig: A12ApplicationConfig = {
 };
 
 const { store, Component } = createA12ApplicationSetup(
-    combineFeatures(
+    pipe(
+        initialConfig,
         withFormEngine,
         withOverviewEngine,
         withRelationshipEngine,
         withCRUD
-    )(initialConfig)
+    )
 );
 ----
 
@@ -55,13 +45,13 @@ Without it, attachment upload, download, and delete operations might fail at run
 
 == Render forms with Relationship UI Models
 
-The recommended path is to also include `withCRUD` and to register the CRUD-provided form view, which already integrates the Relationship Engine view layer:
+The preferred path is to also include `withCRUD` of the link:/docs/crud/crud-dev-docs/index.html[CRUD extension] (experimental, like the rest of the composable API). It registers the CRUD form view `CRUDViews.FormEngineWithRelationshipEngineView` under the view name `"FormCRUD"`, which already integrates the Relationship Engine view layer. The same view can be registered under another view name:
 
 [source,typescript]
 ----
 import { CRUDViews } from "@com.mgmtp.a12.crud/crud-core";
 
-addView("MyCustomRelationshipFormEngine", CRUDViews.FormEngineWithRelationshipEngineView);
+addView("MyRelationshipFormEngine", CRUDViews.FormEngineWithRelationshipEngineView);
 ----
 
 == Without `withCRUD`

@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import type { EntityInstancePath, FieldInstanceValue } from "@com.mgmtp.a12.kernel/kernel-md-facade";
@@ -45,15 +17,6 @@ export interface Changelog {
 	 * @internal
 	 */
 	checkpoints: Changelog.Checkpoint[];
-	/**
-	 * Entries seeded or injected from a parent activity carry `inherited: true` on the individual
-	 * `Changelog.Change` entry. These entries:
-	 * - are applied to the DocumentGraph (so the form sees the link/document)
-	 * - are skipped when computing changes to merge back up to the parent
-	 * - are non-editable / non-removable in the UI (enforced in Step 06)
-	 * - are still emitted by `effectiveChanges` for the persist path (non-RE parent case)
-	 * Activities with only inherited entries are treated as not-dirty.
-	 */
 }
 
 /** @experimental */
@@ -61,10 +24,46 @@ export namespace Changelog {
 	/**
 	 * Base type for all changelog entries, discriminated by `kind`. Narrow to a concrete
 	 * kind using the per-kind `isInstance` guards, e.g. `Changelog.LinkAdded.isInstance(change)`.
+	 *
+	 * An entry may carry a flag recording that the user did not make it in this activity. Neither
+	 * flag marks the activity dirty.
+	 *
+	 * `inherited: true` — seeded or injected from a parent activity. These entries:
+	 * - are applied to the DocumentGraph (so the form sees the link/document)
+	 * - are skipped when computing changes to merge back up to the parent
+	 * - are non-editable / non-removable in the UI (enforced in Step 06)
+	 * - are still emitted by `effectiveChanges` for the persist path (non-RE parent case)
+	 *
+	 * `computed: true` — written back by the SCDM computation. The value is real document data: it
+	 * is merged back up to the parent and persisted, exactly like a value the user typed.
 	 * @experimental
 	 */
 	export interface Change {
 		readonly kind: string;
+	}
+
+	/**
+	 * Whether the entry came from a parent activity rather than from this one; only these 5 kinds
+	 * can carry the flag.
+	 * @internal
+	 */
+	export function isInherited(change: Change): boolean {
+		if (
+			LinkAdded.isInstance(change) ||
+			LinkDeleted.isInstance(change) ||
+			LinkDocChanged.isInstance(change) ||
+			DocAdded.isInstance(change) ||
+			DocChanged.isInstance(change)
+		) {
+			return change.inherited === true;
+		}
+
+		return false;
+	}
+
+	/** Whether the SCDM computation wrote the value rather than the user. @internal */
+	export function isComputed(change: Change): boolean {
+		return DocChanged.isInstance(change) && DocChanged.FieldPatch.isInstance(change) && change.computed === true;
 	}
 
 	/** @internal */
@@ -88,7 +87,7 @@ export namespace Changelog {
 		readonly targetDocument?: object;
 		/** Target document model id, captured alongside targetDocument. */
 		readonly targetDocumentModelName?: string;
-		/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+		/** When true, this entry was seeded/injected from a parent activity. See `Changelog.Change` for semantics. */
 		readonly inherited?: boolean;
 	}
 
@@ -111,7 +110,9 @@ export namespace Changelog {
 		 * from the server rather than created in this session).
 		 */
 		readonly linkDocument?: object;
-		/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+		/** Captured at deletion time because the Document Graph node for this link is pruned before `effectiveChanges()` runs. */
+		readonly linkDocRef?: string;
+		/** When true, this entry was seeded/injected from a parent activity. See `Changelog.Change` for semantics. */
 		readonly inherited?: boolean;
 	}
 
@@ -137,7 +138,7 @@ export namespace Changelog {
 			readonly kind: "linkDocChanged";
 			readonly linkId: string;
 			readonly linkRef: Relationship.LinkRef;
-			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			/** When true, this entry was seeded/injected from a parent activity. See `Changelog.Change` for semantics. */
 			readonly inherited?: boolean;
 			readonly documentModelName: string;
 			readonly path: EntityInstancePath;
@@ -156,7 +157,7 @@ export namespace Changelog {
 			readonly kind: "linkDocChanged";
 			readonly linkId: string;
 			readonly linkRef: Relationship.LinkRef;
-			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			/** When true, this entry was seeded/injected from a parent activity. See `Changelog.Change` for semantics. */
 			readonly inherited?: boolean;
 			readonly linkDocument: object;
 			readonly documentModelName: string;
@@ -177,7 +178,7 @@ export namespace Changelog {
 		readonly docRef: string;
 		readonly document: object;
 		readonly documentModelName: string;
-		/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+		/** When true, this entry was seeded/injected from a parent activity. See `Changelog.Change` for semantics. */
 		readonly inherited?: boolean;
 	}
 
@@ -203,8 +204,10 @@ export namespace Changelog {
 			readonly kind: "docChanged";
 			readonly documentModelName: string;
 			readonly docRef: string;
-			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			/** When true, this entry was seeded/injected from a parent activity. See `Changelog.Change` for semantics. */
 			readonly inherited?: boolean;
+			/** When true, the SCDM computation wrote this value, not the user. See `Changelog.Change` for semantics. */
+			readonly computed?: boolean;
 			readonly path: EntityInstancePath;
 			readonly value: FieldInstanceValue;
 			readonly document?: never;
@@ -221,7 +224,7 @@ export namespace Changelog {
 			readonly kind: "docChanged";
 			readonly documentModelName: string;
 			readonly docRef: string;
-			/** When true, this entry was seeded/injected from a parent activity. See the `Changelog` interface for semantics. */
+			/** When true, this entry was seeded/injected from a parent activity. See `Changelog.Change` for semantics. */
 			readonly inherited?: boolean;
 			readonly document: object;
 			readonly path?: never;

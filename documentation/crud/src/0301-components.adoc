@@ -1,61 +1,135 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-    
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS. 
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 == Components
 
-The components which are needed to resemble the CRUD UI are:
+The CRUD extension consists of four parts, which work together:
 
-* The Overview Engine CRUD view from this CRUD extension
-* The Form Engine view from the client extension of the form engine package.
-* CRUD Sagas and a CRUD Middleware from this CRUD extension
+[cols="1,2,1"]
+|===
+| Part | In code | View name
 
-=== Overview Component
+| CRUD overview view
+| `CRUDViews.OverviewEngineView`, also returned by `CRUDFactories.createCRUDRenderer("OverviewCRUD")`
+| `"OverviewCRUD"`
 
-The Overview Engine view, available via `CRUDFactories.createCRUDRenderer` with the name "OverviewCRUD", is already connected to the store and is pre-configured for the CRUD functionality. It needs the CRUD Sagas to be registered in the application setup, which provide CRUD specific Redux backend functionality.
+| CRUD form view
+| `CRUDViews.FormEngineView` (legacy Relationship Engine) or `CRUDViews.FormEngineWithRelationshipEngineView` (`withRelationshipEngine`, experimental)
+| `"FormCRUD"`
 
-The OverviewCRUD view handles via the CRUD sagas the following CRUD events from the Overview Model:
+| CRUD middleware
+| `CRUDFactories.createCRUDMiddleware()`
+| -
 
-* *add:* Initiate an Activity to add a new document
-* *delete:* Delete the selected document, which will try to cancel the current detail activity if it has the same instance with the selected document
+| CRUD sagas
+| `CRUDFactories.createSagas()`
+| -
+|===
 
-Clicking on an overview row triggers the default row action of selecting and opening the document in the Form Engine view. Custom default row actions are not supported by the CRUD extension.
+`withCRUD` registers all four, see <<setup,Setup>>. The event names in the following sections are available as constants in `EventNames`; models and custom code use those constants instead of hard-coded strings.
 
-=== Form Component
+[#crud-overview-view]
+=== CRUD overview view
 
-The Form Engine view is also provided as a connected component. It requires the CRUD middleware to be registered in the application setup in order to provide the CRUD functionality.
+The CRUD overview view (`CRUDViews.OverviewEngineView`, view name `"OverviewCRUD"`) wraps the Overview Engine view (`OverviewEngineFactories.ViewComponent`). It is connected to the store and needs the CRUD sagas.
 
-For the basic Form Engine functionality, a middleware, a saga and special reducers need to be registered in the application setup. Please consult the link:/docs/form_engine/formengine-documentation-bundle/index.html#_migration_instructions[Form Engine Documentation] for more details.
+It handles the following events of the Overview Model:
 
-The Form Engine view handles via the CRUD middleware the following CRUD events from the Form Model:
+[cols="1,1,3"]
+|===
+| Event | Constant | Behavior
 
-* *CRUD::SAVE:* Saves the current data of the Activity
-* *event_submit / event_save:* Commit the current Activity
-* *event_cancel:* Cancel the current Activity
+| Event button whose name ends with `add`
+| `EventNames.OVERVIEW_ADD`
+| Creates a document: cancels an open document activity, then creates a child activity with `instance: "__NEW__"`; nothing is created when the cancellation is rejected. For a Document Model with subtypes, a variant selection dialog asks for the type first.
 
-The submit/save events will also trigger a _full validation_ in the A12 Form Engine. Note that the further behavior depends on the configured DataProviders, DataLoaders and DataEditors. See link:/docs/CLIENT/client-documentation-bundle/index.html[Client Documentation].
+| Row button whose event ends with `delete`
+| `EventNames.OVERVIEW_DELETE`
+| Deletes the document of the row. If that document is open in a child activity, the activity is cancelled first; the deletion stops when the cancellation is rejected.
 
-The CRUD extension via the `CRUDViews` namespace also provides the `FormEngineView`, a basic drop-in Form Engine view which has built-in support for rendering relationship ui components, and `FormEngineWithRelationshipEngineView`, its composable-architecture counterpart.
+| Row click without a custom event
+| -
+| Opens the document of the row in a child activity, after cancelling an open document activity; nothing is opened when the cancellation is rejected. Custom default row actions are not supported.
+|===
 
-The CRUD Engines must be used together in order to work correctly.
+All other events are passed on to the default Overview Engine event handling.
 
-=== Customizing Not Supported
+[#crud-form-view]
+=== CRUD form view
 
-This extension combines a set of features to provide a functionality which is mostly useful for analysts / modelers.
+The CRUD form view (view name `"FormCRUD"`) wraps the Form Engine view and renders the Relationship Engine UI components of the form, plus an error panel above the screen. There are two variants, one per Relationship Engine setup:
 
-In case you need a different look or behavior, please use the components provided by the overview engine and form engine that are meant for customization.
+* `CRUDViews.FormEngineWithRelationshipEngineView` (experimental) for `withRelationshipEngine`. It is expected to replace `CRUDViews.FormEngineView`.
+* `CRUDViews.FormEngineView` for the legacy Relationship Engine setup, including the Composed Document Model (CDM). It does not accept `widgetMap` and `formModelMap` props.
 
-The CRUD extension exports the namespace `EventNames`, which contains constants for event names of the typical crud events described above and we recommend to use those instead of hard coding the crud event name strings into your custom component.
+`withCRUD` registers the variant that matches the configured Relationship Engine.
+
+To customize the form model map of `CRUDViews.FormEngineWithRelationshipEngineView`, pass a `formModelMap` prop. This applies when that view is rendered directly or registered through the <<setup-factories,`CRUDFactories`-based setup>> — not through `crud.viewConfig.formCRUD`, which still omits `formModelMap` by design (it is also shared with the legacy `CRUDViews.FormEngineView` variant, which cannot accept the prop at all). Build the map by spreading Form Engine's `DefaultFormModelMap` first, then the result of `RelationshipEngineFactories.createFormModelMap({...})`, so the Relationship Engine entries always win:
+
+[source,typescript]
+----
+include::assets/typescript/formModelMap.ts[tags="main"]
+----
+
+Keep the resulting map, and the component referenced by each entry, at a stable identity (module-scope or memoized); a component recreated on every render remounts the form. An override that replaces the default component for a map entry instead of wrapping it is expected to lose whatever additional rendering or behavior the Relationship Engine or CRUD layers on top of that default.
+
+To customize only the components or widgets the Relationship Engine's embedded Overview Engine panes render, without reimplementing them, see "Customizing the embedded Overview Engine's components" in the Relationship Engine documentation's View Customization chapter (new architecture).
+
+For the basic Form Engine functionality, the Form Engine middleware, sagas and reducers are needed as well; see the link:/docs/form_engine/formengine-documentation-bundle/index.html#_migration_instructions[Form Engine documentation].
+
+[#crud-middleware]
+=== CRUD middleware
+
+The CRUD middleware turns the following event buttons of the Form Model into activity actions. It reacts to these events in every Form Engine view, not only in the CRUD form view.
+
+[cols="1,1,3"]
+|===
+| Event | Constant | Behavior
+
+| `CRUD::SAVE` (exact name)
+| `EventNames.FORM_SAVE`
+| Saves the data of the activity and keeps it open.
+
+| Name containing `event_submit` or `event_save`
+| `EventNames.FORM_SUBMIT`, `EventNames.FORM_SUBMIT_SAVE`
+| Commits the activity.
+
+| Name containing `event_cancel`
+| `EventNames.FORM_CANCEL`
+| Cancels the activity.
+|===
+
+Submit and save also trigger a _full validation_ in Form Engine. What happens next depends on the configured DataProviders, DataLoaders and DataEditors, see the link:/docs/CLIENT/client-documentation-bundle/index.html[Client documentation].
+
+[#crud-sagas]
+=== CRUD sagas
+
+The CRUD sagas create, open and delete documents when the CRUD overview view requests it. They do nothing for other views.
+
+[#replacing-crud-views]
+=== Replacing the CRUD views
+
+The CRUD views are drop-in views and are not meant to be customized: beyond the props passed with `crud.viewConfig` (see <<setup,Setup>>), wrapping them or changing their behavior is not supported, and their behavior may change without notice. An application that needs a different look or behavior replaces a CRUD view with the view it wraps:
+
+[cols="1,1,2"]
+|===
+| CRUD view | Replacement | Documentation
+
+| CRUD overview view (`CRUDViews.OverviewEngineView`, `"OverviewCRUD"`)
+| Overview Engine view: `OverviewEngineFactories.ViewComponent`, registered as `"OverviewEngine"` by `withOverviewEngine`
+| link:/docs/overview_engine/overviewengine-documentation-bundle/index.html[Overview Engine documentation]
+
+| CRUD form view (`CRUDViews.FormEngineView`, `CRUDViews.FormEngineWithRelationshipEngineView`, `"FormCRUD"`)
+| Form Engine view: `FormEngineViews.FormEngine` (connected) or `FormEngineViews.FormEngineTpl` (unconnected), registered as `"FormEngine"` by `withFormEngine`
+| link:/docs/form_engine/formengine-documentation-bundle/index.html[Form Engine documentation]
+|===
+
+The replacement views lack the CRUD behavior. The application adds back what it needs:
+
+* *Add, delete and open from the overview.* The Overview Engine view does not create, delete or open documents. The application handles the `add` and `delete` events and the row click itself, either with `eventHandlers` on the view or with a middleware listening to the Overview Engine events `onEventButtonClicked`, `onRowButtonClicked` and `onRowClicked`. To create or open a document, it dispatches `ActivityActions.create` with an `activityDescriptor` (the overview activity's descriptor with `model` and `instance` replaced, see <<activity-descriptors,Activity Descriptors>>) and the overview activity as `initiatingActivityId`; to delete, `ActivityActions.removeData`. The CRUD sagas do not help here: they only react to the CRUD overview view.
+* *Save, submit and cancel in the form.* The CRUD middleware works with any Form Engine view. With `withCRUD` still applied, a custom Form Engine view keeps these events. Without the CRUD extension, the application dispatches `ActivityActions.save.started`, `ActivityActions.commit.started` and `ActivityActions.cancelRequested` itself.
+* *Relationship Engine UI components in the form.* The Form Engine view renders them only with the Relationship Engine form model map. With `withRelationshipEngine`, that is `RelationshipEngineFactories.createFormModelMap()`, see "Without `withCRUD`" in the Getting Started chapter of the Relationship Engine documentation; with the legacy setup, `RelationshipFormModelMap` and `cddActivityStateAdapter`, see the "View component" section of the Relationship Engine CDM chapter.
+
+Replacing one CRUD view does not require replacing the other. For example, an application keeps `withCRUD` and the CRUD form view, and registers its own overview view under a new view name in the Application Model.

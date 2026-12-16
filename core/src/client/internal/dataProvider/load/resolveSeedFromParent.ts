@@ -1,57 +1,39 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { select, type SagaGenerator } from "typed-redux-saga";
 
-import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
-import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { Model, ActivitySelectors, ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
+import { isRelationshipModel } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import { ChangelogSelectors } from "../../../../store/index.js";
-import { Changelog, DocumentGraph } from "../../../../store/index.js";
+import {
+	Changelog,
+	ChangelogSelectors,
+	DocumentGraph,
+	ModelSelectors as REModelSelectors,
+	ParentLinkDescriptor
+} from "../../../../store/index.js";
+
+import { collectSeedSelection, seedScopeFromCdm, seedScopeFromUiModels, type SeedScopeHop } from "./seedScope.js";
 
 export interface ChildData {
 	/** Seed changelog entries (all marked `inherited: true`). */
 	readonly changes: Changelog.Change[];
-	/** Parent-seeded DG slice for CDM child activities. `undefined` when parent is non-CDM or no RE ancestor; in that case the child loads its own DG independently. */
+	/** The parent-seeded DG slice. `undefined` when the parent holds no graph of its own; the child then loads one independently. */
 	readonly documentGraph?: DocumentGraph;
+	/** The parent activity's already-resolved thumbnail URLs, carried over since the seeded documents are not re-fetched. */
+	readonly thumbnails?: Record<string, string>;
 }
 
 interface ParentSeedContext {
 	readonly changes: Changelog.Change[];
 	readonly parentDocumentGraph: DocumentGraph | undefined;
-	readonly parentRootDocRef: string | undefined;
+	readonly parentThumbnails: Record<string, string> | undefined;
 	readonly effectiveTargetDocRef: string;
 	readonly targetDocumentModel: string;
-	readonly rewriteLinkRef: (linkRef: Relationship.LinkRef) => Relationship.LinkRef;
+	/** Parent document named by a {@link ParentLinkDescriptor}; the only clue a child opened to *create* has. */
+	readonly declaredParentInstance: string | undefined;
 }
 
 export interface ResolveSeedFromParentOptions {
@@ -59,19 +41,17 @@ export interface ResolveSeedFromParentOptions {
 	readonly activityId: string;
 	/** The child's document reference. If omitted, read from `descriptor.instance`. */
 	readonly targetDocRef?: string;
-	/** The CDM document model name. When provided, a document graph slice is built. */
+	/** The CDM document model name, when the child has one: it selects the scope source and adds the technical root document. */
 	readonly cdmName?: string;
 	/**
-	 * When navigating an existing link (duplicate entries), the specific link to isolate.
-	 * Sibling links sharing the same relationship model are excluded from the subgraph.
-	 * Omitted for new/drafting links.
+	 * When navigating an existing link (duplicate entries), the specific link to isolate: at the first hop
+	 * its siblings of the same relationship model are left out. Omitted for new/drafting links.
 	 */
 	readonly duplicateLinkId?: string;
 }
 
 /**
- * Resolves the common parent seed state: changelog changes and the context needed to build
- * the document graph. Shared by {@link resolveSeedFromParent}.
+ * Resolves the parent seed state: the changelog changes, plus the context needed to build the document graph.
  * @internal
  */
 function* resolveParentSeedContext(
@@ -92,68 +72,32 @@ function* resolveParentSeedContext(
 		return undefined;
 	}
 
-	const parentRootDocRef = parentResult.rootDocRef;
+	const markInherited = (change: Changelog.Change): Changelog.Change => {
+		const inheritedChange: Changelog.Change & { inherited: boolean } = { ...change, inherited: true };
 
-	const rewriteLinkRef = (linkRef: Relationship.LinkRef): Relationship.LinkRef => {
-		if (!parentRootDocRef) {
-			return linkRef;
-		}
-
-		const needsRewrite = linkRef.linkDescriptor.entities.some((e) => e.docRef === parentRootDocRef);
-
-		if (!needsRewrite) {
-			return linkRef;
-		}
-
-		return {
-			...linkRef,
-			linkDescriptor: {
-				...linkRef.linkDescriptor,
-				entities: linkRef.linkDescriptor.entities.map((e) =>
-					e.docRef === parentRootDocRef ? { ...e, docRef: DocumentGraph.ROOT_DOC_REF } : e
-				)
-			}
-		};
-	};
-
-	const rewriteChange = (change: Changelog.Change): Changelog.Change => {
-		if (
-			Changelog.LinkAdded.isInstance(change) ||
-			Changelog.LinkDeleted.isInstance(change) ||
-			Changelog.LinkDocChanged.isInstance(change)
-		) {
-			const rewritten: Changelog.LinkAdded | Changelog.LinkDeleted | Changelog.LinkDocChanged = {
-				...change,
-				linkRef: rewriteLinkRef(change.linkRef),
-				inherited: true
-			};
-
-			return rewritten;
-		}
-
-		const rewrittenOther: Changelog.Change & { inherited: boolean } = { ...change, inherited: true };
-
-		return rewrittenOther;
+		return inheritedChange;
 	};
 
 	const changes: Changelog.Change[] = parentResult.changelog.changes
 		.filter((c) => !Changelog.CdmRootComputed.isInstance(c))
-		.map(rewriteChange);
+		.map(markInherited);
 
 	return {
 		changes,
 		parentDocumentGraph: parentResult.documentGraph,
-		parentRootDocRef,
+		parentThumbnails: parentResult.thumbnails,
 		effectiveTargetDocRef,
 		targetDocumentModel,
-		rewriteLinkRef
+		declaredParentInstance: ParentLinkDescriptor.isAssignableFrom(activityDescriptor)
+			? activityDescriptor.parentInstance
+			: undefined
 	};
 }
 
 /**
  * Resolves the seed data (changelog changes + document graph slice) for a child activity
- * from the nearest RE ancestor. For CDM child activities the returned document graph is a
- * BFS-limited subgraph rooted at the child's docRef, excluding the parent's broader graph.
+ * from the nearest RE ancestor. The returned document graph is the slice the child's own model declares,
+ * walked outward from its docRef — never the parent's broader graph.
  */
 export function* resolveSeedFromParent(options: ResolveSeedFromParentOptions): SagaGenerator<ChildData | undefined> {
 	const { activityId, targetDocRef, cdmName, duplicateLinkId } = options;
@@ -163,89 +107,30 @@ export function* resolveSeedFromParent(options: ResolveSeedFromParentOptions): S
 		return undefined;
 	}
 
-	const { changes, parentDocumentGraph, parentRootDocRef, effectiveTargetDocRef, targetDocumentModel, rewriteLinkRef } =
-		context;
+	const {
+		changes,
+		parentDocumentGraph,
+		parentThumbnails,
+		effectiveTargetDocRef,
+		targetDocumentModel,
+		declaredParentInstance
+	} = context;
 
 	if (!parentDocumentGraph) {
 		return { changes, documentGraph: undefined };
 	}
 
-	// BFS outward from the child docRef, collecting documents and links that belong to the
-	// child's subtree. Links that anchor on the parent's root are included (they carry the
-	// child's parent-context relationship) but their far side is not traversed — otherwise the
-	// entire parent graph would leak into the child.
-	const reachableDocRefs = new Set<string>();
-	const reachableLinkIds = new Set<string>();
-	const queue: string[] = [effectiveTargetDocRef];
+	// The slice follows what the child's model declares, instead of sweeping the parent's graph.
+	const scope = yield* resolveSeedScope(activityId, cdmName);
+	const selection = collectSeedSelection(parentDocumentGraph, effectiveTargetDocRef, scope, duplicateLinkId);
 
-	while (queue.length > 0) {
-		const current = queue.shift();
+	const reachableDocRefs = new Set(selection.docRefs);
+	const reachableLinkIds = selection.linkIds;
 
-		if (!current || reachableDocRefs.has(current)) {
-			continue;
-		}
-
-		reachableDocRefs.add(current);
-		const linkIds = parentDocumentGraph.links.linkIdsByDocId[current];
-
-		if (!linkIds) {
-			continue;
-		}
-
-		// When a specific link was selected (e.g., from a duplicate entry row click),
-		// resolve the relationship model of that link so we can exclude its sibling
-		// duplicates from the root doc's reachable set.
-		let selectedLinkRelationshipModel: string | undefined;
-
-		if (duplicateLinkId && current === effectiveTargetDocRef) {
-			const selectedLink = parentDocumentGraph.links.byId[duplicateLinkId];
-
-			if (selectedLink) {
-				selectedLinkRelationshipModel = selectedLink.linkRef.linkDescriptor.relationshipModel;
-			}
-		}
-
-		for (const linkId of linkIds) {
-			if (reachableLinkIds.has(linkId)) {
-				continue;
-			}
-
-			const link = parentDocumentGraph.links.byId[linkId];
-
-			if (!link) {
-				continue;
-			}
-
-			// If a selected link exists and this link shares the same relationship
-			// model but is NOT the selected one, skip it — it's a duplicate sibling.
-			if (
-				selectedLinkRelationshipModel !== undefined &&
-				link.linkRef.linkDescriptor.relationshipModel === selectedLinkRelationshipModel &&
-				linkId !== duplicateLinkId
-			) {
-				continue;
-			}
-
-			reachableLinkIds.add(linkId);
-
-			if (link.linkDocRef) {
-				reachableDocRefs.add(link.linkDocRef);
-			}
-
-			const touchesParentRoot = parentRootDocRef
-				? link.linkRef.linkDescriptor.entities.some((e) => e.docRef === parentRootDocRef)
-				: false;
-
-			if (touchesParentRoot) {
-				continue;
-			}
-
-			for (const entity of link.linkRef.linkDescriptor.entities) {
-				if (entity.docRef && !reachableDocRefs.has(entity.docRef)) {
-					queue.push(entity.docRef);
-				}
-			}
-		}
+	// A child opened to *create* has no link in the parent's graph for the walk to find;
+	// only the descriptor names its parent document.
+	if (declaredParentInstance) {
+		reachableDocRefs.add(declaredParentInstance);
 	}
 
 	const byDocRef: Record<string, DocumentGraph.Document> = cdmName
@@ -279,20 +164,10 @@ export function* resolveSeedFromParent(options: ResolveSeedFromParentOptions): S
 	const linksById: Record<string, DocumentGraph.Link> = {};
 	const linkIdsByDocId: Record<string, string[]> = {};
 
-	for (const linkId of reachableLinkIds) {
-		const parentLink = parentDocumentGraph.links.byId[linkId];
+	const indexLink = (linkId: string, link: DocumentGraph.Link): void => {
+		linksById[linkId] = link;
 
-		if (!parentLink) {
-			continue;
-		}
-
-		const rewritten: DocumentGraph.Link = {
-			...parentLink,
-			linkRef: rewriteLinkRef(parentLink.linkRef)
-		};
-		linksById[linkId] = rewritten;
-
-		for (const entity of rewritten.linkRef.linkDescriptor.entities) {
+		for (const entity of link.linkRef.linkDescriptor.entities) {
 			if (!entity.docRef) {
 				continue;
 			}
@@ -300,6 +175,22 @@ export function* resolveSeedFromParent(options: ResolveSeedFromParentOptions): S
 			const bucket = linkIdsByDocId[entity.docRef] ?? [];
 			bucket.push(linkId);
 			linkIdsByDocId[entity.docRef] = bucket;
+		}
+	};
+
+	for (const linkId of reachableLinkIds) {
+		const parentLink = parentDocumentGraph.links.byId[linkId];
+
+		if (parentLink) {
+			indexLink(linkId, parentLink);
+		}
+	}
+
+	// The seed replaces the graph `initDataHolders` built, so the link it synthesized — recorded only in the
+	// child's changelog — has to be put back, or the composed document has no repetition for the parent's data.
+	for (const change of (yield* select(ChangelogSelectors.changelog(activityId)))?.changes ?? []) {
+		if (Changelog.LinkAdded.isInstance(change) && change.inherited && !linksById[change.linkId]) {
+			indexLink(change.linkId, { linkRef: change.linkRef });
 		}
 	}
 
@@ -309,5 +200,23 @@ export function* resolveSeedFromParent(options: ResolveSeedFromParentOptions): S
 		changelogIndex: changes.length
 	};
 
-	return { changes, documentGraph };
+	return { changes, documentGraph, thumbnails: parentThumbnails };
+}
+
+/** The child's declaration of what it needs — its Composed Document Model, or its UI models when it has none. */
+function* resolveSeedScope(activityId: string, cdmName: string | undefined): SagaGenerator<SeedScopeHop[]> {
+	if (cdmName) {
+		const cdmModel = yield* select(ClientModelSelectors.modelByName(cdmName, Model.isDocumentModel));
+
+		return cdmModel ? seedScopeFromCdm(cdmModel.content.modelRoot) : [];
+	}
+
+	const uiModels = yield* select(REModelSelectors.uiModels(activityId));
+
+	return yield* select((state) =>
+		seedScopeFromUiModels(
+			uiModels.map(({ content }) => content),
+			(name) => ClientModelSelectors.modelByName(name, isRelationshipModel)(state)
+		)
+	);
 }

@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { runSaga } from "redux-saga";
 import { vi, test, expect, describe, afterEach } from "vitest";
@@ -38,7 +10,7 @@ import { NEW_INSTANCE_IDENTIFIER, ModelSelectors as ClientModelSelectors } from 
 import type { FormModel } from "@com.mgmtp.a12.formengine/formengine-core";
 import type { DocumentModel } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
-import { DocumentGraph } from "../../../../store/index.js";
+import { ChangelogSelectors, DocumentGraph } from "../../../../store/index.js";
 
 import { loadDocumentGraph } from "./document.js";
 
@@ -52,6 +24,13 @@ const ENTITY_DOCUMENT_MODEL_NAME = "LegalEntity-document";
 const ENTITY_FORM_MODEL_NAME = "LegalEntityForm";
 const ENTITY_FIELD_NAME = "registerNumber";
 const ENTITY_INITIAL_VALUE = "12345";
+const PARENT_THUMBNAILS = { "attachment-1": "https://example.test/attachment-1" };
+
+const EMPTY_PARENT_DOCUMENT_GRAPH: DocumentGraph = {
+	documents: { byDocRef: {} },
+	links: { byId: {}, linkIdsByDocId: {} },
+	changelogIndex: 0
+};
 
 function fakeDocumentAndValidationModel(
 	modelId: string,
@@ -152,6 +131,15 @@ function loadedDocument(entry: DocumentGraph.Document | undefined): object {
 	return entry?.loadingState === "loaded" ? entry.document : {};
 }
 
+function mockParentContext(thumbnails: Record<string, string> | undefined): void {
+	vi.spyOn(ChangelogSelectors, "parentActivityContext").mockReturnValue(() => ({
+		changelog: { changes: [], checkpoints: [] },
+		rootDocRef: "RootModel/1",
+		documentGraph: EMPTY_PARENT_DOCUMENT_GRAPH,
+		thumbnails
+	}));
+}
+
 function run(state: object) {
 	const defaultDataHolder = {
 		descriptor: { instance: DOC_REF, model: CDM_NAME }
@@ -221,5 +209,31 @@ describe("com.mgmtp.a12.relationshipengine-core.client.dataProvider.load.documen
 		const graph = result.updates[1].data as DocumentGraph;
 
 		expect(loadedDocument(graph.documents.byDocRef[DOC_REF])).toStrictEqual({});
+	});
+});
+
+describe("com.mgmtp.a12.relationshipengine-core.client.dataProvider.load.document — CDM seeded branch", () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	test("carries the parent's resolved thumbnails into the seeded load result", async () => {
+		vi.spyOn(ClientModelSelectors, "modelDescriptorsByActivityId").mockReturnValue(() => [
+			{ modelType: "form", name: FORM_MODEL_NAME }
+		]);
+		mockParentContext(PARENT_THUMBNAILS);
+
+		const result = await run(buildState());
+
+		expect(result.thumbnails).toEqual(PARENT_THUMBNAILS);
+	});
+
+	test("falls back to {} when the parent has no resolved thumbnails", async () => {
+		vi.spyOn(ClientModelSelectors, "modelDescriptorsByActivityId").mockReturnValue(() => [
+			{ modelType: "form", name: FORM_MODEL_NAME }
+		]);
+		mockParentContext(undefined);
+
+		const result = await run(buildState());
+
+		expect(result.thumbnails).toStrictEqual({});
 	});
 });

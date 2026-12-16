@@ -1,0 +1,134 @@
+{
+	"header": {
+		"id": "TeamMemberCDM-form-binding-detached-repeat-r-teamMember_RuM",
+		"modelType": "relationship-ui",
+		"modelVersion": "2.2.0",
+		"labels": [
+			{
+				"locale": "en",
+				"text": "Teams"
+			},
+			{
+				"locale": "de",
+				"text": "Teams"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "selectedItems",
+				"modelType": "overview",
+				"reference": "TeamMemberLinks-overview-tableList"
+			},
+			{
+				"purpose": "availableItemsInEditModal",
+				"modelType": "overview",
+				"reference": "Team_AvailableItemsOverview--TeamMember"
+			},
+			{
+				"purpose": "selectedItemsInEditModal",
+				"modelType": "overview",
+				"reference": "TeamMemberLinks-overview-edit"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		]
+	},
+	"content": {
+		"relationshipName": "TeamMember",
+		"targetRole": "team",
+		"component": {
+			"componentType": "TableList",
+			"selectedItemsOverviewModel": "TeamMemberLinks-overview-tableList",
+			"editConfiguration": {
+				"availableItemsOverviewModel": "Team_AvailableItemsOverview--TeamMember",
+				"selectedItemsOverviewModel": "TeamMemberLinks-overview-edit"
+			},
+			"buttons": [
+				{
+					"event": "event_open_edit_modal",
+					"label": [
+						{
+							"locale": "en",
+							"text": "Edit Team"
+						},
+						{
+							"locale": "de",
+							"text": "Team bearbeiten"
+						}
+					]
+				},
+				{
+					"event": "event_add_document",
+					"label": [
+						{
+							"locale": "en",
+							"text": "Add Team"
+						},
+						{
+							"locale": "de",
+							"text": "Team hinzufügen"
+						}
+					]
+				},
+				{
+					"event": "event_cancel_edit_modal",
+					"label": [
+						{
+							"locale": "en",
+							"text": "Cancel"
+						},
+						{
+							"locale": "de",
+							"text": "Abbrechen"
+						}
+					],
+					"destructive": true,
+					"confirmation": {
+						"title": [
+							{
+								"locale": "en",
+								"text": "Cancel Team Change"
+							},
+							{
+								"locale": "de",
+								"text": "Änderung des Teams abbrechen"
+							}
+						],
+						"message": [
+							{
+								"locale": "en",
+								"text": "Canceling will revert changes done in the dialog. Are you sure?"
+							},
+							{
+								"locale": "de",
+								"text": "Beim Abbrechen werden die Änderungen im Dialog verworfen. Sind Sie sicher?"
+							}
+						]
+					}
+				},
+				{
+					"event": "event_submit_edit_modal",
+					"label": [
+						{
+							"locale": "en",
+							"text": "OK"
+						},
+						{
+							"locale": "de",
+							"text": "OK"
+						}
+					],
+					"primary": true
+				}
+			]
+		},
+		"labelHidden": true,
+		"modificationConfiguration": {
+			"extendParentActivityDescriptor": true
+		}
+	}
+}

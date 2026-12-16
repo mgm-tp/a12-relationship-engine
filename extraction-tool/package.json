@@ -1,10 +1,10 @@
 {
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-binding-extraction",
-	"version": "3.1.1-SNAPSHOT",
+	"version": "3.2.0",
 	"type": "module",
 	"description": "Relationship Binding Extraction Tool",
 	"author": "mgm technology partners",
-	"license": "UNLICENSED",
+	"license": "(EUPL-1.2 OR LicenseRef-commercial)",
 	"scripts": {
 		"clean": "rimraf lib/**",
 		"copy-models": "node --experimental-strip-types tools/copy-models.ts",

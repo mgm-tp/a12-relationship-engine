@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import React from "react";
 import { useSelector, useDispatch } from "react-redux";
@@ -65,6 +37,8 @@ export interface UseDropDownSelectionDataResult {
 	availableItemsFullCount: number;
 	isLoading: boolean;
 	searchText: string | undefined;
+	/** Whether unloaded entries remain for "Load More". */
+	hasMoreItems: boolean;
 	onSearch: (text?: string) => void;
 	onLoadMore: () => void;
 	onSelect: (item: DropDownItem | undefined) => void;
@@ -133,6 +107,9 @@ export function useDropDownSelectionData(config: UseDropDownSelectionDataConfig)
 		DropdownSelectors.meta(activityId, sourceDocRef, relationshipName, targetRole)
 	);
 
+	const pageSize = queryModel?.queryModel.content.paging.pageSize ?? 0;
+	const moreItemsAvailable = hasMoreItems(pageNumber, pageSize, availableItemsFullCount);
+
 	// Changelog-aware selection
 	const effectiveTargetDocRef = useSelector(
 		ChangelogSelectors.selectedTarget(activityId, sourceDocRef, relationshipName, targetRole, selectedItem?.docRef)
@@ -145,9 +122,15 @@ export function useDropDownSelectionData(config: UseDropDownSelectionDataConfig)
 	// --- Event dispatchers (no business logic — handled by middlewares) ---
 
 	// Available items are lazy-loaded — the data provider fetches them only on `onSearch`, not at init.
-
+	const loadedCount = rawAvailableItems.length;
 	const onSearch = React.useCallback(
 		(text?: string) => {
+			// Opening re-emits the current text. Skip it when the data holder already holds that
+			// result, so the loaded pages survive a reopen; the holder is fresh after a reselect.
+			if (searchText !== undefined && text === searchText && loadedCount > 0) {
+				return;
+			}
+
 			dispatch(
 				RelationshipEngineActions.Events.loadDropdownData({
 					activityId,
@@ -157,19 +140,22 @@ export function useDropDownSelectionData(config: UseDropDownSelectionDataConfig)
 				})
 			);
 		},
-		[activityId, instanceId, dispatch]
+		[activityId, instanceId, searchText, loadedCount, dispatch]
 	);
 
+	// Guarded so a click while the previous page is still in flight cannot skip a page.
 	const onLoadMore = React.useCallback(() => {
-		dispatch(
-			RelationshipEngineActions.Events.loadDropdownData({
-				activityId,
-				instanceId,
-				searchText,
-				pageNumber: (pageNumber ?? 0) + 1
-			})
-		);
-	}, [activityId, instanceId, searchText, pageNumber, dispatch]);
+		if (moreItemsAvailable && !isLoading) {
+			dispatch(
+				RelationshipEngineActions.Events.loadDropdownData({
+					activityId,
+					instanceId,
+					searchText,
+					pageNumber: (pageNumber ?? 0) + 1
+				})
+			);
+		}
+	}, [activityId, instanceId, searchText, pageNumber, moreItemsAvailable, isLoading, dispatch]);
 
 	const onSelect = React.useCallback(
 		(item: DropDownItem | undefined) => {
@@ -213,6 +199,7 @@ export function useDropDownSelectionData(config: UseDropDownSelectionDataConfig)
 		availableItemsFullCount,
 		isLoading,
 		searchText,
+		hasMoreItems: moreItemsAvailable,
 		onSearch,
 		onLoadMore,
 		onSelect,
@@ -220,4 +207,17 @@ export function useDropDownSelectionData(config: UseDropDownSelectionDataConfig)
 		hasLinkForm,
 		onEditLinkDocument
 	};
+}
+
+/**
+ * Whether unloaded entries remain after the given page, derived from the page size declared by the
+ * available-items query model and the total count reported by the server.
+ *
+ * @param pageNumber - zero-based number of the page loaded last
+ * @param pageSize - entries per page
+ * @param availableItemsFullCount - total number of entries
+ * @internal
+ */
+export function hasMoreItems(pageNumber: number, pageSize: number, availableItemsFullCount: number): boolean {
+	return pageSize > 0 && (pageNumber + 1) * pageSize < availableItemsFullCount;
 }

@@ -1,0 +1,90 @@
+{
+	"header": {
+		"id": "ProductBundle",
+		"modelType": "relationship",
+		"modelVersion": "4.0.0",
+		"locales": [
+			{
+				"code": "en"
+			}
+		],
+		"labels": [
+			{
+				"locale": "en",
+				"text": "ProductBundle"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "Product",
+				"reference": "Product-document"
+			},
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "Bundle",
+				"reference": "Bundle-document"
+			},
+			{
+				"purpose": "Link Document model",
+				"modelType": "document",
+				"alias": "Link Model",
+				"reference": "ProductBundle_AdditionalFieldsModel"
+			}
+		]
+	},
+	"content": {
+		"duplicatesAllowed": true,
+		"linkDocumentModel": "ProductBundle_AdditionalFieldsModel",
+		"labels": [
+			{
+				"locale": "en",
+				"text": "ProductBundle"
+			}
+		],
+		"entityCharacteristics": [
+			{
+				"role": "Product",
+				"documentModel": "Product-document",
+				"ordered": false,
+				"labels": [
+					{
+						"locale": "en",
+						"text": "consists of"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": true,
+						"upperLimit": null
+					}
+				}
+			},
+			{
+				"role": "Bundle",
+				"documentModel": "Bundle-document",
+				"ordered": false,
+				"labels": [
+					{
+						"locale": "en",
+						"text": "is part of"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": true,
+						"upperLimit": null
+					}
+				}
+			}
+		]
+	}
+}

@@ -1,39 +1,12 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { expectSaga } from "redux-saga-test-plan";
 import { vi, expect } from "vitest";
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
+import { ModelSelectors as ClientModelSelectors } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
 import {
@@ -131,6 +104,9 @@ export async function resolveSeedForReopenedChild(
 		}
 	};
 
+	// The seed follows the child's model, so the test declares the hop: back along CategoryCategory.
+	vi.spyOn(ClientModelSelectors, "modelByName").mockReturnValue(() => CHILD_CDM_STUB);
+
 	return (
 		await expectSaga(resolveSeedFromParent, {
 			activityId: reopenedActivity.id,
@@ -172,3 +148,30 @@ export function orphanedDocRefs(documentGraph: DocumentGraph): string[] {
 export function expectNoOrphans(documentGraph: DocumentGraph): void {
 	expect(orphanedDocRefs(documentGraph)).toEqual([]);
 }
+
+const CHILD_CDM_STUB = {
+	header: { id: CATEGORY_DOCUMENT_MODEL, modelType: "document" },
+	content: {
+		modelRoot: {
+			type: "Group",
+			id: "root",
+			name: "root",
+			repeatability: 1,
+			elements: [
+				{
+					type: "Group",
+					id: "group_CategoryCategory",
+					name: "CategoryCategory",
+					repeatability: 1,
+					annotations: [
+						{ name: "cdm.relationship", value: "CategoryCategory" },
+						{ name: "cdm.sourceRole", value: CHILD_ROLE },
+						{ name: "cdm.targetRole", value: PARENT_ROLE },
+						{ name: "cdm.targetDocumentModel", value: CATEGORY_DOCUMENT_MODEL }
+					],
+					elements: []
+				}
+			]
+		}
+	}
+} as never;

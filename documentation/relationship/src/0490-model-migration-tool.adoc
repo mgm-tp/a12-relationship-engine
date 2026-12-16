@@ -1,0 +1,57 @@
+////
+SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+Copyright (c) 2012-2026 mgm technology partners GmbH
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
+////
+[[model-migration-tool]]
+= Model Migration Tool
+
+To migrate Relationship UI Model files, first install or update the migration tool with
+
+[source, bash]
+----
+npm install -g @com.mgmtp.a12.relationshipengine/relationshipengine-model-migration
+----
+
+Then run the following command to perform the migration
+
+[source, bash]
+----
+relationship-ui-model-migration <path to relationship ui model file or directory> --backup
+----
+
+*Note*
+
+- Migrating is optional: the engine accepts Relationship UI Models from 2.0.0 on. To open a model
+  in SME, migrate it with this tool or with the migration feature of SME.
+- The tool migrates Relationship UI Models from version 2.0.0 on. Relationship UI Models are new
+  in 2026.06, so there is no model of the 2025.06 release line to migrate.
+- If the path is a directory, the tool searches it recursively for Relationship UI Model files.
+- If the model files are not under version control, use `--backup` (alias `-b`) to create backups.
+- Use `--help` (alias `-h`) to show all available options.
+
+== Model migrations
+
+This section documents what the tool changes in a Relationship UI Model when migrating to a given
+model version, so the resulting diff can be mapped to the documented intent.
+
+[[model-migration-2.2.0]]
+=== 2.2.0
+
+*Raise the model version only.* The tool changes nothing else in the model. Version 2.2.0 adds the
+optional `content.labelHidden`, which a migrated model does not set.
+
+[[model-migration-2.1.0]]
+=== 2.1.0
+
+*Drop button icons without a name.* The schema now requires `name` on a button `icon`. The 2.0.0
+schema accepted an icon without it, which rendered no icon. The tool removes such an `icon`; the
+button keeps all its other properties.
+
+[source,json]
+----
+// before
+{ "event": "open", "primary": true, "icon": { "theme": "outlined" } }
+// after
+{ "event": "open", "primary": true }
+----

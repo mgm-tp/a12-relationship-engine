@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { rmSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -223,6 +195,31 @@ describe("copy-models", function testCopyModels() {
 		writeVersionedFile(stepsDir, MATCHING_VERSION, "model.ts", "actual-schema");
 		writeReexportShim(stepsDir, INTERMEDIATE_VERSION, MATCHING_VERSION, "model.ts");
 		writeReexportShim(stepsDir, HIGHEST_MATCHING_VERSION, INTERMEDIATE_VERSION, "model.ts");
+
+		copyModels(createOverviewConfig("@scope/upstream-package"), {
+			toolDir,
+			formatCopiedFiles: false,
+			log: function noop() {}
+		});
+
+		expect(readFileSync(join(toolDir, "src", "models", "copied-model.ts"), "utf8")).toBe("actual-schema");
+	});
+
+	it("follows a re-export shim that starts with a line-comment license header", function testLineCommentHeaderShim() {
+		const toolDir = createToolDir();
+		const packageDir = createPackageDir(toolDir, "@scope/upstream-package");
+		const stepsDir = join(packageDir, "steps");
+		const shimDir = join(stepsDir, `version-${HIGHEST_MATCHING_VERSION}`);
+
+		writeVersionedFile(stepsDir, MATCHING_VERSION, "model.ts", "actual-schema");
+		mkdirSync(shimDir, { recursive: true });
+		writeFileSync(
+			join(shimDir, "model.ts"),
+			"// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial\n" +
+				"// Copyright (c) 2012-2026 mgm technology partners GmbH\n" +
+				"// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com\n\n" +
+				`export * from "../version-${MATCHING_VERSION}/model.js";\n`
+		);
 
 		copyModels(createOverviewConfig("@scope/upstream-package"), {
 			toolDir,

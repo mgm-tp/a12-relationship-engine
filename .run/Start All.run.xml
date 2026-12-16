@@ -1,8 +1,7 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Start All" type="CompoundRunConfigurationType">
-    <toRun name="Server" type="GradleRunConfiguration" />
-    <toRun name="Start - Showcase" type="js.build_tools.npm" />
-    <toRun name="Start - Typescript" type="js.build_tools.npm" />
+    <toRun name="Start Server" type="GradleRunConfiguration" />
+    <toRun name="Start Client" type="js.build_tools.npm" />
     <method v="2" />
   </configuration>
 </component>

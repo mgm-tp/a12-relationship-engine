@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import * as React from "react";
 
@@ -41,14 +13,7 @@ import {
 	defaultLocalizerFactory
 } from "@com.mgmtp.a12.utils/utils-localization";
 import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
-import {
-	flatTheme,
-	compactTheme,
-	defaultTheme,
-	type Container,
-	flatCompactTheme,
-	type DefaultThemeType
-} from "@com.mgmtp.a12.widgets/widgets-core";
+import { getBaseTheme, type Container, type BaseThemeConfig } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import { SHOWCASE_RESOURCES } from "./config/resources.js";
 
@@ -60,11 +25,9 @@ const LOCALES: Locale[] = [
 
 const EN_LOCALE = "en_US";
 
-export const THEMES: { [key: string]: DefaultThemeType } = {
-	Default: defaultTheme,
-	Compact: compactTheme,
-	Flat: flatTheme,
-	"Flat Compact": flatCompactTheme
+export const THEMES: { [key: string]: BaseThemeConfig } = {
+	Base: getBaseTheme(),
+	"Base Flat": getBaseTheme({ spacing: { base: 16 } })
 };
 
 export const LOCALE_KEY = "locale";
@@ -84,7 +47,7 @@ namespace ShowcaseContext {
 const ShowcaseContext = createContext<ShowcaseContext.Type>({
 	locales: [],
 	setLocale: () => {},
-	theme: "Default",
+	theme: "Base",
 	setTheme: () => {},
 	enableDnd: true,
 	setEnableDnd: () => {}

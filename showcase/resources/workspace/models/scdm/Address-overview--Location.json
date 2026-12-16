@@ -1,0 +1,279 @@
+{
+	"header": {
+		"id": "Address-overview--Location",
+		"modelType": "overview",
+		"modelVersion": "39.2.0",
+		"locales": [
+			{
+				"code": "de"
+			},
+			{
+				"code": "en"
+			}
+		],
+		"labels": [
+			{
+				"locale": "de",
+				"text": "Adresse Übersicht"
+			},
+			{
+				"locale": "en",
+				"text": "Available addresses"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "query-model-for-overview",
+				"modelType": "query",
+				"alias": "QM",
+				"reference": "Address-overview--Location-query"
+			}
+		]
+	},
+	"content": {
+		"configuration": {
+			"enableFilter": true,
+			"showFullTextSearch": true,
+			"pagingSize": 10,
+			"newFilterConfiguration": {
+				"filterSelector": {
+					"viewMode": "overlay",
+					"initialVisibility": "hide",
+					"searchBar": {
+						"enabled": false
+					},
+					"showSetFiltersOnly": {
+						"enabled": true,
+						"value": false
+					},
+					"trigger": {
+						"enabled": true,
+						"value": {
+							"labelHidden": true,
+							"icon": {
+								"name": "filter_alt",
+								"theme": "filled"
+							}
+						}
+					}
+				},
+				"joinOperator": {
+					"enabled": true,
+					"value": "and"
+				},
+				"invert": {
+					"enabled": false
+				},
+				"filterGroups": [
+					{
+						"id": "address",
+						"name": "address",
+						"label": [
+							{
+								"locale": "de",
+								"text": "Adresse"
+							},
+							{
+								"locale": "en",
+								"text": "Address"
+							}
+						],
+						"filterItems": [
+							{
+								"id": "city",
+								"label": [
+									{
+										"text": "Stadt",
+										"locale": "de"
+									},
+									{
+										"text": "City",
+										"locale": "en"
+									}
+								],
+								"preferFilterBar": true,
+								"type": "string",
+								"options": {
+									"fieldId": "field_90cd2",
+									"invert": {
+										"enabled": true,
+										"value": false
+									},
+									"empty": {
+										"enabled": true,
+										"value": false
+									},
+									"caseSensitive": {
+										"enabled": true,
+										"value": false
+									},
+									"exactMatch": {
+										"enabled": true,
+										"value": false
+									}
+								}
+							},
+							{
+								"id": "country",
+								"label": [
+									{
+										"text": "Land",
+										"locale": "de"
+									},
+									{
+										"text": "Country",
+										"locale": "en"
+									}
+								],
+								"preferFilterBar": true,
+								"type": "string",
+								"options": {
+									"fieldId": "field_dbbc9",
+									"invert": {
+										"enabled": true,
+										"value": false
+									},
+									"empty": {
+										"enabled": true,
+										"value": false
+									},
+									"caseSensitive": {
+										"enabled": true,
+										"value": false
+									},
+									"exactMatch": {
+										"enabled": true,
+										"value": false
+									}
+								}
+							},
+							{
+								"id": "filter-item-2bef8",
+								"icon": {
+									"name": "location_city",
+									"theme": "filled"
+								},
+								"type": "query",
+								"options": {
+									"operator": {
+										"operator": "exact_match",
+										"field": "/address/country",
+										"value": "Germany"
+									},
+									"enabled": {
+										"enabled": true,
+										"value": false
+									}
+								},
+								"description": [
+									{
+										"locale": "en",
+										"text": "Only German"
+									}
+								]
+							}
+						]
+					}
+				]
+			},
+			"initialSorting": [
+				{
+					"idref": "column-dfc07"
+				},
+				{
+					"idref": "column-e9f21"
+				}
+			]
+		},
+		"rowActionGroup": {
+			"actions": [
+				{
+					"event": "event_add_link",
+					"icon": {
+						"name": "add"
+					},
+					"destructive": false,
+					"primary": false
+				}
+			]
+		},
+		"columns": [
+			{
+				"id": "column-86955",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_2fc9a",
+				"sortable": false
+			},
+			{
+				"id": "column-c9cb6",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_e9abb",
+				"sortable": false
+			},
+			{
+				"id": "column-e9f21",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_90cd2",
+				"sortable": true,
+				"preferredSorting": "DESC"
+			},
+			{
+				"id": "column-dfc07",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_dbbc9",
+				"sortable": true,
+				"preferredSorting": "ASC"
+			},
+			{
+				"id": "column-69328",
+				"label": [
+					{
+						"locale": "de",
+						"text": "Aussicht"
+					},
+					{
+						"locale": "en",
+						"text": "View"
+					}
+				],
+				"icon": {
+					"name": "image"
+				},
+				"width": 1,
+				"styles": {},
+				"elementRef": "group_ecbda",
+				"sortable": false,
+				"attachmentDisplayMode": "preview"
+			}
+		],
+		"subHeaderBox": {
+			"leftSlot": [],
+			"rightSlot": [
+				{
+					"type": "search"
+				},
+				{
+					"type": "filter"
+				}
+			]
+		},
+		"footerBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"rowActivation": {
+			"type": "event",
+			"event": "event_add_link"
+		}
+	}
+}

@@ -1,0 +1,57 @@
+{
+	"header": {
+		"id": "Brand_Product_SingleSelection_SelectedItemsOverview",
+		"modelType": "overview",
+		"modelVersion": "39.2.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"labels": [],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "document-model-for-overview",
+				"modelType": "document",
+				"alias": "DM",
+				"reference": "ProductBrand_Brand____generated"
+			}
+		]
+	},
+	"content": {
+		"columns": [
+			{
+				"id": "column-d92a5",
+				"name": "BrandNameExpression",
+				"expression": "kontext(target) { kontext(Properties) { [name] } }",
+				"width": 1,
+				"styles": {}
+			}
+		],
+		"rowActionGroup": {
+			"actions": []
+		},
+		"subHeaderBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"footerBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"configuration": {
+			"enableFilter": false,
+			"showFullTextSearch": false,
+			"pagingSize": 10
+		}
+	}
+}

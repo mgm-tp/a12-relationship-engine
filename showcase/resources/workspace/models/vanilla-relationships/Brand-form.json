@@ -1,0 +1,355 @@
+{
+	"header": {
+		"id": "Brand-form",
+		"modelType": "form",
+		"modelVersion": "39.3.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"labels": [
+			{
+				"locale": "en",
+				"text": "Brand"
+			},
+			{
+				"locale": "de",
+				"text": "Marke"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"alias": "Brand-document",
+				"modelType": "document",
+				"purpose": "data binding",
+				"reference": "Brand-document"
+			},
+			{
+				"purpose": "relationship-ui",
+				"modelType": "relationship-ui",
+				"reference": "Brand-form-binding-Relations_RuM"
+			},
+			{
+				"purpose": "relationship-ui",
+				"modelType": "relationship-ui",
+				"reference": "Brand-form-binding-Relations-section-8ec34_RuM"
+			}
+		]
+	},
+	"content": {
+		"subHeaderBox": {
+			"id": "subHeaderBox",
+			"majorButtons": {
+				"button": [
+					{
+						"type": "NAVIGATION",
+						"id": "button-52312",
+						"name": "btnDualPane",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "Product (Dual)"
+										},
+										{
+											"locale": "de",
+											"text": "Produkt (Dual)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen1",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "NAVIGATION",
+						"id": "button-d8e8c",
+						"name": "btnTableList",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "Product (List)"
+										},
+										{
+											"locale": "de",
+											"text": "Produkt (List)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen-3150e",
+						"scope": "ALWAYS"
+					}
+				]
+			}
+		},
+		"footerBox": {
+			"id": "footerBox1",
+			"minorButtons": {
+				"button": [
+					{
+						"type": "EVENT",
+						"id": "button-a0aed",
+						"name": "Save",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "Save"
+										},
+										{
+											"locale": "de",
+											"text": "Speichern"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"event": "CRUD::SAVE",
+						"validation": "full",
+						"scope": "HIDDEN_IN_READONLY_MODE",
+						"enablement": "DISABLED"
+					}
+				]
+			},
+			"majorButtons": {
+				"button": [
+					{
+						"type": "EVENT",
+						"id": "button-50ad0",
+						"name": "Cancel",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "Cancel"
+										},
+										{
+											"locale": "de",
+											"text": "Abbrechen"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY",
+							"destructive": true
+						},
+						"event": "event_cancel",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "EVENT",
+						"id": "button-dab0e",
+						"name": "Commit",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "Commit"
+										},
+										{
+											"locale": "de",
+											"text": "Speichern und Schließen"
+										}
+									]
+								}
+							},
+							"priority": "PRIMARY"
+						},
+						"event": "event_save",
+						"validation": "full",
+						"scope": "HIDDEN_IN_READONLY_MODE"
+					}
+				]
+			}
+		},
+		"screens": [
+			{
+				"id": "screen1",
+				"name": "dualPane",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "en",
+								"text": "Dual Pane"
+							},
+							{
+								"locale": "de",
+								"text": "Dual Pane"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-1ad37",
+						"name": "cg-1",
+						"layout": {
+							"lg": "7-5"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-f167b",
+								"name": "row-1",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-d161c",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F1"
+									}
+								]
+							},
+							{
+								"type": "Row",
+								"id": "row-93ca9",
+								"name": "row-2",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-3e439",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F2"
+									}
+								]
+							}
+						],
+						"verticalAlignment": "BOTTOM"
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-d67f5",
+						"name": "Relations1",
+						"reference": "Brand-form-binding-Relations_RuM"
+					}
+				]
+			},
+			{
+				"id": "screen-3150e",
+				"name": "tableList",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "en",
+								"text": "Table List"
+							},
+							{
+								"locale": "de",
+								"text": "Table List"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-fca0b",
+						"name": "cg-1",
+						"layout": {
+							"lg": "7-5"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-3675e",
+								"name": "row-1",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-f9aac",
+										"label": {
+											"type": "Multilingual",
+											"multilingualText": {
+												"text": [
+													{
+														"locale": "en",
+														"text": "Name"
+													}
+												]
+											}
+										},
+										"elementRef": "F1"
+									}
+								]
+							},
+							{
+								"type": "Row",
+								"id": "row-253a6",
+								"name": "row-2",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-1c155",
+										"label": {
+											"type": "Multilingual",
+											"multilingualText": {
+												"text": [
+													{
+														"locale": "en",
+														"text": "Tax Id"
+													}
+												]
+											}
+										},
+										"elementRef": "F2"
+									}
+								]
+							}
+						],
+						"verticalAlignment": "BOTTOM"
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-8ec34",
+						"name": "Relations2",
+						"reference": "Brand-form-binding-Relations-section-8ec34_RuM"
+					}
+				]
+			}
+		],
+		"fieldConfiguration": {},
+		"groupConfiguration": {},
+		"defaults": {}
+	}
+}

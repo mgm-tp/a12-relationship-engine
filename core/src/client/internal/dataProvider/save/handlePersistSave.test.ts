@@ -1,116 +1,36 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { expectSaga } from "redux-saga-test-plan";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
-import { ActivitySelectors, LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
-import type { DocumentJsonRpc2Request } from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { ActivityActions, ActivitySelectors, LocaleSelectors } from "@com.mgmtp.a12.client/client-core";
 import { Dispatcher } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
-import type { RelationshipServerError } from "../../../../store/internal/sagas/helpers/reportRelationshipServerErrors.js";
 import * as reportModule from "../../../../store/internal/sagas/helpers/reportRelationshipServerErrors.js";
 import * as toRelationshipServerErrorsModule from "../../../../store/internal/utils/toRelationshipServerErrors.js";
-import type { RequestSelectorMapNG as RERequestSelectorMap } from "../../requestSelectorMap.js";
 
 import * as documentResolversModule from "./documentResolvers.js";
 import * as finalizeSaveModule from "./finalizeSave.js";
 import { handlePersistSave } from "./handlePersistSave.js";
+import {
+	ACTIVITY_ID,
+	ADD_LINK_REQUEST,
+	buildParams,
+	DUC_ERROR,
+	LANGUAGE,
+	mockRejectedBatch,
+	REQUEST_SELECTOR_MAP,
+	SAVE_STATE
+} from "./handlePersistSave.test-helpers.js";
 import * as saveRequestBuildersModule from "./saveRequestBuilders.js";
-import type { SaveState } from "./types.js";
-
-const ACTIVITY_ID = "activity-1";
-const LANGUAGE = "en";
-
-const ADD_LINK_REQUEST: DocumentJsonRpc2Request.AddJsonRpc2Request = {
-	jsonrpc: "2.0",
-	id: "add-doc-1",
-	method: "ADD_DOCUMENT",
-	params: { document: {}, documentModelName: "TestModel", locale: LANGUAGE }
-};
-
-const REQUEST_SELECTOR_MAP = {} as RERequestSelectorMap;
-
-const SAVE_STATE: Extract<SaveState, { kind: "persist" }> = {
-	kind: "persist",
-	activityId: ACTIVITY_ID,
-	effectiveChanges: [],
-	changelog: { changes: [], checkpoints: [] }
-};
-
-const REPORTED_ERROR: RelationshipServerError = {
-	relationshipName: "FacilityToRoom",
-	errorText: "Too many links.",
-	errorTextKey: "re.error.upperBound",
-	errorCode: "UPPER_BOUND_REACHED",
-	language: LANGUAGE
-};
-
-function buildParams(): {
-	params: DataProvider.SaveConfig;
-	savingDone: ReturnType<typeof vi.fn>;
-	savingFailed: ReturnType<typeof vi.fn>;
-} {
-	const savingDone = vi.fn((result: object) => ({ type: "SAVE_DONE", result }));
-	const savingFailed = vi.fn((error: object) => ({ type: "SAVE_FAILED", error }));
-	const params = {
-		activityId: ACTIVITY_ID,
-		operation: "save",
-		dataHolders: [],
-		details: { updateActivityData: false, saving: { done: savingDone, failed: savingFailed } }
-	} as unknown as DataProvider.SaveConfig;
-
-	return { params, savingDone, savingFailed };
-}
-
-function mockRejectedBatch(error: unknown): void {
-	vi.spyOn(LocaleSelectors, "locale").mockReturnValue(() => ({ language: LANGUAGE, country: "US" }));
-	vi.spyOn(saveRequestBuildersModule, "buildDocumentRequests").mockImplementation(function* () {
-		return { requests: [ADD_LINK_REQUEST], docRefPlaceholders: {} };
-	});
-	vi.spyOn(saveRequestBuildersModule, "buildLinkRequests").mockImplementation(function* () {
-		return [];
-	});
-	vi.spyOn(Dispatcher, "rpc").mockRejectedValue(error);
-	vi.spyOn(ActivitySelectors, "activityPropById").mockReturnValue(() => undefined);
-	vi.spyOn(toRelationshipServerErrorsModule, "correlateLinkRequests").mockReturnValue({
-		byRequestId: new Map(),
-		referencingRoot: new Set()
-	});
-	vi.spyOn(toRelationshipServerErrorsModule, "toRelationshipServerErrors").mockReturnValue([REPORTED_ERROR]);
-}
 
 describe("handlePersistSave", () => {
+	beforeEach(() => {
+		vi.spyOn(ActivitySelectors, "error").mockReturnValue(() => undefined);
+	});
+
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});
@@ -143,7 +63,10 @@ describe("handlePersistSave", () => {
 
 		await expectSaga(handlePersistSave, params, SAVE_STATE, REQUEST_SELECTOR_MAP).run();
 
-		expect(savingFailed).toHaveBeenCalledWith(originalError);
+		expect(savingFailed).toHaveBeenCalledWith({
+			errorCode: "RELATIONSHIP_UNEXPECTED_ERROR",
+			message: originalError.message
+		});
 		expect(savingDone).not.toHaveBeenCalled();
 	});
 
@@ -187,5 +110,42 @@ describe("handlePersistSave", () => {
 			parentActivityId: undefined,
 			instance: "RootModel/42"
 		});
+	});
+
+	it("clears a stale uniqueness-constraint banner before persisting, even though the save succeeds", async () => {
+		vi.spyOn(ActivitySelectors, "error").mockReturnValue(() => DUC_ERROR);
+		vi.spyOn(LocaleSelectors, "locale").mockReturnValue(() => ({ language: LANGUAGE, country: "US" }));
+		vi.spyOn(saveRequestBuildersModule, "buildDocumentRequests").mockImplementation(function* () {
+			return { requests: [ADD_LINK_REQUEST], docRefPlaceholders: { "RootModel/1": "add-doc-1" } };
+		});
+		vi.spyOn(saveRequestBuildersModule, "buildLinkRequests").mockImplementation(function* () {
+			return [];
+		});
+		vi.spyOn(Dispatcher, "rpc").mockResolvedValue([
+			{ jsonrpc: "2.0", id: "add-doc-1", result: { docRef: "RootModel/42" } }
+		]);
+		vi.spyOn(ActivitySelectors, "activityPropById").mockReturnValue(() => ({ instance: "RootModel/1" }));
+		vi.spyOn(documentResolversModule, "resolveSavedRootDocRef").mockReturnValue("RootModel/42");
+		vi.spyOn(finalizeSaveModule, "finalizeSave").mockImplementation(function* () {});
+
+		const { params } = buildParams();
+
+		await expectSaga(handlePersistSave, params, SAVE_STATE, REQUEST_SELECTOR_MAP)
+			.put(ActivityActions.clearError({ activityId: ACTIVITY_ID }))
+			.silentRun();
+	});
+
+	it("clears a stale uniqueness-constraint banner before persisting, even though the save fails", async () => {
+		mockRejectedBatch(new Error("DS_ERROR"));
+		vi.spyOn(ActivitySelectors, "error").mockReturnValue(() => DUC_ERROR);
+		vi.spyOn(reportModule, "reportRelationshipServerErrors").mockImplementation(function* () {
+			return false;
+		});
+
+		const { params } = buildParams();
+
+		await expectSaga(handlePersistSave, params, SAVE_STATE, REQUEST_SELECTOR_MAP)
+			.put(ActivityActions.clearError({ activityId: ACTIVITY_ID }))
+			.run();
 	});
 });

@@ -1,12 +1,12 @@
 {
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-e2e",
 	"private": true,
-	"version": "3.1.1-SNAPSHOT",
+	"version": "3.2.0",
 	"type": "module",
 	"description": "E2E Tests",
 	"scripts": {
-		"prepare": "playwright install chromium",
 		"testE2E": "playwright test",
+		"testE2E:smoke": "playwright test --grep @smoke --no-deps",
 		"dev": "playwright test --ui"
 	},
 	"devDependencies": {

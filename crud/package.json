@@ -1,17 +1,25 @@
 {
 	"name": "@com.mgmtp.a12.crud/crud-core",
-	"version": "3.1.1-SNAPSHOT",
+	"version": "3.2.0",
 	"type": "module",
 	"sideEffects": false,
 	"description": "CRUD",
 	"author": "mgm technology partners",
 	"license": "(EUPL-1.2 OR LicenseRef-commercial)",
-	"exports": "./lib/index.js",
+	"exports": {
+		".": {
+			"@com.mgmtp.a12.relationshipengine/source": "./src/index.ts",
+			"types": "./lib/index.d.ts",
+			"default": "./lib/index.js"
+		}
+	},
 	"files": [
 		"lib",
 		"!lib/test",
+		"!lib/**/*.test.*",
 		"src",
 		"!src/test",
+		"!src/**/*.test.*",
 		"!tsconfig.*",
 		"cyclonedx.json",
 		"licenses",
@@ -40,6 +48,7 @@
 		"@com.mgmtp.a12.utils/utils-localization-react": "catalog:a12ranges",
 		"@com.mgmtp.a12.utils/utils-logging": "catalog:a12ranges",
 		"@com.mgmtp.a12.widgets/widgets-core": "catalog:a12ranges",
+		"fp-ts": "catalog:libsRanges",
 		"react": "^19.2.6",
 		"react-redux": "^9.2.0",
 		"redux": "^5.0.0",
@@ -71,6 +80,7 @@
 		"@types/react-dom": "catalog:libs",
 		"@types/redux-mock-store": "^1.5.0",
 		"@vitejs/plugin-react": "^6.0.3",
+		"fp-ts": "catalog:libs",
 		"jsdom": "^26.1.0",
 		"react": "catalog:libs",
 		"react-dnd": "catalog:libs",

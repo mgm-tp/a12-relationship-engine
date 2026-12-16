@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import {
@@ -42,6 +14,7 @@ import type { ModelGraph } from "@com.mgmtp.a12.dataservices/dataservices-access
 import type { RelationshipEngineActions } from "../actions.js";
 import { RelationshipEngineDataHolder } from "../dataHolder.js";
 import { applyChange } from "../documentGraph/applyChange.js";
+import { marksActivityDirty } from "../utils/computeDirtyFromChanges.js";
 import { toCdd } from "../utils/toCdd.js";
 
 /** @internal */
@@ -85,62 +58,64 @@ function applyChanges(
 	modelsInScene: ReferencedModel.Instance[],
 	modelGraph: ModelGraph
 ): Activity.DataHolder[] {
+	// Same rule the checkpoint and merge reducers use: entries nobody typed leave `dirty` alone.
+	const userEdited = changes.some(marksActivityDirty);
+
+	const updatedDataHolders = dataHolders.map((dataHolder) => {
+		if (RelationshipEngineDataHolder.ChangelogDataHolder.isInstance(dataHolder)) {
+			return {
+				...dataHolder,
+				data: {
+					changes: [...dataHolder.data.changes, ...changes],
+					checkpoints: dataHolder.data.checkpoints
+				},
+				dirty: dataHolder.dirty || userEdited
+			};
+		}
+
+		if (RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance(dataHolder)) {
+			// Sequential: each entry patches the graph the previous one produced.
+			const documentGraph = changes.reduce(
+				(graph, change) => applyChange(graph, change, modelsInScene, modelGraph),
+				dataHolder.data
+			);
+
+			return {
+				...dataHolder,
+				data: documentGraph,
+				dirty: dataHolder.dirty || userEdited
+			};
+		}
+
+		return dataHolder;
+	});
+
+	const documentGraphDataHolder = updatedDataHolders.find(
+		RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance
+	);
+
+	if (!documentGraphDataHolder) {
+		return updatedDataHolders;
+	}
+
+	const cdmName = documentGraphDataHolder.slices.cdmName;
+	const cdmModel = modelsInScene.find((r) => r.loadingState === "loaded" && r.model.header.id === cdmName);
+	const rootDocRef = defaultDataHolder.descriptor.instance;
+
+	if (cdmModel?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModel?.model) || !rootDocRef) {
+		return updatedDataHolders;
+	}
+
+	const rootGroup = cdmModel.model.content.modelRoot;
 	const defaultDescriptor = defaultDataHolder.descriptor;
 
-	return changes.reduce<Activity.DataHolder[]>((currentDataHolders, change) => {
-		const isEphemeral = change.kind === "cdmRootComputed";
+	return updatedDataHolders.map((dataHolder) => {
+		if (dataHolder.descriptor === defaultDescriptor) {
+			const document = toCdd(documentGraphDataHolder.data, rootDocRef, rootGroup);
 
-		const updatedDataHolders = currentDataHolders.map((dataHolder) => {
-			if (RelationshipEngineDataHolder.ChangelogDataHolder.isInstance(dataHolder)) {
-				return {
-					...dataHolder,
-					data: {
-						changes: [...dataHolder.data.changes, change],
-						checkpoints: dataHolder.data.checkpoints
-					},
-					dirty: isEphemeral ? dataHolder.dirty : true
-				};
-			}
-
-			if (RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance(dataHolder)) {
-				const documentGraph = applyChange(dataHolder.data, change, modelsInScene, modelGraph);
-
-				return {
-					...dataHolder,
-					data: documentGraph,
-					dirty: isEphemeral ? dataHolder.dirty : true
-				};
-			}
-
-			return dataHolder;
-		});
-
-		const documentGraphDataHolder = updatedDataHolders.find(
-			RelationshipEngineDataHolder.DocumentGraphDataHolder.isInstance
-		);
-
-		if (!documentGraphDataHolder) {
-			return updatedDataHolders;
+			return { ...dataHolder, data: { ...dataHolder.data, document } };
 		}
 
-		const cdmName = documentGraphDataHolder.slices.cdmName;
-		const cdmModel = modelsInScene.find((r) => r.loadingState === "loaded" && r.model.header.id === cdmName);
-		const rootDocRef = defaultDataHolder.descriptor.instance;
-
-		if (cdmModel?.loadingState !== "loaded" || !Model.isDocumentModel(cdmModel?.model) || !rootDocRef) {
-			return updatedDataHolders;
-		}
-
-		const rootGroup = cdmModel.model.content.modelRoot;
-
-		return updatedDataHolders.map((dataHolder) => {
-			if (dataHolder.descriptor === defaultDescriptor) {
-				const document = toCdd(documentGraphDataHolder.data, rootDocRef, rootGroup);
-
-				return { ...dataHolder, data: { ...dataHolder.data, document } };
-			}
-
-			return dataHolder;
-		});
-	}, dataHolders);
+		return dataHolder;
+	});
 }

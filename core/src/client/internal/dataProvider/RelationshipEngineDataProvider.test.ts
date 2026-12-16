@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import * as TypeMoq from "typemoq";
 import { test, expect, describe } from "vitest";
@@ -38,6 +10,7 @@ import {
 	type ActivityMap,
 	type DataProvider,
 	type ReferencedModel,
+	Activity as ActivityApi,
 	NEW_INSTANCE_IDENTIFIER,
 	type ActivityActionWithModelsInScenePayload
 } from "@com.mgmtp.a12.client/client-core";
@@ -113,7 +86,7 @@ describe("RelationshipEngineDataProvider.canHandle", () => {
 		expect(provider.canHandle(config)).toBe(false);
 	});
 
-	// Regression fence: canHandle must ignore operation and dataHolder.descriptor.instance.
+	// Regression fence: canHandle must ignore operation and descriptor.instance, but not the holder's type.
 	test.each([
 		{
 			label: "load claiming must never silently change",
@@ -142,15 +115,38 @@ describe("RelationshipEngineDataProvider.canHandle", () => {
 	])(
 		"still claims when operation is $operation and instance is $instance ($label)",
 		({ operation, instance, scenario }) => {
-			const { activityId, activities, modelsInScene } = scenario();
-			const config = mockCanHandleConfig(activityId, activities, modelsInScene, { operation, instance });
+			const { activityId, activities, modelsInScene } = scenario(instance);
+			const config = mockCanHandleConfig(activityId, activities, modelsInScene, { operation });
 
 			expect(provider.canHandle(config)).toBe(true);
 		}
 	);
 
-	function changelogParentScenario(): CanHandleScenario {
-		const child = childActivity();
+	// Safe to decline: DefaultDocumentHandler only loads the holder matching activity.descriptor, so RE would
+	// have dropped this one anyway (e.g. a post-save @new -> real id swap).
+	test("declines a holder whose descriptor carries only instance and does not match the activity's own descriptor", () => {
+		const { activityId, activities, modelsInScene } = changelogParentScenario();
+		const config = mockCanHandleConfig(activityId, activities, modelsInScene, {
+			dataHolder: dataHolderWithInstanceOnlyDescriptor(NEW_INSTANCE_IDENTIFIER)
+		});
+
+		expect(provider.canHandle(config)).toBe(false);
+	});
+
+	function dataHolderWithInstanceOnlyDescriptor(instance: string): Activity.DataHolder {
+		return {
+			descriptor: { instance },
+			data: {},
+			loadingState: "loaded",
+			savingState: "not_saved",
+			dirty: false,
+			busy: false,
+			slices: {}
+		};
+	}
+
+	function changelogParentScenario(instance?: string): CanHandleScenario {
+		const child = childActivity({ descriptor: { model: "ChildForm", instance } });
 
 		return {
 			activityId: child.id,
@@ -159,8 +155,8 @@ describe("RelationshipEngineDataProvider.canHandle", () => {
 		};
 	}
 
-	function ownRelationshipUiModelScenario(): CanHandleScenario {
-		const child = createActivity({ id: "child" });
+	function ownRelationshipUiModelScenario(instance?: string): CanHandleScenario {
+		const child = createActivity({ id: "child", descriptor: { model: "CRUD", instance } });
 
 		return {
 			activityId: child.id,
@@ -203,10 +199,14 @@ describe("RelationshipEngineDataProvider.canHandle", () => {
 		activityId: string,
 		activities: ActivityMap,
 		modelsInScene: ReferencedModel.Instance[],
-		{ operation = "load", instance }: { operation?: DataProvider.Operation; instance?: string } = {}
+		{ operation = "load", dataHolder }: { operation?: DataProvider.Operation; dataHolder?: Activity.DataHolder } = {}
 	): DataProvider.CanHandleConfig {
-		const dataHolder =
-			instance === undefined ? TypeMoq.Mock.ofType<Activity.DataHolder>().object : mockDataHolderWithInstance(instance);
+		const effectiveDataHolder = dataHolder ?? ActivityApi.findDefaultDataHolder(activities[activityId]);
+
+		if (!effectiveDataHolder) {
+			throw new Error("mockCanHandleConfig: activity has no default data holder; pass `dataHolder` explicitly.");
+		}
+
 		const modelGraph: ModelGraph = { documentModels: [], relationshipModels: [], composeDocumentModels: [] };
 		const action: { type: string; payload: ActivityActionWithModelsInScenePayload } = {
 			type: "TEST/loadDataWithModelsInScene",
@@ -216,23 +216,11 @@ describe("RelationshipEngineDataProvider.canHandle", () => {
 		const canHandleConfig = TypeMoq.Mock.ofType<DataProvider.CanHandleConfig>();
 		canHandleConfig.setup((x) => x.activityId).returns(() => activityId);
 		canHandleConfig.setup((x) => x.activities).returns(() => activities);
-		canHandleConfig.setup((x) => x.dataHolder).returns(() => dataHolder);
+		canHandleConfig.setup((x) => x.dataHolder).returns(() => effectiveDataHolder);
 		canHandleConfig.setup((x) => x.operation).returns(() => operation);
 		canHandleConfig.setup((x) => x.action).returns(() => action);
 
 		return canHandleConfig.object;
-	}
-
-	function mockDataHolderWithInstance(instance: string): Activity.DataHolder {
-		return {
-			descriptor: { instance },
-			data: {},
-			loadingState: "loaded",
-			savingState: "not_saved",
-			dirty: false,
-			busy: false,
-			slices: {}
-		};
 	}
 });
 

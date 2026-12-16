@@ -1,0 +1,94 @@
+{
+	"header": {
+		"id": "TeamMember",
+		"modelType": "relationship",
+		"modelVersion": "4.0.0",
+		"locales": [
+			{
+				"code": "de"
+			},
+			{
+				"code": "en"
+			}
+		],
+		"labels": [],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "member",
+				"reference": "Member-document"
+			},
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "team",
+				"reference": "Team-document"
+			}
+		]
+	},
+	"content": {
+		"duplicatesAllowed": true,
+		"linkDocumentModel": null,
+		"labels": [
+			{
+				"locale": "de",
+				"text": null
+			},
+			{
+				"locale": "en",
+				"text": null
+			}
+		],
+		"entityCharacteristics": [
+			{
+				"role": "member",
+				"documentModel": "Member-document",
+				"ordered": false,
+				"labels": [
+					{
+						"locale": "de",
+						"text": "Personen"
+					},
+					{
+						"locale": "en",
+						"text": "People"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": false,
+						"upperLimit": 99
+					}
+				}
+			},
+			{
+				"role": "team",
+				"documentModel": "Team-document",
+				"ordered": true,
+				"labels": [
+					{
+						"locale": "de",
+						"text": "Teams"
+					},
+					{
+						"locale": "en",
+						"text": "Teams"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": false,
+						"upperLimit": 999
+					}
+				}
+			}
+		]
+	}
+}

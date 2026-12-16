@@ -1,45 +1,18 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { put, select, type SagaGenerator } from "typed-redux-saga";
 
 import { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
 import type { DataProvider } from "@com.mgmtp.a12.client/client-core";
-import { Activity, ActivityActions, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import { THUMBNAIL_SLICE } from "@com.mgmtp.a12.client/client-core/a12internal";
+import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
 import { FormEngineSelectors } from "@com.mgmtp.a12.formengine/formengine-core";
 
 import { LinkSelectors } from "../../../store/index.js";
-import type { Changelog } from "../../../store/index.js";
+import { Changelog } from "../../../store/index.js";
 import { ModelSelectors } from "../../../store/index.js";
 import { nextDraftingLinkId } from "../../../store/index.js";
 import { ChangelogSelectors } from "../../../store/index.js";
@@ -86,11 +59,7 @@ class RelationshipEngineDynamicLinkFormDataProvider implements DataProvider {
 		yield* put(config.details.saving.done({}));
 
 		if (selectedLinkId) {
-			const [foundLinkRef] = yield* select(LinkSelectors.link(parentActivityId, selectedLinkId));
-
-			if (!foundLinkRef) {
-				throw new Error(`Selected link with id ${selectedLinkId} not found in parent activity ${parentActivityId}`);
-			}
+			const foundLinkRef = yield* resolveFoundLinkRef(parentActivityId, selectedLinkId, changelog);
 
 			const documentModelName = yield* select(
 				ModelSelectors.linkDocumentModelName(foundLinkRef.linkDescriptor.relationshipModel)
@@ -110,23 +79,14 @@ class RelationshipEngineDynamicLinkFormDataProvider implements DataProvider {
 				documentModelName
 			};
 
+			// `scdmComputationSaga` observes this command, so the composed document is recomputed after the edit.
 			yield* put(
-				RelationshipEngineActions.Commands.addChangeLog({ activityId: parentActivityId, change: linkDocChanged })
+				RelationshipEngineActions.Commands.mergeChangelog({
+					activityId: parentActivityId,
+					childActivityId: config.activityId,
+					changes: [linkDocChanged]
+				})
 			);
-
-			const parentActivity = yield* select(ActivitySelectors.activityById(parentActivityId));
-			const affectedDataHolders = parentActivity?.dataHolders
-				?.filter(RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance)
-				.filter((holder) => holder.slices.uiConfiguration.relationshipName === relationshipName);
-
-			if (affectedDataHolders && affectedDataHolders.length > 0) {
-				yield* put(
-					ActivityActions.loadData({
-						activityId: parentActivityId,
-						dataHolderDescriptors: affectedDataHolders.map((holder) => holder.descriptor)
-					})
-				);
-			}
 
 			const editChildThumbnails = Activity.findDefaultDataHolder(activity)?.slices[THUMBNAIL_SLICE] as
 				| Record<string, string>
@@ -192,6 +152,43 @@ class RelationshipEngineDynamicLinkFormDataProvider implements DataProvider {
 			);
 		}
 	}
+}
+
+/** A post-init load overwrites the Document Graph holder's `.data` wholesale (see `LoadSubDocumentGraphHandler.ts`) and can silently drop a client-only drafting link id that the changelog still remembers, so the changelog is consulted when the graph no longer holds the link. */
+function* resolveFoundLinkRef(
+	parentActivityId: string,
+	selectedLinkId: string,
+	changelog: Changelog
+): SagaGenerator<Relationship.LinkRef> {
+	const [linkRefFromGraph] = yield* select(LinkSelectors.link(parentActivityId, selectedLinkId));
+
+	if (linkRefFromGraph) {
+		return linkRefFromGraph;
+	}
+
+	const linkRefFromChangelog = findMostRecentMatchingLinkRef(changelog, selectedLinkId);
+
+	if (linkRefFromChangelog) {
+		return linkRefFromChangelog;
+	}
+
+	throw new Error(`Selected link with id ${selectedLinkId} not found in parent activity ${parentActivityId}`);
+}
+
+/** Iterated in reverse so an already-edited link's linkRef/predecessorLinkRef is not resurrected stale. */
+function findMostRecentMatchingLinkRef(changelog: Changelog, selectedLinkId: string): Relationship.LinkRef | undefined {
+	for (let i = changelog.changes.length - 1; i >= 0; i--) {
+		const change = changelog.changes[i];
+
+		if (
+			(Changelog.LinkAdded.isInstance(change) || Changelog.LinkDocChanged.isInstance(change)) &&
+			change.linkId === selectedLinkId
+		) {
+			return change.linkRef;
+		}
+	}
+
+	return undefined;
 }
 
 /**

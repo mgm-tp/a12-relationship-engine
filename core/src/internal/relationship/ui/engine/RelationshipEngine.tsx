@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 /**
  * @packageDocumentation
@@ -81,6 +53,9 @@ interface CommonProps {
 
 	/** Component provider for customizing or providing new components. */
 	readonly componentProvider?: ComponentProvider;
+
+	/** The pagination of the Dual Pane and Table List, see `CreateRelationshipFormModelMapType.paginationType`. */
+	readonly paginationType?: "default" | "input";
 }
 
 interface FallbackProps {
@@ -182,9 +157,17 @@ const componentProviderFactory = (props: CompleteRelationshipEngineProps) => {
 			return {
 				...component,
 				componentProps: {
+					...buildPaginationComponentProps(props),
 					...buildTableListComponentProps(configuration, props),
 					...component.componentProps
 				}
+			};
+		}
+
+		if (component && configuration.name === "DualPaneSelection") {
+			return {
+				...component,
+				componentProps: { ...buildPaginationComponentProps(props), ...component.componentProps }
 			};
 		}
 
@@ -233,6 +216,9 @@ const editComponentProvider = (
 		}
 	};
 };
+
+const buildPaginationComponentProps = (engineProps: CompleteRelationshipEngineProps) =>
+	engineProps.paginationType === undefined ? {} : { paginationType: engineProps.paginationType };
 
 const buildTableListComponentProps = (
 	config: Relationship.ComponentConfiguration,

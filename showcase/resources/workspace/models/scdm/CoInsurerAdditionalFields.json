@@ -1,0 +1,146 @@
+{
+	"header": {
+		"id": "CoInsurerAdditionalFields",
+		"modelType": "document",
+		"modelVersion": "29.8.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"labels": [],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": []
+	},
+	"content": {
+		"modelInfo": {
+			"name": "CoInsurerAdditionalFields",
+			"immutable": false
+		},
+		"modelConfig": {
+			"timeZone": "UTC",
+			"decimalSeparator": ".",
+			"conditionLanguage": {
+				"code": "en_US"
+			}
+		},
+		"modelRoot": {
+			"rootGroups": [
+				{
+					"type": "Group",
+					"id": "group_b71d2",
+					"name": "additionalFields",
+					"Group": {
+						"repeatability": 1,
+						"elements": [
+							{
+								"type": "Field",
+								"id": "field_de37b",
+								"name": "since",
+								"Field": {
+									"fieldType": {
+										"type": "DateType",
+										"DateType": {
+											"format": "yyyy-MM-dd"
+										}
+									},
+									"label": [
+										{
+											"locale": "en",
+											"text": "Co-insured since"
+										},
+										{
+											"locale": "de",
+											"text": "Mitversichert seit"
+										}
+									]
+								}
+							},
+							{
+								"type": "Field",
+								"id": "field_51a3e",
+								"name": "liability",
+								"Field": {
+									"fieldType": {
+										"type": "NumberType",
+										"NumberType": {
+											"minFractionalDigits": 2,
+											"maxFractionalDigits": 2,
+											"trait": "amount"
+										}
+									},
+									"label": [
+										{
+											"locale": "en",
+											"text": "Liability"
+										},
+										{
+											"locale": "de",
+											"text": "Haftungssumme"
+										}
+									]
+								}
+							},
+							{
+								"type": "Field",
+								"id": "field_liabTier",
+								"name": "liabilityTier",
+								"Field": {
+									"fieldType": {
+										"type": "StringType"
+									},
+									"label": [
+										{
+											"locale": "en",
+											"text": "Liability Tier"
+										},
+										{
+											"locale": "de",
+											"text": "Haftungsstufe"
+										}
+									]
+								}
+							},
+							{
+								"type": "Computation",
+								"id": "computation_liabTier",
+								"name": "liabilityTierComputation",
+								"Computation": {
+									"computedFieldRelPath": "../liabilityTier",
+									"computationAlternatives": [
+										{
+											"operation": "\"high\"",
+											"precondition": "FieldFilled(liability) And [liability] >= 100000"
+										},
+										{
+											"operation": "\"low\"",
+											"precondition": "FieldFilled(liability) And [liability] < 100000"
+										}
+									],
+									"errorMessage": [
+										{
+											"locale": "en",
+											"text": "error text for computation of liabilityTierComputation"
+										},
+										{
+											"locale": "de",
+											"text": "error text for computation of liabilityTierComputation"
+										}
+									]
+								}
+							}
+						]
+					}
+				}
+			]
+		}
+	}
+}

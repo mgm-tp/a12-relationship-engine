@@ -2,7 +2,7 @@
 	"header": {
 		"id": "ClaimLocation_location_SelectedItemsOverview",
 		"modelType": "overview",
-		"modelVersion": "39.1.0",
+		"modelVersion": "39.2.0",
 		"locales": [
 			{
 				"code": "en"

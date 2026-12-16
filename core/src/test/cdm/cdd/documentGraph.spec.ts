@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe } from "vitest";
 
@@ -57,10 +29,10 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const [mergedDg] = mergeInto({ dg, partialDg });
 
 				const addedDocs = Object.keys(mergedDg.documents.byDocRef).length - Object.keys(dg.documents.byDocRef).length;
-				expect(addedDocs, "addedDocs").to.be.eq(2);
+				expect(addedDocs, "addedDocs").toBe(2);
 
 				const addedLinks = Object.keys(mergedDg.links.byId).length - Object.keys(dg.links.byId).length;
-				expect(addedLinks, "addedLinks").to.be.eq(2);
+				expect(addedLinks, "addedLinks").toBe(2);
 
 				// Note that added CoInsurer is NOT linked to root Contract/24! ==> use addLink test for that!
 			});
@@ -75,10 +47,10 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 
 				const addedDocs =
 					Object.keys(mergedDg.documents.byDocRef).length - Object.keys(mergedDg1.documents.byDocRef).length;
-				expect(addedDocs, "addedDocs").to.be.eq(0);
+				expect(addedDocs, "addedDocs").toBe(0);
 
 				const addedLinks = Object.keys(mergedDg.links.byId).length - Object.keys(mergedDg1.links.byId).length;
-				expect(addedLinks, "addedLinks").to.be.eq(0);
+				expect(addedLinks, "addedLinks").toBe(0);
 
 				// Note that added PolicyHolder is NOT linked to root Contract/24! ==> use addLink test for that!
 			});
@@ -107,18 +79,18 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const [mergedDg] = addLink(linkDescriptor, undefined, dg);
 
 				const addedDocs = Object.keys(mergedDg.documents.byDocRef).length - Object.keys(dg.documents.byDocRef).length;
-				expect(addedDocs, "addedDocs").to.be.eq(1);
+				expect(addedDocs, "addedDocs").toBe(1);
 
 				const addedLinkIdsOfContract =
 					Object.keys(mergedDg.links.linkIdsByDocId[CONTRACT_ID] ?? []).length -
 					Object.keys(dg.links.linkIdsByDocId[CONTRACT_ID] ?? []).length;
-				expect(addedLinkIdsOfContract, "addedLinkIdsOfContract").to.be.eq(1);
+				expect(addedLinkIdsOfContract, "addedLinkIdsOfContract").toBe(1);
 
 				const numOfLinks = Object.values(mergedDg.links.byId).length;
 				const newLink = Object.values(mergedDg.links.byId)[numOfLinks - 1];
 				const linksOfTarget = mergedDg.links.linkIdsByDocId[CONTRACT_ID] ?? [];
 				// new links should always be added at the end of the list
-				expect(linksOfTarget[linksOfTarget.length - 1]).to.be.equal(newLink.linkRef.id);
+				expect(linksOfTarget[linksOfTarget.length - 1]).toBe(newLink.linkRef.id);
 			});
 		});
 	});
@@ -127,7 +99,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			test("returns the links", () => {
 				const dg = documentGraph as DeepReadonly<DocumentGraph>;
 				const links = linksWithMetaData(dg, newChangeLog());
-				expect(links.length).to.be.eq(10);
+				expect(links.length).toBe(10);
 			});
 		});
 	});
@@ -138,7 +110,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const cdd = toCdd(dg, CONTRACT_ID, cdmRootGroup);
 				const cddJson = JSON.stringify(cdd, undefined, 4);
 				const refJson = JSON.stringify(Contract24Cdd, undefined, 4);
-				expect(cddJson).to.be.deep.eq(refJson);
+				expect(cddJson).toEqual(refJson);
 			});
 		});
 	});

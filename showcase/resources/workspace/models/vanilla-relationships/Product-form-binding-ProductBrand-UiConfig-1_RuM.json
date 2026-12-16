@@ -1,0 +1,70 @@
+{
+	"header": {
+		"id": "Product-form-binding-ProductBrand-UiConfig-1_RuM",
+		"modelType": "relationship-ui",
+		"modelVersion": "2.2.0",
+		"labels": [
+			{
+				"locale": "en",
+				"text": "is manufactured by"
+			},
+			{
+				"locale": "de",
+				"text": "vertrieben von"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "link",
+				"modelType": "form",
+				"reference": "ProductBrand-LinkForm"
+			},
+			{
+				"purpose": "availableItemsQuery",
+				"modelType": "query",
+				"reference": "Product-form-binding-ProductBrand-UiConfig-1-available-query"
+			},
+			{
+				"purpose": "selectedItemQuery",
+				"modelType": "query",
+				"reference": "Product-form-binding-ProductBrand-UiConfig-1-selected-query"
+			}
+		]
+	},
+	"content": {
+		"component": {
+			"componentType": "DropDownSelection",
+			"linkFormModel": "ProductBrand-LinkForm",
+			"availableItemsQueryModel": "Product-form-binding-ProductBrand-UiConfig-1-available-query",
+			"selectedItemQueryModel": "Product-form-binding-ProductBrand-UiConfig-1-selected-query",
+			"elementRef": "F1",
+			"buttons": [
+				{
+					"event": "event_edit_link_document",
+					"icon": {
+						"name": "description"
+					},
+					"labelHidden": true,
+					"label": [
+						{
+							"locale": "en",
+							"text": "Edit additional properties"
+						},
+						{
+							"locale": "de",
+							"text": "Zusätzliche Eigenschaften bearbeiten"
+						}
+					]
+				}
+			]
+		},
+		"relationshipName": "ProductBrand",
+		"targetRole": "Brand"
+	}
+}

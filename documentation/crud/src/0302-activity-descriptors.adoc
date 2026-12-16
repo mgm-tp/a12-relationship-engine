@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-    
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS. 
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 [#activity-descriptors]
 == Activity Descriptors
@@ -24,14 +12,14 @@ An additional `engine` key appears in specific scenarios documented below.
 
 NOTE: *Current state documentation.*
 The activity descriptor conventions documented here reflect the current architecture of the A12 platform as of 2026.06.
-The CRUD component (Overview Engine + Form Engine) and Tree Engine define their own descriptor patterns independently, which produces overlapping conventions when combined with a SME-generated Master Details Model.
+The CRUD extension (CRUD overview view + CRUD form view) and Tree Engine define their own descriptor patterns independently, which produces overlapping conventions when combined with a SME-generated Master Details Model.
 This document is the authoritative reference for current behavior.
 
 [#activity-descriptors-default]
 === Default Behavior
 
-When using the CRUD component without a SME-generated Master Details Model, no `engine` key is required.
-CRUD activities are created by spreading the parent activity's descriptor and overriding only `model` and `instance`:
+When using the CRUD extension without a SME-generated Master Details Model, no `engine` key is required.
+Activities of the CRUD overview view are created by spreading the parent activity's descriptor and overriding only `model` and `instance`:
 
 Opening a new document:
 [,js]
@@ -59,7 +47,7 @@ Editing an existing document:
 
 Projects are free to define any additional keys in their initial activity descriptor and Application Model match conditions, CRUD does not enforce any descriptor structure beyond `model` and `instance`.
 
-NOTE: Tree Engine has its own CRUD-like functionality for managing tree nodes and link documents, independently of this CRUD component.
+NOTE: Tree Engine has its own CRUD-like functionality for managing tree nodes and link documents, independently of the CRUD extension.
 It follows the same spread-and-override pattern without enforcing an `engine` key.
 See link:/docs/tree_engine/treeengine-documentation-bundle/index.html#activity-descriptors[Tree Engine's Activity Descriptors] for the descriptor shapes specific to Tree Engine.
 

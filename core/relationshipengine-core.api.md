@@ -42,6 +42,7 @@ import type { Model as Model_2 } from '@com.mgmtp.a12.client/client-core';
 import type { ModelGraph } from '@com.mgmtp.a12.dataservices/dataservices-access';
 import type { ModelPath } from '@com.mgmtp.a12.base/base-model-api';
 import type { OverviewEngineApi } from '@com.mgmtp.a12.overviewengine/overviewengine-core';
+import { OverviewEngineFactories } from '@com.mgmtp.a12.overviewengine/overviewengine-core';
 import type { OverviewEngineState } from '@com.mgmtp.a12.overviewengine/overviewengine-core';
 import type { OverviewModel } from '@com.mgmtp.a12.overviewengine/overviewengine-core';
 import type { Query } from '@com.mgmtp.a12.dataservices/dataservices-access';
@@ -146,6 +147,19 @@ const beginTransaction: ActionCreator<BeginTransactionPayload>;
 interface BeginTransactionPayload extends AbstractPayload {
     // (undocumented)
     readonly id: string;
+}
+
+// @public @experimental
+export function ButtonNG(input: ButtonNG.Props): React_2.ReactNode;
+
+// @public @experimental
+export namespace ButtonNG {
+    // @experimental (undocumented)
+    export interface Props {
+        readonly buttonElement: RelationshipUiModel.ButtonElement;
+        readonly disabled?: boolean;
+        readonly onClick: () => void;
+    }
 }
 
 // @public @deprecated @legacy (undocumented)
@@ -350,6 +364,7 @@ export namespace Changelog {
         }
         // @experimental
         export interface FieldPatch extends Change {
+            readonly computed?: boolean;
             // (undocumented)
             readonly docRef: string;
             // (undocumented)
@@ -394,6 +409,7 @@ export namespace Changelog {
         readonly inherited?: boolean;
         // (undocumented)
         readonly kind: "linkDeleted";
+        readonly linkDocRef?: string;
         readonly linkDocument?: object;
         // (undocumented)
         readonly linkId: string;
@@ -492,8 +508,10 @@ function changes(activityId: string): Selector<readonly Changelog.Change[]>;
 
 // @public @experimental
 export interface ComponentMap {
+    readonly Button: React_2.ComponentType<ButtonNG.Props>;
     readonly DropDown: React_2.ComponentType<DropDownNG.Props>;
     readonly DualPane: React_2.ComponentType<DualPaneNG.Props>;
+    readonly OverviewEngine: React_2.ComponentType<OverviewEngineNG.Props>;
     readonly TableList: React_2.ComponentType<TableListNG.Props>;
 }
 
@@ -514,7 +532,9 @@ export function createDG(): DeepReadonly<DocumentGraph>;
 export function createRelationshipFormModelMap(params: CreateRelationshipFormModelMapType): typeof RelationshipFormModelMap;
 
 // @public @deprecated @legacy (undocumented)
-export type CreateRelationshipFormModelMapType = WithComponentProvider;
+export interface CreateRelationshipFormModelMapType extends WithComponentProvider {
+    readonly paginationType?: "default" | "input";
+}
 
 // @public @deprecated @legacy (undocumented)
 interface DataHolderReducerExtension {
@@ -535,11 +555,17 @@ export type DeepReadonly<T> = {
     readonly [P in keyof T]: DeepReadonly<T[P]>;
 };
 
+// @public @experimental
+export const DefaultComponentMap: ComponentMap;
+
 // @public @deprecated @legacy (undocumented)
 export const DefaultRequestSelectorMap: RequestSelectorMap;
 
 // @public
 export const DefaultRequestSelectorMapNG: RequestSelectorMapNG;
+
+// @public @experimental
+export const DefaultWidgetMap: WidgetMap;
 
 // @public @experimental
 function deletedLink(activityId: string, linkId: string): Selector<DeletedLinkResult | undefined>;
@@ -932,6 +958,7 @@ export interface DualPaneSelectionProps extends MultiSelectionProps {
     // (undocumented)
     readonly availableItemsTable?: LocalizedLabelConfig;
     readonly height?: string;
+    readonly paginationType?: "default" | "input";
     // (undocumented)
     readonly selectedItemsTable?: LocalizedLabelConfig;
 }
@@ -1353,6 +1380,18 @@ export interface MultiSelectionProps extends EditDocumentProps<MultiSelectionIte
 function nopObserver(dhs: DataHolderTuple, _action: UnknownAction): DgClDataHolderShape;
 
 // @public @experimental
+export function OverviewEngineNG(props: OverviewEngineNG.Props): React_2.ReactNode;
+
+// @public @experimental
+export namespace OverviewEngineNG {
+    // @experimental (undocumented)
+    export interface Props extends OverviewEngineFactories.ViewComponentProps {
+        readonly paneType: "candidate" | "link" | "tableList";
+        readonly uiModel: RelationshipUiModel;
+    }
+}
+
+// @public @experimental
 function parent_2(activityId: string, docRef: string, relationshipName: string, role: string): Selector<object | undefined>;
 
 // @public @experimental
@@ -1491,6 +1530,18 @@ export namespace Relationship {
         export namespace ServerError {
             // @deprecated @legacy
             export function isInstance(error: unknown): error is ServerError;
+        }
+        // @deprecated @legacy
+        export interface UnexpectedError extends Activity.Error.Base {
+            // (undocumented)
+            readonly errorCode: "RELATIONSHIP_UNEXPECTED_ERROR";
+            // (undocumented)
+            readonly message?: string;
+        }
+        // (undocumented)
+        export namespace UnexpectedError {
+            // @deprecated @legacy
+            export function isInstance(error: unknown): error is UnexpectedError;
         }
     }
     // @deprecated @legacy
@@ -1901,7 +1952,9 @@ export interface RelationshipEngineFormModelMap extends Partial<FormModelMap> {
 // @public @experimental
 export interface RelationshipEngineFormModelMapOptions {
     // @experimental (undocumented)
-    readonly componentMap?: Partial<ComponentMap>;
+    readonly componentMap?: ComponentMap;
+    // @experimental (undocumented)
+    readonly widgetMap?: WidgetMap;
 }
 
 // @public @experimental
@@ -2015,6 +2068,7 @@ export namespace RelationshipUiModel {
     export type ComponentType = "DualPaneSelection" | "DropDownSelection" | "TableList";
     export interface Content {
         readonly component: ComponentConfiguration;
+        readonly labelHidden?: true;
         readonly modificationConfiguration?: ModificationConfiguration;
         readonly relationshipName: string;
         readonly targetRole: string;
@@ -2484,6 +2538,7 @@ export interface TableListProps extends ListProps, ModelableEditDialogProps, Pic
     readonly onBeginEdit?: () => void;
     // (undocumented)
     readonly onFinishEdit?: (cancel: boolean) => void;
+    readonly paginationType?: "default" | "input";
 }
 
 // @public @experimental

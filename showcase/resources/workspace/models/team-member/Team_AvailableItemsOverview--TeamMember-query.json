@@ -1,0 +1,47 @@
+{
+	"header": {
+		"id": "Team_AvailableItemsOverview--TeamMember-query",
+		"modelType": "query",
+		"modelVersion": "0.1.0",
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "document-model-for-query",
+				"modelType": "document",
+				"alias": "DM",
+				"reference": "Team-document"
+			},
+			{
+				"purpose": "relationship-model-for-query",
+				"modelType": "relationship",
+				"alias": "RM",
+				"reference": "TeamMember"
+			}
+		]
+	},
+	"content": {
+		"targetDocumentModel": "Team-document",
+		"projectionName": "document",
+		"paging": {
+			"pageNumber": 0,
+			"pageSize": 50
+		},
+		"links": [
+			{
+				"relationshipModel": "TeamMember",
+				"targetRole": "member",
+				"maxDepth": 1,
+				"constraint": {
+					"operator": "exact_match",
+					"field": "/__meta/docRef",
+					"value": "${Member-document, [/__meta/docRef]}"
+				}
+			}
+		]
+	}
+}

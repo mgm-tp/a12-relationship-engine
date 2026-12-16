@@ -1,45 +1,23 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { BindingModel, ModificationConfiguration } from "../../../binding/binding-model.js";
 import type { RelationshipUiModel } from "../../relationship-ui-model.js";
 import { EventName, RUM_VERSION } from "../constants.js";
-import type { BindingResult, PipelineContext, RowActionMigration, RowActivationMigration } from "../types.js";
+import type {
+	BindingResult,
+	ExtractionLogger,
+	PipelineContext,
+	RowActionMigration,
+	RowActivationMigration
+} from "../types.js";
 
 import { BindingConversionError } from "./binding-conversion-error.js";
 import { buildButtonsForComponent } from "./button-builder.js";
 import { classifyComponent } from "./component-classifier.js";
 import { convertComponents } from "./component-converter.js";
-import { extractDirectHostLabel } from "./direct-host-label-extractor.js";
+import type { ResolvedOverviewIds } from "./migration-collectors.js";
 import { collectPageSizes, collectOverviewLabelMigrations } from "./migration-collectors.js";
 
 /**
@@ -64,6 +42,13 @@ function resolveBindingName(bindingName: string, relationshipName: string): stri
  */
 function normalizeBindingName(name: string): string {
 	return name.replace(/[\s_]+/g, "-");
+}
+
+/**
+ * Treats the `""` default from `buildEditConfiguration` as absent, not just `undefined`.
+ */
+function nonEmptyOverviewModelId(value: string | undefined): string | undefined {
+	return value !== undefined && value.length > 0 ? value : undefined;
 }
 
 /**
@@ -111,20 +96,40 @@ function buildModificationConfiguration(
 	return Object.keys(modificationConfiguration).length > 0 ? modificationConfiguration : undefined;
 }
 
+/** Logs a diagnostic when a DualPaneSelection/TableList binding has no resolvable selected-items overview target. */
+function logMissingSelectedItemsOverview(
+	kind: "DualPaneSelection" | "TableList" | "DropDownSelection",
+	overview: ResolvedOverviewIds,
+	bindingName: string,
+	relationshipName: string,
+	logger: ExtractionLogger
+): void {
+	if (kind !== "DualPaneSelection" && kind !== "TableList") {
+		return;
+	}
+
+	// No candidate-side equivalent: resolveComponentModels accepts any use:"candidate" entry untyped, so an absent availableItemsOverviewModel is by design rather than a mis-tag.
+	if (overview.selectedItemsOverviewModel === undefined && overview.editSelectedItemsOverviewModel === undefined) {
+		logger.error(
+			`Binding "${bindingName}" (relationship "${relationshipName}"): no overview-typed ` +
+				`"use:link" reference was found, so selected-items migrations will be skipped.`
+		);
+	}
+}
+
 /**
  * Builds row-action migrations for a converted component.
  */
 function collectRowActionMigrations(
 	kind: "DualPaneSelection" | "TableList" | "DropDownSelection",
-	component: RelationshipUiModel.ComponentConfiguration,
-	legacyModels: readonly { readonly use: string; readonly name: string }[]
+	overview: ResolvedOverviewIds
 ): RowActionMigration[] {
 	const migrations: Array<RowActionMigration> = [];
-	const hasEditForm = component.linkFormModel !== undefined;
-	const linkOverviewModelId = component.selectedItemsOverviewModel ?? legacyModels.find((m) => m.use === "link")?.name;
+	const hasEditForm = overview.linkFormModel !== undefined;
+	const linkOverviewModelId = overview.selectedItemsOverviewModel;
 
 	if (kind === "TableList") {
-		const editSelectedOverviewModelId = component.editConfiguration?.selectedItemsOverviewModel;
+		const editSelectedOverviewModelId = overview.editSelectedItemsOverviewModel;
 
 		if (editSelectedOverviewModelId !== undefined) {
 			addRowActionMigration(migrations, editSelectedOverviewModelId, EventName.DeleteLink, "remove_circle", {
@@ -153,8 +158,8 @@ function collectRowActionMigrations(
 
 	const candidateOverviewModelId =
 		kind === "TableList"
-			? (component.editConfiguration?.availableItemsOverviewModel ?? component.availableItemsOverviewModel)
-			: component.availableItemsOverviewModel;
+			? (overview.editAvailableItemsOverviewModel ?? overview.availableItemsOverviewModel)
+			: overview.availableItemsOverviewModel;
 
 	if (candidateOverviewModelId !== undefined) {
 		addRowActionMigration(migrations, candidateOverviewModelId, EventName.AddLink, "add");
@@ -168,10 +173,9 @@ function collectRowActionMigrations(
  */
 function collectRowActivationMigrations(
 	kind: "DualPaneSelection" | "TableList" | "DropDownSelection",
-	component: RelationshipUiModel.ComponentConfiguration,
-	legacyModels: readonly { readonly use: string; readonly name: string }[]
+	overview: ResolvedOverviewIds
 ): RowActivationMigration[] {
-	const linkOverviewModelId = component.selectedItemsOverviewModel ?? legacyModels.find((m) => m.use === "link")?.name;
+	const linkOverviewModelId = overview.selectedItemsOverviewModel;
 
 	if (kind === "DropDownSelection") {
 		return [];
@@ -179,10 +183,10 @@ function collectRowActivationMigrations(
 
 	if (kind === "DualPaneSelection") {
 		return [
-			...(component.availableItemsOverviewModel !== undefined
+			...(overview.availableItemsOverviewModel !== undefined
 				? [
 						{
-							overviewModelId: component.availableItemsOverviewModel,
+							overviewModelId: overview.availableItemsOverviewModel,
 							activation: { type: "event", event: EventName.AddLink } as const
 						}
 					]
@@ -199,21 +203,21 @@ function collectRowActivationMigrations(
 	}
 
 	return [
-		...(component.selectedItemsOverviewModel !== undefined
-			? [{ overviewModelId: component.selectedItemsOverviewModel, activation: { type: "non_interactive" } as const }]
+		...(overview.selectedItemsOverviewModel !== undefined
+			? [{ overviewModelId: overview.selectedItemsOverviewModel, activation: { type: "non_interactive" } as const }]
 			: []),
-		...(component.editConfiguration?.availableItemsOverviewModel !== undefined
+		...(overview.editAvailableItemsOverviewModel !== undefined
 			? [
 					{
-						overviewModelId: component.editConfiguration.availableItemsOverviewModel,
+						overviewModelId: overview.editAvailableItemsOverviewModel,
 						activation: { type: "event", event: EventName.AddLink } as const
 					}
 				]
 			: []),
-		...(component.editConfiguration?.selectedItemsOverviewModel !== undefined
+		...(overview.editSelectedItemsOverviewModel !== undefined
 			? [
 					{
-						overviewModelId: component.editConfiguration.selectedItemsOverviewModel,
+						overviewModelId: overview.editSelectedItemsOverviewModel,
 						activation: { type: "event", event: EventName.DeleteLink } as const
 					}
 				]
@@ -252,7 +256,6 @@ export function convertLegacyBinding(binding: BindingModel, context: PipelineCon
 
 		// Step 3: Convert to new-format component structure
 		const convertedComponent = convertComponents(kind, context);
-		const directHostLabel = extractDirectHostLabel(context.formModel, elementId);
 
 		// Step 4: Build buttons and attach to component
 		const buttons = buildButtonsForComponent(
@@ -264,11 +267,23 @@ export function convertLegacyBinding(binding: BindingModel, context: PipelineCon
 		const component = buttons.length > 0 ? { ...convertedComponent, buttons } : convertedComponent;
 		const modificationConfiguration = buildModificationConfiguration(binding.details.modificationConfiguration);
 
+		const overview: ResolvedOverviewIds = {
+			availableItemsOverviewModel: component.availableItemsOverviewModel,
+			selectedItemsOverviewModel: component.selectedItemsOverviewModel,
+			linkFormModel: component.linkFormModel,
+			editAvailableItemsOverviewModel: nonEmptyOverviewModelId(
+				component.editConfiguration?.availableItemsOverviewModel
+			),
+			editSelectedItemsOverviewModel: nonEmptyOverviewModelId(component.editConfiguration?.selectedItemsOverviewModel)
+		};
+
+		logMissingSelectedItemsOverview(kind.kind, overview, bindingName, binding.details.relationshipName, context.logger);
+
 		// Step 5: Collect scalar migrations
-		const pageSizeMigrations = [...collectPageSizes(kind)];
-		const rowActionMigrations = collectRowActionMigrations(kind.kind, component, kind.component.models ?? []);
-		const rowActivationMigrations = collectRowActivationMigrations(kind.kind, component, kind.component.models ?? []);
-		const overviewLabelMigrations = [...collectOverviewLabelMigrations(kind)];
+		const pageSizeMigrations = [...collectPageSizes(kind, overview)];
+		const rowActionMigrations = collectRowActionMigrations(kind.kind, overview);
+		const rowActivationMigrations = collectRowActivationMigrations(kind.kind, overview);
+		const overviewLabelMigrations = [...collectOverviewLabelMigrations(kind, overview)];
 
 		// Step 6: Build model references from component
 		const modelReferences: Array<{
@@ -317,8 +332,7 @@ export function convertLegacyBinding(binding: BindingModel, context: PipelineCon
 				modelType: "relationship-ui",
 				modelVersion: RUM_VERSION,
 				modelReferences: uniqueRefs,
-				annotations: [...rolesAnnotations],
-				...(kind.kind === "DualPaneSelection" && directHostLabel !== undefined ? { labels: directHostLabel } : {})
+				annotations: [...rolesAnnotations]
 			},
 			content: {
 				relationshipName: binding.details.relationshipName,

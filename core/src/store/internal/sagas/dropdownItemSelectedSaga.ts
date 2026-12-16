@@ -1,43 +1,14 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { SagaGenerator } from "typed-redux-saga";
 import { put, call, select, takeEvery } from "typed-redux-saga";
 
-import { type Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
+import type { Activity } from "@com.mgmtp.a12.client/client-core";
 import type { Action } from "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat";
 
 import { RelationshipEngineActions } from "../actions.js";
-import { RelationshipEngineDataHolder } from "../dataHolder.js";
 import { ChangelogSelectors } from "../selectors/changelog.js";
 import { LinkSelectors } from "../selectors/link.js";
 import { ModelSelectors } from "../selectors/model.js";
@@ -46,9 +17,12 @@ import type { Changelog } from "../state.js";
 import { nextDraftingLinkId } from "../utils/linkIdAndDocRef.js";
 import { buildOpenLinkFormAction } from "../utils/openLinkFormActivity.js";
 
+import { buildLinkDeletedChange } from "./helpers/buildLinkDeletedChange.js";
+import { captureLinkDocRef } from "./helpers/captureLinkDocRef.js";
 import { selectSourceDocRef, selectDropdownDataHolder } from "./helpers/dropdownUtils.js";
 import { enforceSingleSelection } from "./helpers/enforceSingleSelection.js";
 import { reloadAndPropagate } from "./helpers/reloadAndPropagate.js";
+import { selectAffectedSelectedItemsDataHolders } from "./helpers/selectAffectedSelectedItemsDataHolders.js";
 
 export function* dropdownItemSelectedSaga(): SagaGenerator<void> {
 	yield* takeEvery(RelationshipEngineActions.Events.dropdownItemSelected, handleDropdownItemSelected);
@@ -116,12 +90,13 @@ function* handleDropdownItemSelected(
 			return;
 		}
 
-		const linkDeleted: Changelog.LinkDeleted = {
-			kind: "linkDeleted",
+		const linkDocRef = yield* call(captureLinkDocRef, activityId, foundLinkRef.id);
+		const linkDeleted = buildLinkDeletedChange({
 			linkId: foundLinkRef.id,
 			linkRef: foundLinkRef,
-			linkDocument: foundLinkDocument
-		};
+			linkDocument: foundLinkDocument,
+			linkDocRef
+		});
 
 		yield* put(RelationshipEngineActions.Commands.addChangeLog({ activityId, change: linkDeleted }));
 	};
@@ -139,13 +114,7 @@ function* handleDropdownItemSelected(
 	}
 
 	// Resolve affected selected items data holders for the reload pipeline
-	const affectedLinksDataHolders = yield* select(
-		ActivitySelectors.activityPropById(activityId, (a) =>
-			a.dataHolders
-				.filter(RelationshipEngineDataHolder.SelectedItemsDataHolder.isInstance)
-				.filter((dh) => dh.slices.uiConfiguration.relationshipName === relationshipName)
-		)
-	);
+	const affectedLinksDataHolders = yield* call(selectAffectedSelectedItemsDataHolders, activityId, relationshipName);
 
 	if (selectedDocRef && !pendingAdded.includes(selectedDocRef)) {
 		const newLinkId = nextDraftingLinkId(relationshipName);
@@ -164,8 +133,10 @@ function* handleDropdownItemSelected(
 			linkDescriptor: { relationshipModel: relationshipName, entities }
 		};
 
-		// In exclude mode, snapshot the target document for drafting-link rendering
 		const excludeMode = yield* select(ModelSelectors.isExcludeMode(activityId, relationshipName));
+		const dataHoldersToReload = excludeMode ? [] : affectedLinksDataHolders;
+
+		// In exclude mode, snapshot the target document for drafting-link rendering
 		const selectedItem = excludeMode
 			? dropdownHolder.data?.availableItems.find((item) => item.docRef === selectedDocRef)
 			: undefined;
@@ -190,9 +161,6 @@ function* handleDropdownItemSelected(
 		// Enforce single selection after writing the new linkAdded entry
 		yield* call(enforceSingleSelection, activityId, linkRef);
 
-		// In exclude mode, skip reloading SelectedItems data holders
-		const dataHoldersToReload = excludeMode ? [] : (affectedLinksDataHolders ?? []);
-
 		yield* call(reloadAndPropagate, activityId, dataHoldersToReload, {
 			groupPath,
 			relationshipName,
@@ -200,6 +168,6 @@ function* handleDropdownItemSelected(
 		});
 	} else {
 		// Clear case (no new selection) — run pipeline for changelog deletions above
-		yield* call(reloadAndPropagate, activityId, (affectedLinksDataHolders ?? []) as Activity.DataHolder[], {});
+		yield* call(reloadAndPropagate, activityId, affectedLinksDataHolders as Activity.DataHolder[], {});
 	}
 }

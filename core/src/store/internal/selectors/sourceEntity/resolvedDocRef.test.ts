@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe } from "vitest";
 
@@ -164,6 +136,27 @@ describe("com.mgmtp.a12.relationshipengine-core.store.selectors.sourceEntity.res
 			);
 
 			expect(result).toBe("doc-a");
+		});
+
+		test("Strategy 3 unreachable fallback (A12RE-332 regression): an unrelated, already-persisted PostAddress link elsewhere in the graph is not misattributed to a brand-new, not-yet-linked entity → falls back to fallbackDocRef", () => {
+			const newCoInsurerRoot = "LegalEntity-document_NEW_2";
+			const documentGraph = documentGraphWith([], {
+				"ae429760-persisted-policyHolder-link": linkFixture("ae429760-persisted-policyHolder-link", RELATIONSHIP, [
+					{ role: SOURCE_ROLE, docRef: "LegalEntity-document/f3e25a56-real-policy-holder" },
+					{ role: "targetRole", docRef: "Address-document/b12f6876-munich" }
+				])
+			});
+
+			const result = resolveSourceDocRefForHolder(
+				holder("uiModelCoInsurerPostAddress"),
+				documentGraph,
+				EMPTY_FM_INDEX,
+				undefined,
+				"fallback-doc",
+				newCoInsurerRoot
+			);
+
+			expect(result).toBe("fallback-doc");
 		});
 
 		test("no match: no strategy succeeds → returns fallbackDocRef", () => {

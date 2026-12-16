@@ -36,81 +36,48 @@ npm install @com.mgmtp.a12.relationshipengine/relationshipengine-core @com.mgmtp
 
 #### Prerequisites
 
-The following tools are required in order to build this repository:
+| Tool                         | Version |
+| ---------------------------- | ------: |
+| [JDK](https://openjdk.org/)  |    `25` |
+| [Node](https://nodejs.org/)  |  `22.x` |
+| [pnpm](https://pnpm.io/)     |  `12.x` |
+| [Gradle](https://gradle.org) |   `9.x` |
 
-| Tool                                    | Version |
-| --------------------------------------- | ------: |
-| [JDK](https://openjdk.org/)             |    `25` |
-| [Node](https://nodejs.org/)             |  `22.x` |
-| [pnpm](https://pnpm.io/)                |  `11.x` |
-| [Gradle](https://gradle.org) (optional) |   `8.x` |
+The repository ships no Gradle wrapper, so Gradle must be on your `PATH`. The A12 npm and Maven packages come from the A12 artifact repository: configure access to it for both pnpm and Gradle first.
 
 #### How to Build
 
-Install all dependencies and link local packages:
-
 ```sh
 pnpm install
-```
-
-Build all packages:
-
-```sh
 pnpm compile
+pnpm dist
 ```
+
+The documentation is written to `documentation/build/index.html` by `pnpm compile`. To preview it while editing, `pnpm --filter ./documentation dev` serves it at <http://localhost:17001> and rebuilds on change.
 
 #### How to Test
 
-Run unit tests in all packages:
-
 ```sh
 pnpm test
+pnpm testE2E:smoke
 ```
 
-Run end-to-end tests (require the dev servers to be running via `pnpm start`):
-
-```sh
-pnpm testE2E
-```
+`pnpm testE2E:smoke` starts the server and showcase itself and runs the `@smoke`-tagged tests; `pnpm testE2E` runs the full suite.
 
 #### How to Run
-
-Start the development environment:
 
 ```sh
 pnpm start
 ```
 
-This will start the dev servers and TypeScript compilers in watch mode. This is the recommended way to start developing instead of starting individual packages.
+This starts the showcase at <http://localhost:17000> (legacy at `/app/`, new architecture at `/composable-app/`) and the Java dev server. The packages run from their sources, so no compile step or watcher is needed.
 
-For IntelliJ users, the compound task 'Start All' can be run to execute all of them separately.
-
-#### How to Access It
-
-Once running, open your browser and navigate to:
-
-- **Showcase**: <http://localhost:17000>
-- **Documentation**: `documentation/build/index.html` (after compile)
-- **TypeDoc**: `documentation/build/{crud,relationship}/assets/generated/typedoc/index.html` (after compile)
-
-#### How to Clean and Format
-
-Remove all build artifacts:
-
-```sh
-pnpm clean
-```
-
-Run linting:
+#### How to Lint, Format and Clean
 
 ```sh
 pnpm lint
-```
-
-Fix linting issues:
-
-```sh
 pnpm format
+pnpm clean
 ```
 
 ---

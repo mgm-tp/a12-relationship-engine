@@ -1,17 +1,14 @@
 {
 	"name": "@com.mgmtp.a12.relationship/relationship-server",
 	"private": true,
-	"version": "3.1.1-SNAPSHOT",
+	"version": "3.2.0",
 	"author": "mgm technology partners",
 	"license": "UNLICENSED",
 	"description": "Dev server for Relationship Engine showcase",
 	"type": "module",
 	"scripts": {
-		"gradle": "node ../gradle.js",
-		"clean": "pnpm gradle clean",
-		"compile": "pnpm gradle build",
-		"start": "pnpm run start:app",
-		"start:app": "pnpm gradle bootRun",
-		"dist": "pnpm gradle bootJar"
+		"compile": "gradle build",
+		"start": "gradle bootRun",
+		"dist": "gradle bootJar"
 	}
 }

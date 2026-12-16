@@ -1,0 +1,105 @@
+{
+	"header": {
+		"id": "Team_AvailableItemsOverview--TeamMember",
+		"modelType": "overview",
+		"modelVersion": "39.2.0",
+		"locales": [
+			{
+				"code": "de"
+			},
+			{
+				"code": "en"
+			}
+		],
+		"labels": [
+			{
+				"locale": "en",
+				"text": "Available Items"
+			},
+			{
+				"locale": "de",
+				"text": "Verfügbare Elemente"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "document-model-for-overview",
+				"modelType": "document",
+				"alias": "DM",
+				"reference": "Team-document"
+			},
+			{
+				"purpose": "query-model-for-overview",
+				"modelType": "query",
+				"reference": "Team_AvailableItemsOverview--TeamMember-query"
+			}
+		]
+	},
+	"content": {
+		"columns": [
+			{
+				"id": "column_c9ad3",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_c9ad3",
+				"sortable": true,
+				"preferredSorting": "ASC"
+			},
+			{
+				"id": "column_c2497",
+				"width": 1,
+				"styles": {},
+				"elementRef": "field_c2497",
+				"sortable": true,
+				"preferredSorting": "ASC"
+			}
+		],
+		"rowActionGroup": {
+			"actions": [
+				{
+					"event": "event_add_link",
+					"icon": {
+						"name": "add"
+					}
+				}
+			]
+		},
+		"subHeaderBox": {
+			"leftSlot": [],
+			"rightSlot": [
+				{
+					"type": "filter"
+				}
+			]
+		},
+		"footerBox": {
+			"leftSlot": [],
+			"rightSlot": []
+		},
+		"configuration": {
+			"enableFilter": true,
+			"showFullTextSearch": false,
+			"pagingSize": 50,
+			"initialSorting": [
+				{
+					"idref": "column_c9ad3"
+				}
+			],
+			"filterConfiguration": {
+				"showFilterButton": true,
+				"showFilterBar": true,
+				"filterMode": "all_columns"
+			}
+		},
+		"rowActivation": {
+			"type": "event",
+			"event": "event_add_link"
+		}
+	}
+}

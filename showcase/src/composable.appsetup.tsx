@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import "./config/dev.config.js";
 import "./config/server-connector.js";
@@ -37,6 +9,7 @@ import "@com.mgmtp.a12.widgets/widgets-core/styles/basic.css";
 import React from "react";
 import { Provider } from "react-redux";
 
+import { pipe } from "fp-ts/lib/function.js";
 import * as ReactDOM from "react-dom/client";
 import type { Store } from "redux";
 
@@ -45,9 +18,6 @@ import {
 	addWrapper,
 	ModelActions,
 	addCustomSagas,
-	combineFeatures,
-	addDataHandlers,
-	type DataHandler,
 	withDynamicConfig,
 	ModuleRegistryProvider,
 	type A12ApplicationConfig,
@@ -60,12 +30,8 @@ import { withDirtyHandling } from "@com.mgmtp.a12.client/client-core/dirtyHandli
 import { withPlatformModelLoader } from "@com.mgmtp.a12.client/client-core/modelLoader";
 import { withCRUD } from "@com.mgmtp.a12.crud/crud-core";
 import { withFormEngine } from "@com.mgmtp.a12.formengine/formengine-core";
-import {
-	platformAttachmentLoader,
-	createEmptyDocumentDataProvider,
-	platformSingleDocumentDataProvider
-} from "@com.mgmtp.a12.formengine/formengine-core";
-import { withOverviewEngine, OverviewEngineFactories } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { platformAttachmentLoader } from "@com.mgmtp.a12.formengine/formengine-core";
+import { withOverviewEngine } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import {
 	withRelationshipEngine,
 	RelationshipEngineFactories
@@ -90,12 +56,6 @@ createModules(createViewNGComponents("new"), "new").forEach((module) =>
 	ModuleRegistryProvider.getInstance().addModule(module)
 );
 
-const dataHandlers: DataHandler[] = [
-	createEmptyDocumentDataProvider(),
-	platformSingleDocumentDataProvider,
-	...OverviewEngineFactories.createDataProviders()
-];
-
 const withShowcaseContext = <T extends A12ApplicationConfig>(cfg: T) =>
 	addWrapper(ShowcaseContextProvider, "outer")(cfg);
 
@@ -103,38 +63,41 @@ const initialConfig: A12ApplicationConfig = {
 	config: { overridePlatformSagas: [], dataHandlers: [] },
 	initialActions: ({ dispatch }: Store) => fetchModelGraph(dispatch),
 	deepLinking: { config: { applyTriggers: [ModelActions.setModelGraph] } },
+	// Every table of the composable showcase renders with the DataTable, as the Relationship Engine panes always do.
+	// Views the modules mount directly bypass these view configs and set the flag themselves (viewNGComponents.tsx,
+	// the customization examples).
 	formEngine: {
-		sagas: RelationshipEngineFactories.createFormEngineSagaOptions({ attachmentLoader: platformAttachmentLoader })
-	}
+		sagas: RelationshipEngineFactories.createFormEngineSagaOptions({ attachmentLoader: platformAttachmentLoader }),
+		viewConfig: { enableDataTable: true }
+	},
+	overviewEngine: { viewConfig: { enableDataTable: true } },
+	crud: { viewConfig: { overviewCRUD: { enableDataTable: true }, formCRUD: { enableDataTable: true } } }
 };
 
 const { store, initialActions, Component } = createA12ApplicationSetup(
-	combineFeatures(
-		combineFeatures(addDataHandlers(...dataHandlers), addCustomSagas(selectRowReadonlySaga, handleErrorSaga)),
+	pipe(
+		initialConfig,
+		addCustomSagas(selectRowReadonlySaga, handleErrorSaga),
 
-		combineFeatures(
-			withModel(APPLICATION_MODEL_PLACEHOLDER), // not used, DynamicConfiguration provides the model
-			withDynamicConfig,
-			withDataServicesConfiguration,
-			withFormEngine,
-			withOverviewEngine,
-			withRelationshipEngine,
-			withCRUD,
-			withPlatformModelLoader
-		),
+		withModel(APPLICATION_MODEL_PLACEHOLDER), // not used, DynamicConfiguration provides the model
+		withDynamicConfig,
+		withDataServicesConfiguration,
+		withFormEngine,
+		withOverviewEngine,
+		withRelationshipEngine,
+		withCRUD,
+		withPlatformModelLoader,
 
-		combineFeatures(
-			withShowcaseContext,
-			withTheme,
-			withSizeDetector,
-			withNotification,
-			withReduxDevtool,
-			withDirtyHandling,
-			addDeepLinkingSagas,
+		withShowcaseContext,
+		withTheme,
+		withSizeDetector,
+		withNotification,
+		withReduxDevtool,
+		withDirtyHandling,
+		addDeepLinkingSagas,
 
-			addCustomSagas(addChildCategorySaga, reloadOnProductTypeChangeSaga)
-		)
-	)(initialConfig)
+		addCustomSagas(addChildCategorySaga, reloadOnProductTypeChangeSaga)
+	)
 );
 
 // ----- Mount Application -----

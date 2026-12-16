@@ -1,0 +1,92 @@
+{
+	"header": {
+		"id": "CategoryCategory",
+		"modelType": "relationship",
+		"modelVersion": "4.0.0",
+		"labels": [
+			{
+				"locale": "en",
+				"text": "CategoryCategory"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"locales": [
+			{
+				"code": "en"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "ParentCategory",
+				"reference": "Category-document"
+			},
+			{
+				"purpose": "Document model",
+				"modelType": "document",
+				"alias": "ChildCategory",
+				"reference": "Category-document"
+			}
+		]
+	},
+	"content": {
+		"linkDocumentModel": null,
+		"duplicatesAllowed": true,
+		"labels": [
+			{
+				"locale": "en",
+				"text": "CategoryCategory"
+			}
+		],
+		"entityCharacteristics": [
+			{
+				"role": "ParentCategory",
+				"documentModel": "Category-document",
+				"ordered": false,
+				"labels": [
+					{
+						"locale": "en",
+						"text": "belongs to"
+					},
+					{
+						"locale": "de",
+						"text": "gehört zu"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": false,
+						"upperLimit": 1
+					}
+				}
+			},
+			{
+				"role": "ChildCategory",
+				"documentModel": "Category-document",
+				"ordered": false,
+				"labels": [
+					{
+						"locale": "en",
+						"text": "contains"
+					},
+					{
+						"locale": "de",
+						"text": "enthält"
+					}
+				],
+				"linkConstraints": {
+					"multiplicity": {
+						"unbounded": true,
+						"upperLimit": null
+					}
+				}
+			}
+		]
+	}
+}

@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-    
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS. 
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 = Migration Instructions
 
@@ -23,6 +11,129 @@ TIP: For migrating from the current architecture to the new architecture, see th
 
 CAUTION: Please have a look at link:/docs/OVERALL/migration_guide/index.html[Migration to latest A12] chapter
 for an explanation of general steps.
+
+=== 3.2.0
+
+==== New peer dependency `fp-ts`
+
+*Tooling:* none.
+
+`fp-ts` `^2.16.11` is a new peer dependency of `relationshipengine-core` and `crud-core`, the
+version `client-core` already depends on. The package manager provides it through `client-core`;
+add it to the application's `package.json` if it does not install peers automatically.
+
+An application setup that still composes the Relationship Engine, Form Engine or Overview Engine
+features with `combineFeatures` replaces it when it moves to Client 17.2.0, which removed that
+experimental export: apply the feature builders in sequence instead, for example through `pipe` from
+`fp-ts/lib/function.js`, keeping the builder order.
+
+==== Render the new-architecture panes with the DataTable
+
+*Tooling:* none.
+
+The Overview Engine panes of the new architecture — the available and selected items panes of
+`DualPane` and the pane of `TableList` — always render with Overview Engine's `DataTable`
+renderer. The legacy `Table` widget is no longer used for them, and an `enableDataTable: false`
+passed to a pane is ignored. The legacy architecture is unaffected.
+
+* Overview Engine 39.2.0 and Widgets 39.2.0 or later are required: raise
+  `@com.mgmtp.a12.overviewengine/overviewengine-core` and `@com.mgmtp.a12.widgets/widgets-core` to
+  them. The peer dependency ranges of the Relationship Engine start there.
+* A customized `Table` widget in the Overview Engine widget map no longer affects these panes;
+  customize the `DataTable` widget instead.
+* A selected row whose link is removed but not saved is no longer disabled and shows no badge:
+  it is greyed through the DataTable's `inactive` highlight, so its Restore row action keeps
+  working, is non-interactive and is described by its `title`. Style it
+  through the class name `relationship-engine-row--removed`.
+
+See <<_table_renderer,Table renderer>>.
+
+==== An unresolved link document form now aborts the save with a visible error
+
+*Tooling:* none.
+
+A save on a relationship that declares a `linkDocumentModel` but resolves no link document
+form now aborts with a visible error, where the save previously went through and persisted
+the link without its document.
+
+==== Opt in to the scalable pagination of the legacy dual pane and table list
+
+*Tooling:* none — no change required.
+
+The legacy dual pane selection and table list can render the `Pagination` widget with
+`type="input"`, whose page number field scales to any page count, instead of the page select.
+Applications with relationships that have many candidates opt in through
+`createRelationshipFormModelMap({ paginationType: "input" })`. Without it, nothing changes.
+Widgets 39.2.0 is required, as for the change above.
+
+See <<legacy-pagination-type,Pagination for many candidates>>.
+
+==== Set relationship labels in the Relationship UI Model
+
+*Tooling:* none.
+
+The title of a Relationship UI element in the Form Model, the `CustomScreenElement` or
+`DetachedRepeat` that references a Relationship UI Model, is no longer displayed. The label comes
+from `header.labels` of the Relationship UI Model, then from the label of the target role. The
+legacy architecture never displayed this title.
+
+* Move such a title to `header.labels` of the referenced Relationship UI Model. The SME warns on
+  every Relationship UI element whose title has content.
+* The label is localized: an application translation of
+  `relationship.relationshipUiModel.<id of the Relationship UI Model>.labels` or of the target role key
+  `relationship.relationshipModel.<name of the relationship>.<name of the role>.labels` replaces the
+  model text. A label missing in the current language is not displayed, as in the legacy
+  architecture.
+
+See <<_relationship_ui_model_label,Label>>.
+
+==== Customize the widget map and the embedded Overview Engine components of the new architecture
+
+*Tooling:* none.
+
+An application can now customize which components and widgets the embedded Overview Engine renders.
+Register a custom `OverviewEngine` entry in the `ComponentMap` that renders the default
+`OverviewEngineNG` with your overrides spread onto the `componentMap`/`widgetMap` props it receives.
+The `widgetMap` option of `RelationshipEngineFactories.createFormModelMap` is supported as well. All
+of this is optional; an application that supplies none of it keeps today's defaults unchanged.
+
+See <<_widgetmap,WidgetMap>> and <<_customizing_the_embedded_overview_engines_components,Customizing the embedded Overview Engine's components>>.
+
+==== Require a complete componentMap/widgetMap on createFormModelMap
+
+*Tooling:* none.
+
+This is a *breaking change* to the `@experimental` `componentMap`/`widgetMap` options of
+`RelationshipEngineFactories.createFormModelMap`: they now require a complete map when provided,
+rather than merging a partial one onto the defaults as before.
+
+[source,typescript]
+----
+// Before
+createFormModelMap({ componentMap: { TableList: CustomTableList } });
+
+// After
+createFormModelMap({ componentMap: { ...DefaultComponentMap, TableList: CustomTableList } });
+----
+
+A caller passing a partial object must spread the now-public `DefaultComponentMap`/`DefaultWidgetMap`
+with its overrides to build a complete map.
+
+===== Migrating from a partial map
+
+A caller that previously overrode only one entry and relied on the result being merged with the
+defaults now sees the other entries disappear unless it spreads the default itself:
+
+[source,typescript]
+----
+// Before — relied on the result being merged with RE's defaults
+createFormModelMap({ componentMap: { Button: MyButton } });
+
+// After — spread the now-public defaults explicitly
+createFormModelMap({ componentMap: { ...DefaultComponentMap, Button: MyButton } });
+----
+
+The same applies to `widgetMap` with `DefaultWidgetMap`.
 
 === 3.1.0
 

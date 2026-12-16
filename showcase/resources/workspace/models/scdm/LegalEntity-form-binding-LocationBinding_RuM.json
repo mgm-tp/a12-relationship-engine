@@ -1,0 +1,44 @@
+{
+	"header": {
+		"id": "LegalEntity-form-binding-LocationBinding_RuM",
+		"modelType": "relationship-ui",
+		"modelVersion": "2.2.0",
+		"labels": [
+			{
+				"locale": "en",
+				"text": "LocationBinding"
+			},
+			{
+				"locale": "de",
+				"text": "LocationBinding"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "availableItems",
+				"modelType": "overview",
+				"reference": "Address-overview--Location"
+			},
+			{
+				"purpose": "selectedItems",
+				"modelType": "overview",
+				"reference": "LocationLinks-overview-edit"
+			}
+		]
+	},
+	"content": {
+		"component": {
+			"componentType": "DualPaneSelection",
+			"availableItemsOverviewModel": "Address-overview--Location",
+			"selectedItemsOverviewModel": "LocationLinks-overview-edit"
+		},
+		"relationshipName": "Location",
+		"targetRole": "address"
+	}
+}

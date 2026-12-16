@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 = Modeling
 
@@ -36,6 +24,25 @@ Per-model choices that influence runtime behavior: whether a link document is re
 
 Because the UI model is a regular A12 model, it is loaded with the model graph at application start, validated against its schema, and resolved by name when an activity is opened.
 
+[#_relationship_ui_model_label]
+=== Label
+
+The label above a relationship UI is the first of these that is set in the current language:
+
+. `header.labels` of the Relationship UI Model, localized with the key
+  `relationship.relationshipUiModel.<id of the Relationship UI Model>.labels`.
+. The label of the target role in the Relationship Model, localized with the key
+  `relationship.relationshipModel.<name of the relationship>.<name of the role>.labels`.
+
+An application translation of a key takes precedence over the model text, see
+<<relationship-localization,Custom Localization>>. If neither is set in the current language, no
+label is displayed, unless the application's localizer falls back to another locale. A Dropdown
+without a label displays the label of the field that `elementRef` references.
+
+The title of the form element that places the Relationship UI Model in a Form Model, a `CustomScreenElement` with a `reference` or a `DetachedRepeat` with the `a12-relationship-ui-model-reference` annotation, is not displayed.
+
+To hide the label, set `content.labelHidden` to `true`, available from Relationship UI Model version 2.2.0. The label is also hidden in the edit dialog of a Table List, and screen readers still announce it.
+
 == Query Model
 
 A Query Model is the single mechanism through which a Relationship UI Model fetches documents. It encapsulates a query definition (constraint, projection, ordering, paging) and is referenced by name from the Relationship UI Model.
@@ -46,7 +53,7 @@ Dropdown::
 References Query Models *directly* in the UI model: one for the candidate set (what the user can pick) and one for the selected item (what is currently chosen). The dropdown does not go through an Overview Model.
 
 Dual Pane::
-References Query Models *via the Overview Model* of each pane. The selected items pane and the available items pane each have their own Overview Model, and each Overview Model carries the Query Model that drives its data.
+References Query Models *via the Overview Model* of each pane. The selected items pane and the available items pane each have their own Overview Model, and each Overview Model carries the Query Model that drives its data. Rows in the available items pane that are already linked or added are disabled, unless the Relationship Model sets `duplicatesAllowed: true`.
 
 Table List::
 References Query Models via the Overview Model of the list. If the Table List allows editing through a dialog with selection, the dialog references additional Query Models the same way a Dual Pane would.
@@ -79,7 +86,7 @@ image::assets/images/new-architecture/modeling-hierarchy.png[Modeling hierarchy 
 A typical Dual Pane wires up like this at runtime:
 
 . The activity is opened. The model graph supplies the activity's Form Engine model and every Relationship UI Model referenced from it.
-. The Relationship Engine creates one set of data holders per Relationship UI Model (selected items instance, available items instance, optional dropdown selection) using the UI model's relationship metadata.
+. The Relationship Engine creates one set of data holders per Relationship UI Model (selected/available items, optional dropdown selection) from the UI model's relationship metadata, plus, for a Table List host only, one set per edit-dialog-nested component instance, keyed `<uiModel>__<hostComponent>EditModal`; the nested component is always a Dual Pane Selection, and its `selected`/`available` share a derived instance id. The edit dialog's requests are resolved by that instance, so its Overview Model may be the same one the host uses; the extraction tool still emits a clone, which remains the recommended default.
 . The available items pane's Overview Model resolves its Query Model; query variables are substituted from the activity descriptor or, for Composed Document Model activities, or from the resolved source document on the Document Graph.
 . The selected items pane's Overview Model is similarly resolved. The Relationship Engine additionally extends the selected items pane query at runtime when there are pending but unsaved targets, so the selected pane can accurately reflect the changelog together with the persisted data.
 . User actions in either pane produce changelog entries; selectors recompute drafting rows, lifecycle badges and effective changes for the next save.

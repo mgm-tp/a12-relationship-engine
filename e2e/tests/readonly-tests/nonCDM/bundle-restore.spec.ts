@@ -1,40 +1,39 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 
-import { Selector, Showcase } from "../../../support/utils.js";
+import { RowState, Selector, Showcase } from "../../../support/utils.js";
 
 test.describe.configure({ mode: "parallel" });
+
+// The modal pane's selected-items query declares no sort, so page through its pagination instead of assuming "Zut Shoes" is on page 1.
+async function findRowAcrossPages(pane: Locator, rowText: string): Promise<Locator> {
+	const combobox = pane.locator(Selector.PAGINATION).getByRole("combobox");
+	await expect(combobox).toBeVisible();
+
+	const pageOptions = combobox.locator("option");
+	await expect.poll(() => pageOptions.count()).toBeGreaterThan(0);
+	const pageCount = await pageOptions.count();
+
+	for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+		if (pageNumber > 1) {
+			const rowsBeforePageChange = await pane.getByRole("row").allTextContents();
+			await combobox.selectOption(String(pageNumber));
+			await expect(combobox).toHaveValue(String(pageNumber));
+			await expect.poll(() => pane.getByRole("row").allTextContents()).not.toEqual(rowsBeforePageChange);
+		}
+
+		const row = pane.getByRole("row").filter({ hasText: rowText });
+
+		if ((await row.count()) > 0) {
+			return row;
+		}
+	}
+
+	throw new Error(`"${rowText}" not found across ${pageCount} pages of the Selected Items pane`);
+}
 
 test.describe("Bundle restore - link document data preservation (non-CDM)", () => {
 	test.beforeEach(async ({ page }) => {
@@ -56,22 +55,20 @@ test.describe("Bundle restore - link document data preservation (non-CDM)", () =
 		// Locate the Selected Items table within the modal overlay
 		const overlayContentBoxSelector = `${Selector.MODAL_OVERLAY} ${Selector.CONTENT_BOX}`;
 		const selectedItems = page.locator(overlayContentBoxSelector).filter({ hasText: "Selected Items" }).last();
-		const zutRow = selectedItems.getByRole("row").filter({ hasText: "Zut Shoes" });
+		const zutRow = await findRowAcrossPages(selectedItems, "Zut Shoes");
 		await expect(zutRow).toBeVisible();
 		await expect(zutRow).toContainText("98");
 
 		// Remove — non-CDM keeps link-document data visible in the pending-removal row
 		await zutRow.locator("button").filter({ hasText: "remove_circle" }).click();
 		await expect(zutRow).toContainText("98");
-		await expect(zutRow.locator('[title="Disable"]')).toBeVisible();
-		await expect(zutRow.locator('[title="Info"]')).toBeVisible();
+		await RowState.expectPendingRemoval(zutRow);
 
-		// Restore — a deletion captures the link's document, so a server-loaded link is restorable.
+		// Restore — a deletion captures the link's document, so a server-loaded link is restorable. The row then
+		// carries no pending-change styling: the link is back to the state the server already holds.
 		await zutRow.locator("button").filter({ hasText: "add_circle" }).click();
 		await expect(zutRow).toContainText("98");
-		await expect(zutRow.locator('[title="Success"]')).toBeVisible();
-		await expect(zutRow.locator('[title="Disable"]')).not.toBeVisible();
-		await expect(zutRow.locator('[title="Info"]')).not.toBeVisible();
+		await RowState.expectNoPendingChange(zutRow);
 
 		// Cancel to avoid backend persistence (readonly test)
 		await page.getByRole("button", { name: "Cancel" }).click();

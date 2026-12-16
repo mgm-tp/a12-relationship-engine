@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-    
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS. 
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 = Migration Instructions
 
@@ -21,6 +9,29 @@ THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPR
 
 Please have a look at link:/docs/OVERALL/migration_guide/index.html[Migration to latest A12] chapter
 for an explanation of general steps.
+
+=== 3.2.0
+
+==== Overview Engine and Widgets peer dependencies raised to 39.2
+
+*Tooling:* none — manual change.
+
+The minimum supported Overview Engine and Widgets versions have been raised to 39.2 (from `^39.0.0`
+and `^39.0.1`), which the Relationship Engine released alongside requires. Ensure your project's
+`package.json` meets this minimum for `@com.mgmtp.a12.overviewengine/overviewengine-core` and
+`@com.mgmtp.a12.widgets/widgets-core`. The CRUD components themselves are
+unchanged.
+
+==== Supply a `formModelMap` to the CRUD form view
+
+*Tooling:* none.
+
+`CRUDViews.FormEngineWithRelationshipEngineView` now honors a caller-supplied `formModelMap` prop
+instead of silently clobbering it with the CRUD defaults. No consumer action is required: an
+application that passes no `formModelMap` sees unchanged behavior. An application that already
+passed one and relied on it being ignored is unlikely, since the prop previously had no effect.
+
+See <<crud-form-view,CRUD form view>>.
 
 === 3.0.0
 
@@ -150,7 +161,7 @@ One solution is to override the dependency in your package.json. You also have t
 }
 ----
 
-==== Remove `onDocumentClick` and `onDocumentDoubleClick` callbacks for `OverviewCRUD`
+==== Remove `onDocumentClick` and `onDocumentDoubleClick` callbacks for the CRUD overview view
 
-CRUDViews.OverviewCRUD is now switched to the new OverviewEngine's ViewComponent, this results in the 2 callbacks
-`onDocumentClick` and `onDocumentDoubleClick` no longer available. Refer to OverviewEngine's migration instruction for more details.
+The CRUD overview view (`CRUDViews.OverviewEngineView`, view name `"OverviewCRUD"`) now wraps the Overview Engine view `OverviewEngineFactories.ViewComponent`. As a result, the callbacks
+`onDocumentClick` and `onDocumentDoubleClick` are no longer available. Refer to the Overview Engine migration instructions for more details.

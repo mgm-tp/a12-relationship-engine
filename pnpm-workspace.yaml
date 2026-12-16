@@ -3,8 +3,10 @@ loglevel: info
 strictPeerDependencies: false
 lockfileIncludeTarballUrl: false
 
-minimumReleaseAge: 10080
+# Artifactory quarantines external npm versions younger than 7 days: 7 days + 1 hour, in minutes
+minimumReleaseAge: 10140
 
+# Our own packages are not quarantined
 minimumReleaseAgeExclude:
   - "@com.mgmtp.a12.*/*"
 
@@ -21,28 +23,28 @@ peerDependencyRules:
 
 catalogs:
   a12:
-    "@com.mgmtp.a12.base/base-model-api": "^30.1.0"
-    "@com.mgmtp.a12.client/client-application-model-migration": "^17.1.0"
-    "@com.mgmtp.a12.client/client-core": "^17.1.0"
+    "@com.mgmtp.a12.base/base-model-api": "^30.1.2"
+    "@com.mgmtp.a12.client/client-application-model-migration": "^17.2.0"
+    "@com.mgmtp.a12.client/client-core": "^17.2.0"
     "@com.mgmtp.a12.client/typescript-fsa-redux-5-compat": "^1.0.2"
-    "@com.mgmtp.a12.dataservices/dataservices-access": "^39.1.0"
-    "@com.mgmtp.a12.dataservices/dataservices-relationship-model-migration": "^39.1.0"
-    "@com.mgmtp.a12.expression/expression-core": "^3.1.0"
-    "@com.mgmtp.a12.formengine/formengine-core": "^39.1.0"
-    "@com.mgmtp.a12.formengine/formengine-model-migration": "^39.1.0"
-    "@com.mgmtp.a12.kernel/kernel-core-runtime-api-ts": "^31.3.0"
-    "@com.mgmtp.a12.kernel/kernel-md-facade": "^31.3.0"
-    "@com.mgmtp.a12.migrationtool/migrationtool-utils": "^3.0.2"
-    "@com.mgmtp.a12.migrationtool/migrationtool-core": "^3.0.2"
-    "@com.mgmtp.a12.overviewengine/overviewengine-core": "^39.1.0"
-    "@com.mgmtp.a12.overviewengine/overviewengine-model-migration": "^39.1.0"
+    "@com.mgmtp.a12.dataservices/dataservices-access": "^39.2.0"
+    "@com.mgmtp.a12.dataservices/dataservices-relationship-model-migration": "^39.2.0"
+    "@com.mgmtp.a12.expression/expression-core": "^3.1.1"
+    "@com.mgmtp.a12.formengine/formengine-core": "^39.2.0"
+    "@com.mgmtp.a12.formengine/formengine-model-migration": "^39.2.0"
+    "@com.mgmtp.a12.kernel/kernel-core-runtime-api-ts": "^31.3.2"
+    "@com.mgmtp.a12.kernel/kernel-md-facade": "^31.3.2"
+    "@com.mgmtp.a12.migrationtool/migrationtool-utils": "^3.2.0"
+    "@com.mgmtp.a12.migrationtool/migrationtool-core": "^3.2.0"
+    "@com.mgmtp.a12.overviewengine/overviewengine-core": "^39.2.0"
+    "@com.mgmtp.a12.overviewengine/overviewengine-model-migration": "^39.2.0"
     "@com.mgmtp.a12.utils/utils-collections": "^7.0.1"
-    "@com.mgmtp.a12.utils/utils-connector": "^9.0.4"
-    "@com.mgmtp.a12.querymodel/querymodel-core": "^39.1.0"
-    "@com.mgmtp.a12.utils/utils-localization": "^8.1.0"
-    "@com.mgmtp.a12.utils/utils-localization-react": "^8.1.0"
-    "@com.mgmtp.a12.utils/utils-logging": "^7.1.0"
-    "@com.mgmtp.a12.widgets/widgets-core": "^39.1.0"
+    "@com.mgmtp.a12.utils/utils-connector": "^9.0.5"
+    "@com.mgmtp.a12.querymodel/querymodel-core": "^39.2.0"
+    "@com.mgmtp.a12.utils/utils-localization": "^8.1.1"
+    "@com.mgmtp.a12.utils/utils-localization-react": "^8.1.1"
+    "@com.mgmtp.a12.utils/utils-logging": "^7.1.1"
+    "@com.mgmtp.a12.widgets/widgets-core": "^39.2.1"
 
   a12ranges:
     "@com.mgmtp.a12.base/base-model-api": "^30.0.1"
@@ -53,15 +55,16 @@ catalogs:
     "@com.mgmtp.a12.formengine/formengine-core": "^39.1.0"
     "@com.mgmtp.a12.kernel/kernel-core-runtime-api-ts": "^31.1.0"
     "@com.mgmtp.a12.kernel/kernel-md-facade": "^31.1.0"
-    "@com.mgmtp.a12.overviewengine/overviewengine-core": "^39.0.0"
+    "@com.mgmtp.a12.overviewengine/overviewengine-core": "^39.2.0"
     "@com.mgmtp.a12.querymodel/querymodel-core": "^0.2.0 || ^39.0.2"
     "@com.mgmtp.a12.utils/utils-connector": "^9.0.1"
     "@com.mgmtp.a12.utils/utils-localization": "^8.0.1"
     "@com.mgmtp.a12.utils/utils-localization-react": "^8.0.1"
     "@com.mgmtp.a12.utils/utils-logging": "^7.0.1"
-    "@com.mgmtp.a12.widgets/widgets-core": "^39.0.1"
+    "@com.mgmtp.a12.widgets/widgets-core": "^39.2.0"
 
   libs:
+    "fp-ts": "^2.16.11"
     "react": "^19.2.6"
     "react-dom": "^19.2.6"
     "react-redux": "^9.2.0"
@@ -72,10 +75,14 @@ catalogs:
     "react-dnd": "^16.0.1"
     "@types/react": "^19.2.6"
     "@types/react-dom": "^19.2.3"
-    "typescript": "6.0.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "@typescript/native": "npm:typescript@7.0.2"
+
+  libsRanges:
+    "fp-ts": "^2.16.11"
 
   devLibs:
-    "@playwright/test": "^1.46.1"
+    "@playwright/test": "1.61.0"
     "@com.mgmtp.a12.devtools/tsconfig": "^2.0.1"
     "@types/node": "^22.15.0"
     "@vitest/coverage-v8": "^4.1.8"

@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Annotation } from "@com.mgmtp.a12.base/base-model-api";
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
@@ -41,6 +13,7 @@ import type { EntityInstancePath } from "@com.mgmtp.a12.kernel/kernel-md-facade"
 
 import { RelationshipEngineDataHolder } from "../../dataHolder.js";
 import { DocumentGraph } from "../../state.js";
+import { findDistinctTargetEntity, matchesDistinctParticipants } from "../../utils/linkParticipantPredicate.js";
 import { DocumentGraphSelectors } from "../documentGraph.js";
 import type {
 	CdmMeta,
@@ -115,13 +88,12 @@ const docRefReselect = createSelector(
 		// 1. Drafting documents take priority
 		const draftingResult = resolveActiveDetachedRepeatDoc(activeDetachedRepeatRows, entityInstancePath);
 
-		if (draftingResult) {
-			return draftingResult;
-		}
-
 		// 2. No document/link state or no document models: resolve directly from root document data
 		if (!documentGraph || !documentModels) {
-			return resolveFromRootDocData(activityInstance, documentModels?.documentModel.header.id, entityInstancePath);
+			return (
+				draftingResult ??
+				resolveFromRootDocData(activityInstance, documentModels?.documentModel.header.id, entityInstancePath)
+			);
 		}
 
 		const rootDocumentModel = documentModels.documentModel;
@@ -150,6 +122,17 @@ const docRefReselect = createSelector(
 			initialDocumentModel.header.annotations,
 			entityInstancePath
 		);
+
+		if (draftingResult) {
+			// A CDM-native field of the row (e.g. a computed count) is not part of the row's target document.
+			return boundaries?.at(-1)?.isField
+				? {
+						docRef: DocumentGraph.ROOT_DOC_REF,
+						documentModelName: initialDocumentModel.header.id,
+						targetInstancePath: DocumentPath.toString(entityInstancePath)
+					}
+				: draftingResult;
+		}
 
 		if (!boundaries || boundaries.length === 0) {
 			return undefined;
@@ -371,7 +354,7 @@ function resolveDocRefViaLink(
 		return undefined;
 	}
 
-	const docRefValue = extractTargetDocRef(links[hintedIndex], relationshipMeta.targetRole);
+	const docRefValue = extractTargetDocRef(links[hintedIndex], effectiveSourceDocRef, relationshipMeta.targetRole);
 
 	if (docRefValue === undefined) {
 		return undefined;
@@ -381,8 +364,10 @@ function resolveDocRefViaLink(
 }
 
 /**
- * Find all links matching source docRef, relationship model, and target role.
- * All three are verified against the link descriptor, not just source/target matching.
+ * Find all links matching source docRef, relationship model, and target role. Source and target
+ * role must be satisfied by two distinct entities of the link descriptor — a self-referencing
+ * relationship can otherwise let one entity be misreported as both source and target (see
+ * `linkParticipantPredicate.ts`).
  */
 function findMatchingLinks(
 	documentGraph: DocumentGraph,
@@ -402,26 +387,17 @@ function findMatchingLinks(
 
 		const descriptor = link.linkRef.linkDescriptor;
 
-		// Verify relationship model matches
 		if (descriptor.relationshipModel !== relationshipModel) {
 			continue;
 		}
 
-		// Verify source docRef and target role are both present in entities
-		let hasSource = false;
-		let hasTargetRole = false;
-
-		for (const entity of descriptor.entities as Relationship.LinkRef["linkDescriptor"]["entities"]) {
-			if (entity.docRef === sourceDocRef) {
-				hasSource = true;
-			}
-
-			if (entity.role === targetRole) {
-				hasTargetRole = true;
-			}
-		}
-
-		if (hasSource && hasTargetRole) {
+		if (
+			matchesDistinctParticipants(
+				descriptor.entities as Relationship.LinkRef["linkDescriptor"]["entities"],
+				(entity) => entity.docRef === sourceDocRef,
+				(entity) => entity.role === targetRole
+			)
+		) {
 			result.push(link);
 		}
 	}
@@ -429,14 +405,16 @@ function findMatchingLinks(
 	return result;
 }
 
-function extractTargetDocRef(link: DocumentGraph.Link, targetRole: string): string | undefined {
-	for (const entity of link.linkRef.linkDescriptor.entities as Relationship.LinkRef["linkDescriptor"]["entities"]) {
-		if (entity.role === targetRole) {
-			return entity.docRef ?? undefined;
-		}
-	}
+function extractTargetDocRef(link: DocumentGraph.Link, sourceDocRef: string, targetRole: string): string | undefined {
+	const entities = link.linkRef.linkDescriptor.entities as Relationship.LinkRef["linkDescriptor"]["entities"];
 
-	return undefined;
+	return (
+		findDistinctTargetEntity(
+			entities,
+			(entity) => entity.docRef === sourceDocRef,
+			(entity) => entity.role === targetRole
+		)?.docRef ?? undefined
+	);
 }
 
 /** Name of the group that wraps link document data in the CDM model. */

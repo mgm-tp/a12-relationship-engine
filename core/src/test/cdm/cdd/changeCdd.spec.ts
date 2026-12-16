@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import * as Fs from "node:fs";
 import * as Path from "node:path";
@@ -110,9 +82,7 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 						handleGroupAdded
 					);
 
-					expect(dgResult.documents.length, "one document added").to.equal(
-						dgBefore.documents.length + newGroups.length
-					);
+					expect(dgResult.documents.length, "one document added").toBe(dgBefore.documents.length + newGroups.length);
 
 					const newDgDocs = newGroups.map((group) =>
 						dgResult.documents.find((d) => d.loadingState === "loaded" && fastDeepEqual(d.document as unknown, group))
@@ -122,19 +92,19 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 						expect(
 							newDgDoc,
 							"new DG document with loadingState=loaded and containing given group as document"
-						).to.not.equal(undefined);
+						).not.toBe(undefined);
 					}
 
 					const newLinkSpecs = makeLinkSpecs(newDgDocs.map((doc) => doc?.docRef ?? ""));
 					expect(
 						dgResult.links.length,
 						`expected ${dgBefore.links.length + newLinkSpecs.length}, but found ${dgResult.links.length}`
-					).to.equal(dgBefore.links.length + newLinkSpecs.length);
+					).toBe(dgBefore.links.length + newLinkSpecs.length);
 
 					const newLinks = newLinkSpecs.map((spec) => dgResult.links.find(dgLinkComparator(spec)));
 
 					for (const newLink of newLinks) {
-						expect(newLink, "new DG link with expected specs").to.not.equal(undefined);
+						expect(newLink, "new DG link with expected specs").not.toBe(undefined);
 					}
 				};
 			}
@@ -285,8 +255,8 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 
 				test("does not add a group as a document+link", () => {
 					const { dgResult, dgBefore } = addGroupFixture();
-					expect(dgResult.documents.length, "no document added").to.equal(dgBefore.documents.length);
-					expect(dgResult.links.length, "no link added").to.equal(dgBefore.links.length);
+					expect(dgResult.documents.length, "no document added").toBe(dgBefore.documents.length);
+					expect(dgResult.links.length, "no link added").toBe(dgBefore.links.length);
 				});
 
 				test("updates the surrounding document with the changed value", () => {
@@ -296,7 +266,7 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 					assertObject(changedSubDocument);
 					assertCondition(changedSubDocument.loadingState === "loaded");
 
-					expect((changedSubDocument.document as any).businessPartner.notes).to.be.deep.equal([newGroup]);
+					expect((changedSubDocument.document as any).businessPartner.notes).toEqual([newGroup]);
 				});
 			});
 
@@ -336,8 +306,8 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 				test("updates the surrounding document to contain the group instance copy as last element in the respective array", () => {
 					const { updatedDocument } = copyGroupFixture();
 
-					expect((updatedDocument as any).document.businessPartner.notes.length).to.be.equal(3);
-					expect((updatedDocument as any).document.businessPartner.notes[2].note).to.be.equal("some text");
+					expect((updatedDocument as any).document.businessPartner.notes.length).toBe(3);
+					expect((updatedDocument as any).document.businessPartner.notes[2].note).toBe("some text");
 				});
 			});
 		});
@@ -394,15 +364,13 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 							}
 						})
 					);
-					expect(dgResult.documents.length, "no document added").to.equal(dgBefore.documents.length);
-					expect(dgResult.links.length, "no link added").to.equal(dgBefore.links.length);
+					expect(dgResult.documents.length, "no document added").toBe(dgBefore.documents.length);
+					expect(dgResult.links.length, "no link added").toBe(dgBefore.links.length);
 
 					if (updatedDocument?.loadingState === "loaded") {
-						expect((updatedDocument.document as any).businessPartner.notes).to.be.deep.equal([note]);
+						expect((updatedDocument.document as any).businessPartner.notes).toEqual([note]);
 
-						expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).to.be.deep.equal([
-							note
-						]);
+						expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).toEqual([note]);
 					} else {
 						assert.fail();
 					}
@@ -429,15 +397,13 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 						handleValueChanged
 					);
 
-					expect(dgResult2.documents.length, "no document removed").to.equal(dgBefore.documents.length);
-					expect(dgResult2.links.length, "no link removed").to.equal(dgBefore.links.length);
+					expect(dgResult2.documents.length, "no document removed").toBe(dgBefore.documents.length);
+					expect(dgResult2.links.length, "no link removed").toBe(dgBefore.links.length);
 
 					if (updatedDocument2?.loadingState === "loaded") {
-						expect((updatedDocument2.document as any).businessPartner.notes).to.be.deep.equal([]);
+						expect((updatedDocument2.document as any).businessPartner.notes).toEqual([]);
 
-						expect((result2.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).to.be.deep.equal(
-							[]
-						);
+						expect((result2.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).toEqual([]);
 					} else {
 						assert.fail();
 					}
@@ -461,23 +427,21 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 							}
 						})
 					);
-					expect(dgResult.documents.length, "no document added").to.equal(dgBefore.documents.length);
-					expect(dgResult.links.length, "no link added").to.equal(dgBefore.links.length);
+					expect(dgResult.documents.length, "no document added").toBe(dgBefore.documents.length);
+					expect(dgResult.links.length, "no link added").toBe(dgBefore.links.length);
 
 					const cddDoc = dgResult.documents.find((d) => d.docRef === CDD_DOC_REF);
 
 					if (cddDoc?.loadingState === "loaded") {
-						expect((cddDoc.document.PolicyHolder as GroupInstance).hasPostalAddress).to.be.equal(hasPostalAddress);
+						expect((cddDoc.document.PolicyHolder as GroupInstance).hasPostalAddress).toBe(hasPostalAddress);
 					} else {
 						assert.fail(`Expected CDD_DOC to be loaded, got loading state: ${cddDoc?.loadingState}`);
 					}
 
 					if (updatedDocument?.loadingState === "loaded") {
-						expect(updatedDocument.document.hasPostalAddress).to.be.equal(undefined);
+						expect(updatedDocument.document.hasPostalAddress).toBe(undefined);
 
-						expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.hasPostalAddress).to.be.equal(
-							hasPostalAddress
-						);
+						expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.hasPostalAddress).toBe(hasPostalAddress);
 					} else {
 						assert.fail(`Expected updated document to be loaded, got loading state: ${updatedDocument?.loadingState}`);
 					}
@@ -528,13 +492,13 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 					handleGroupRemoved
 				);
 
-				expect(dgResult.documents.length, "no document removed").to.equal(dgBefore.documents.length);
-				expect(dgResult.links.length, "no link removed").to.equal(dgBefore.links.length);
+				expect(dgResult.documents.length, "no document removed").toBe(dgBefore.documents.length);
+				expect(dgResult.links.length, "no link removed").toBe(dgBefore.links.length);
 
 				if (updatedDocument?.loadingState === "loaded") {
-					expect((updatedDocument.document as any).businessPartner.notes).to.be.deep.equal([]);
+					expect((updatedDocument.document as any).businessPartner.notes).toEqual([]);
 
-					expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).to.be.deep.equal([]);
+					expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).toEqual([]);
 				} else {
 					assert.fail();
 				}
@@ -607,14 +571,14 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 						handleGroupRemoved
 					);
 
-					expect(dgResult.documents.length, "no document removed").to.equal(dgBefore2.documents.length);
+					expect(dgResult.documents.length, "no document removed").toBe(dgBefore2.documents.length);
 
-					expect(dgResult.links.length, "no link removed").to.equal(dgBefore2.links.length);
+					expect(dgResult.links.length, "no link removed").toBe(dgBefore2.links.length);
 
 					if (updatedDocument?.loadingState === "loaded") {
-						expect((updatedDocument.document as any).businessPartner.notes).to.be.deep.equal([newNote2]);
+						expect((updatedDocument.document as any).businessPartner.notes).toEqual([newNote2]);
 
-						expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).to.be.deep.equal([
+						expect((result.data?.cddState.cachedCdd?.cdd as any).PolicyHolder.businessPartner.notes).toEqual([
 							newNote2
 						]);
 					} else {
@@ -665,8 +629,8 @@ describe.skip("com.mgmtp.a12.client.extensions.cdm.cdd", () => {
 
 				const { updatedDocument } = moveGroupFixture();
 
-				expect((updatedDocument as any).document.businessPartner.notes[0].note).to.equal(secondNoteText);
-				expect((updatedDocument as any).document.businessPartner.notes[1].note).to.equal(firstNoteText);
+				expect((updatedDocument as any).document.businessPartner.notes[0].note).toBe(secondNoteText);
+				expect((updatedDocument as any).document.businessPartner.notes[1].note).toBe(firstNoteText);
 			});
 		});
 	});

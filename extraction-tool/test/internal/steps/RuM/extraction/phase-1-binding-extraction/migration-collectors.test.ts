@@ -1,38 +1,11 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { it, expect, describe } from "vitest";
 
 import type { ComponentConfiguration } from "../../../../../../src/internal/steps/binding/binding-model.js";
+import type { ResolvedOverviewIds } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/migration-collectors.js";
 import {
 	collectPageSizes,
 	collectEditDialogLabels,
@@ -53,6 +26,12 @@ function makeComponent(name: string, overrides?: Record<string, unknown>): Compo
 	} as ComponentConfiguration;
 }
 
+function makeResolvedOverviewIds(overrides?: Partial<ResolvedOverviewIds>): ResolvedOverviewIds {
+	return {
+		...overrides
+	};
+}
+
 // ---------------------------------------------------------------------------
 // collectPageSizes
 // ---------------------------------------------------------------------------
@@ -68,7 +47,10 @@ describe("collectPageSizes", () => {
 			component: comp,
 			candidatePageSize: 50
 		};
-		const result = collectPageSizes(kind);
+		const result = collectPageSizes(
+			kind,
+			makeResolvedOverviewIds({ availableItemsOverviewModel: "CandidateOverview" })
+		);
 
 		expect(result).toHaveLength(1);
 		expect(result[0].overviewModelId).toBe("CandidateOverview");
@@ -88,7 +70,13 @@ describe("collectPageSizes", () => {
 			component: comp,
 			candidatePageSize: 25
 		};
-		const result = collectPageSizes(kind);
+		const result = collectPageSizes(
+			kind,
+			makeResolvedOverviewIds({
+				availableItemsOverviewModel: "CandidateOverview",
+				selectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(1);
 		expect(result[0].overviewModelId).toBe("CandidateOverview");
@@ -105,7 +93,7 @@ describe("collectPageSizes", () => {
 			component: comp,
 			linkPageSize: 10
 		};
-		const result = collectPageSizes(kind);
+		const result = collectPageSizes(kind, makeResolvedOverviewIds({ selectedItemsOverviewModel: "SelectedOverview" }));
 
 		expect(result).toHaveLength(1);
 		expect(result[0].overviewModelId).toBe("SelectedOverview");
@@ -118,7 +106,25 @@ describe("collectPageSizes", () => {
 			kind: "DropDownSelection",
 			component: comp
 		};
-		const result = collectPageSizes(kind);
+		const result = collectPageSizes(
+			kind,
+			makeResolvedOverviewIds({ availableItemsOverviewModel: "CandidateOverview" })
+		);
+
+		expect(result).toHaveLength(0);
+	});
+
+	it("should emit no migration when the resolved candidate slot is absent, never falling back to a models[] scan", () => {
+		const comp = makeComponent("DualPaneSelection", {
+			models: [{ name: "CandidateFormInstead", use: "candidate" }],
+			candidatePageSize: 25
+		});
+		const kind: ComponentKind = {
+			kind: "DualPaneSelection",
+			component: comp,
+			candidatePageSize: 25
+		};
+		const result = collectPageSizes(kind, makeResolvedOverviewIds());
 
 		expect(result).toHaveLength(0);
 	});
@@ -145,7 +151,13 @@ describe("collectOverviewLabelMigrations", () => {
 			kind: "DualPaneSelection",
 			component: comp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				availableItemsOverviewModel: "CandidateOverview",
+				selectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(1);
 		expect(result[0].overviewModelId).toBe("CandidateOverview");
@@ -158,6 +170,24 @@ describe("collectOverviewLabelMigrations", () => {
 		expect(result[0].cloneTargets?.has("tableList")).toBe(false);
 		expect(result[0].cloneTargets?.has("edit")).toBe(false);
 		expect(result[0].cloneTargets?.has("edit-available")).toBe(false);
+	});
+
+	it("should emit no migration when the resolved candidate slot is absent, never falling back to a models[] scan", () => {
+		const comp = makeComponent("DualPaneSelection", {
+			models: [{ name: "CandidateFormInstead", use: "candidate" }],
+			props: {
+				availableItemsTable: {
+					label: [{ locale: "en", text: "Available Items" }]
+				}
+			}
+		});
+		const kind: ComponentKind = {
+			kind: "DualPaneSelection",
+			component: comp
+		};
+		const result = collectOverviewLabelMigrations(kind, makeResolvedOverviewIds());
+
+		expect(result).toHaveLength(0);
 	});
 
 	it("should collect selectedItemsTable label as overview label migration", () => {
@@ -176,7 +206,13 @@ describe("collectOverviewLabelMigrations", () => {
 			kind: "DualPaneSelection",
 			component: comp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				availableItemsOverviewModel: "CandidateOverview",
+				selectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(1);
 		expect(result[0].overviewModelId).toBe("SelectedOverview");
@@ -189,6 +225,37 @@ describe("collectOverviewLabelMigrations", () => {
 		expect(result[0].cloneTargets?.has("RelName")).toBe(false);
 		expect(result[0].cloneTargets?.has("tableList")).toBe(false);
 		expect(result[0].cloneTargets?.has("edit-available")).toBe(false);
+	});
+
+	it("regression: DualPaneSelection models[] listing the link FORM before the overview must still target the overview", () => {
+		const comp = makeComponent("DualPaneSelection", {
+			models: [
+				{ name: "Product_LinkFields_FM", use: "link" },
+				{ name: "Product_AvailableItems_OM", use: "candidate" },
+				{ name: "CollectionProduct_Product_SelectedItems_DualPane_OM", use: "link" }
+			],
+			props: {
+				selectedItemsTable: {
+					label: [{ locale: "en", text: "Products included in Offer" }]
+				}
+			}
+		});
+		const kind: ComponentKind = {
+			kind: "DualPaneSelection",
+			component: comp
+		};
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				linkFormModel: "Product_LinkFields_FM",
+				availableItemsOverviewModel: "Product_AvailableItems_OM",
+				selectedItemsOverviewModel: "CollectionProduct_Product_SelectedItems_DualPane_OM"
+			})
+		);
+
+		expect(result).toHaveLength(1);
+		expect(result[0].overviewModelId).toBe("CollectionProduct_Product_SelectedItems_DualPane_OM");
+		expect(result[0].overviewModelId).not.toBe("Product_LinkFields_FM");
 	});
 
 	it("should skip outer TableList selectedItemsTable label migration", () => {
@@ -204,7 +271,10 @@ describe("collectOverviewLabelMigrations", () => {
 			kind: "TableList",
 			component: comp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({ selectedItemsOverviewModel: "SelectedOverview" })
+		);
 
 		expect(result).toHaveLength(0);
 	});
@@ -217,7 +287,10 @@ describe("collectOverviewLabelMigrations", () => {
 			kind: "DropDownSelection",
 			component: comp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({ availableItemsOverviewModel: "CandidateOverview" })
+		);
 
 		expect(result).toHaveLength(0);
 	});
@@ -228,7 +301,7 @@ describe("collectOverviewLabelMigrations", () => {
 			kind: "DropDownSelection",
 			component: comp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(kind, makeResolvedOverviewIds());
 
 		expect(result).toHaveLength(0);
 	});
@@ -252,7 +325,14 @@ describe("collectOverviewLabelMigrations", () => {
 			component: mainComp,
 			dualPaneComponent: dualPaneComp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "SelectedOverview",
+				editAvailableItemsOverviewModel: "CandidateOverview",
+				editSelectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(1);
 		const migration = result[0];
@@ -262,6 +342,38 @@ describe("collectOverviewLabelMigrations", () => {
 		expect(migration.cloneTargets).toBeDefined();
 		expect(migration.cloneTargets?.has("edit-available")).toBe(true);
 		expect(migration.cloneTargets?.has("edit")).toBe(false);
+	});
+
+	it("regression: nested edit-available label must resolve from editConfiguration, not a models[] scan", () => {
+		const mainComp = makeComponent("TableList", {
+			models: [{ name: "SelectedOverview", use: "link" }]
+		});
+		const dualPaneComp = makeComponent("DualPaneSelection", {
+			models: [
+				{ name: "CandidateLinkFormInstead", use: "candidate" },
+				{ name: "EditAvailableOverview", use: "candidate" }
+			],
+			props: {
+				availableItemsTable: {
+					label: [{ locale: "en", text: "Edit Available Items" }]
+				}
+			}
+		});
+		const kind: ComponentKind = {
+			kind: "TableList",
+			component: mainComp,
+			dualPaneComponent: dualPaneComp
+		};
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "SelectedOverview",
+				editAvailableItemsOverviewModel: "EditAvailableOverview"
+			})
+		);
+
+		expect(result).toHaveLength(1);
+		expect(result[0].overviewModelId).toBe("EditAvailableOverview");
 	});
 
 	it("should collect nested dualPaneComponent selectedItemsTable label with nested-edit-pane-label source and edit cloneTarget", () => {
@@ -283,7 +395,14 @@ describe("collectOverviewLabelMigrations", () => {
 			component: mainComp,
 			dualPaneComponent: dualPaneComp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "SelectedOverview",
+				editAvailableItemsOverviewModel: "CandidateOverview",
+				editSelectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(1);
 		const migration = result[0];
@@ -293,6 +412,38 @@ describe("collectOverviewLabelMigrations", () => {
 		expect(migration.cloneTargets).toBeDefined();
 		expect(migration.cloneTargets?.has("edit")).toBe(true);
 		expect(migration.cloneTargets?.has("edit-available")).toBe(false);
+	});
+
+	it("regression: nested edit-selected label must resolve from editConfiguration, not a models[] scan, when the link entry is form-first", () => {
+		const mainComp = makeComponent("TableList", {
+			models: [{ name: "SelectedOverview", use: "link" }]
+		});
+		const dualPaneComp = makeComponent("DualPaneSelection", {
+			models: [
+				{ name: "EditLinkFormInstead", use: "link" },
+				{ name: "EditSelectedOverview", use: "link" }
+			],
+			props: {
+				selectedItemsTable: {
+					label: [{ locale: "en", text: "Edit Selected Items" }]
+				}
+			}
+		});
+		const kind: ComponentKind = {
+			kind: "TableList",
+			component: mainComp,
+			dualPaneComponent: dualPaneComp
+		};
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "SelectedOverview",
+				editSelectedItemsOverviewModel: "EditSelectedOverview"
+			})
+		);
+
+		expect(result).toHaveLength(1);
+		expect(result[0].overviewModelId).toBe("EditSelectedOverview");
 	});
 
 	it("should collect both nested dualPaneComponent pane labels when both are present", () => {
@@ -313,7 +464,14 @@ describe("collectOverviewLabelMigrations", () => {
 			component: mainComp,
 			dualPaneComponent: dualPaneComp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "SelectedOverview",
+				editAvailableItemsOverviewModel: "CandidateOverview",
+				editSelectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(2);
 
@@ -341,7 +499,10 @@ describe("collectOverviewLabelMigrations", () => {
 			kind: "TableList",
 			component: comp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({ selectedItemsOverviewModel: "SelectedOverview" })
+		);
 
 		expect(result).toHaveLength(0);
 	});
@@ -359,20 +520,22 @@ describe("collectOverviewLabelMigrations", () => {
 			component: mainComp,
 			dualPaneComponent: dualPaneComp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "SelectedOverview",
+				editAvailableItemsOverviewModel: "CandidateOverview",
+				editSelectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(0);
 	});
 
-	it("should not emit edit-available migration when outer TableList has no candidate model (link-only); nested-edit selected still emitted when link exists", () => {
-		// Gap 3 (reviewer note): outer TableList with link-only outer component.models + nested DualPane labels.
-		// collectOverviewLabelMigrations uses outer component.models for the overviewModelId lookup.
-		// Without a candidate model, no edit-available migration can be emitted (findModelNameForUse
-		// returns undefined for 'candidate'). The nested-edit selected migration CAN still be emitted
-		// because the outer component.models has a 'link' entry.
+	it("should not emit edit-available migration when the resolved edit candidate slot is absent; nested-edit selected still emitted when resolved", () => {
 		const mainComp = makeComponent("TableList", {
 			models: [
-				// Only link model \u2014 no candidate
+				// Only link model — no candidate
 				{ name: "LinkOnlyOverview", use: "link" }
 			]
 		});
@@ -387,14 +550,18 @@ describe("collectOverviewLabelMigrations", () => {
 			component: mainComp,
 			dualPaneComponent: dualPaneComp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "LinkOnlyOverview",
+				editSelectedItemsOverviewModel: "LinkOnlyOverview"
+			})
+		);
 
-		// No edit-available migration: outer TableList has no candidate model in component.models
 		const editAvailableMigrations = result.filter((m) => m.cloneTargets?.has("edit-available"));
 
 		expect(editAvailableMigrations).toHaveLength(0);
 
-		// Nested-edit selected migration IS emitted because link model exists in outer component.models
 		const nestedSelectedMigrations = result.filter(
 			(m) => m.source === "nested-edit-pane-label" && m.cloneTargets?.has("edit")
 		);
@@ -424,7 +591,14 @@ describe("collectOverviewLabelMigrations", () => {
 			component: mainComp,
 			dualPaneComponent: dualPaneComp
 		};
-		const result = collectOverviewLabelMigrations(kind);
+		const result = collectOverviewLabelMigrations(
+			kind,
+			makeResolvedOverviewIds({
+				selectedItemsOverviewModel: "SelectedOverview",
+				editAvailableItemsOverviewModel: "CandidateOverview",
+				editSelectedItemsOverviewModel: "SelectedOverview"
+			})
+		);
 
 		expect(result).toHaveLength(1);
 

@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { Provider } from "react-redux";
 
@@ -69,7 +41,7 @@ describe("com.mgmtp.a12.crud.lib.extensions.crud.views", () => {
 				await userEvent.click(deleteButtons[0]);
 
 				const actions = store.getActions();
-				expect(actions).to.have.lengthOf(1, "Expected an action to be dispatched");
+				expect(actions).toHaveLength(1);
 				expect(actions[0].type).toEqual("OverviewEngine/EVENT/onRowButtonClickedRequest");
 				expect(actions[0].payload.engineAction.payload.rowActionModel.event).toEqual("delete");
 			});
@@ -91,8 +63,8 @@ describe("com.mgmtp.a12.crud.lib.extensions.crud.views", () => {
 
 					await userEvent.click(rows[1]);
 					const actions = store.getActions();
-					expect(actions).to.have.lengthOf(1, "Expected an action to be dispatched");
-					expect(actions[0]).to.be.deep.equal(expectedSelectAction);
+					expect(actions).toHaveLength(1);
+					expect(actions[0]).toEqual(expectedSelectAction);
 				}
 			);
 
@@ -114,9 +86,9 @@ describe("com.mgmtp.a12.crud.lib.extensions.crud.views", () => {
 				});
 
 				const actions = store.getActions();
-				expect(actions).to.have.lengthOf(1, "Expected one action to be dispatched");
+				expect(actions).toHaveLength(1);
 				const createAction = actions[0];
-				expect(createAction).to.be.deep.equal(expectedCreateAction);
+				expect(createAction).toEqual(expectedCreateAction);
 			});
 
 			test.skip('dispatches an action to delete documents when an event button is clicked and an "delete_selected" event is thrown', async () => {
@@ -142,9 +114,9 @@ describe("com.mgmtp.a12.crud.lib.extensions.crud.views", () => {
 				await userEvent.click(screen.getByRole("button", { name: "Expand functions for bulk operation" }));
 
 				const actions = store.getActions();
-				expect(actions).to.have.lengthOf(1, "Expected one action to be dispatched");
+				expect(actions).toHaveLength(1);
 				const createAction = actions[0];
-				expect(createAction).to.be.deep.equal(expectedCreateAction);
+				expect(createAction).toEqual(expectedCreateAction);
 			});
 
 			test("uses the component factory that was passed via props", () => {

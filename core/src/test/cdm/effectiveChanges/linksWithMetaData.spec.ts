@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe } from "vitest";
 
@@ -101,35 +73,37 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.documentGraph", (
 				};
 			});
 
-			expect(linkMutationsWithoutTime).to.include.deep.members([
-				{
-					link: {
-						linkRef: createLinkRef("2", "rm1", "doc3", "doc4"),
-						document: {}
+			expect(linkMutationsWithoutTime).toEqual(
+				expect.arrayContaining([
+					{
+						link: {
+							linkRef: createLinkRef("2", "rm1", "doc3", "doc4"),
+							document: {}
+						},
+						modified: false,
+						mutationState: "added",
+						relinked: false
 					},
-					modified: false,
-					mutationState: "added",
-					relinked: false
-				},
-				{
-					link: {
-						linkRef: createLinkRef("3", "rm1", "doc5", "doc6"),
-						document: {}
+					{
+						link: {
+							linkRef: createLinkRef("3", "rm1", "doc5", "doc6"),
+							document: {}
+						},
+						modified: true,
+						mutationState: "existing",
+						relinked: false
 					},
-					modified: true,
-					mutationState: "existing",
-					relinked: false
-				},
-				{
-					link: {
-						linkRef: createLinkRef("4", "rm1", "doc7", "doc8"),
-						document: {}
-					},
-					modified: false,
-					mutationState: "removed",
-					relinked: false
-				}
-			]);
+					{
+						link: {
+							linkRef: createLinkRef("4", "rm1", "doc7", "doc8"),
+							document: {}
+						},
+						modified: false,
+						mutationState: "removed",
+						relinked: false
+					}
+				])
+			);
 		});
 
 		test("throws an error if there are two LinkAdded changes for the same link", () => {
@@ -147,7 +121,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.documentGraph", (
 				]
 			};
 
-			expect(() => linksWithMetaData(emptyDG(), changeLog)).to.throw();
+			expect(() => linksWithMetaData(emptyDG(), changeLog)).toThrow(Error);
 		});
 
 		test("throws an error if there is LinkAdded change for an existing link", () => {
@@ -165,7 +139,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.documentGraph", (
 				]
 			};
 
-			expect(() => linksWithMetaData(emptyDG(), changeLog)).to.throw();
+			expect(() => linksWithMetaData(emptyDG(), changeLog)).toThrow(Error);
 		});
 
 		test("throws an error if there is LinkDeleted change for an already removed link", () => {
@@ -203,7 +177,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.documentGraph", (
 				]
 			};
 
-			expect(() => linksWithMetaData(emptyDG(), changeLog)).to.throw();
+			expect(() => linksWithMetaData(emptyDG(), changeLog)).toThrow(Error);
 		});
 
 		test("throws an error if there is LinkDeleted change for a withdrawn link", () => {
@@ -245,7 +219,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.documentGraph", (
 				]
 			};
 
-			expect(() => linksWithMetaData(emptyDG(), changeLog)).to.throw();
+			expect(() => linksWithMetaData(emptyDG(), changeLog)).toThrow(Error);
 		});
 
 		test("throws an error if there is LinkDocChanged change for a withdrawn link", () => {
@@ -277,7 +251,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.documentGraph", (
 				]
 			};
 
-			expect(() => linksWithMetaData(emptyDG(), changeLog)).to.throw();
+			expect(() => linksWithMetaData(emptyDG(), changeLog)).toThrow(Error);
 		});
 
 		test("throws an error if there is LinkDocChanged change for a removed link", () => {
@@ -305,7 +279,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.documentGraph", (
 				]
 			};
 
-			expect(() => linksWithMetaData(emptyDG(), changeLog)).to.throw();
+			expect(() => linksWithMetaData(emptyDG(), changeLog)).toThrow(Error);
 		});
 	});
 });

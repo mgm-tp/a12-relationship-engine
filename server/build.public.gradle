@@ -1,0 +1,143 @@
+import com.github.gradle.node.pnpm.task.PnpmTask
+import org.springframework.boot.gradle.tasks.run.BootRun
+
+plugins {
+    id 'java'
+    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.docker.remote.api)
+    alias(libs.plugins.node.gradle)
+}
+
+dependencies {
+    // Spring
+    annotationProcessor libs.spring.boot.configuration.processor
+    developmentOnly libs.spring.boot.devtools
+
+    // Align A12 Versions
+    components.all A12AlignmentRule
+
+    // A12 Dataservices
+    implementation libs.dataservices.server.app
+    implementation 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8'
+    implementation 'io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8'
+
+    // Virtual BOMs
+    implementation platform(libs.base.bom)
+
+    // Native BOMs
+    implementation platform(libs.kernel.bom)
+    implementation platform(libs.dataservices.bom)
+    implementation libs.dataservices.sme.workspace.support
+    implementation libs.rmc.conversion
+
+    // for logback.xml configurations
+    implementation libs.logstash
+    implementation libs.logback.classic
+}
+
+springBoot {
+    mainClass = 'com.mgmtp.a12.relationshipengine.showcase.ShowcaseServerApplication'
+}
+
+bootJar {
+    archiveBaseName = 'relationshipengine-showcase-server'
+    // The Docker build copies this jar by fixed name, so keep the version out of it.
+    archiveVersion = ''
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar {
+    enabled = false // disable -plain.jar
+}
+
+def resourcesDir = file('src/main/resources')
+def workspaceDir = file("${rootDir}/showcase/resources/workspace")
+def bundledDir = new File(workspaceDir, 'bundled')
+
+tasks.register('cleanResources', Delete) {
+    delete "${resourcesDir}/models", "${resourcesDir}/requests", bundledDir, new File(workspaceDir, 'data')
+}
+
+tasks.register('cleanDatabase', Delete) {
+    delete file('target')
+}
+
+clean.dependsOn('cleanResources', 'cleanDatabase')
+
+// Reuse the root's pnpm (CI has none on PATH); the open source mirror has no root build, so use PATH.
+tasks.named('pnpmSetup') { enabled = false }
+def rootNode = rootProject.extensions.findByName('node')
+if (rootNode != null) {
+    node.pnpmCommand = rootNode.pnpmCommand
+}
+
+tasks.register('generateWorkspaceData', PnpmTask) {
+    description = 'Writes the seed documents and links into the showcase workspace, unless they exist already'
+    group = 'model'
+    // Internal builds install the workspace first; the open source mirror has no root task.
+    dependsOn rootProject.tasks.matching { it.name == 'pnpmInstall' }
+
+    // The CLI resolves resources/workspace against its working directory.
+    workingDir = file("${rootDir}/showcase")
+    args = ['run', 'generate-data']
+
+    outputs.dir(new File(workspaceDir, 'data')).withPropertyName('workspaceData')
+
+    // Keeps the data a modeler edited in SME until the next clean.
+    onlyIf { !new File(workspaceDir, 'data').exists() }
+}
+
+tasks.register('bundleSeedTar') {
+    description = 'Packs the showcase workspace into the seed archive that Data Services imports at startup'
+    group = 'model'
+    dependsOn generateWorkspaceData
+
+    inputs.files(fileTree(workspaceDir) { exclude 'bundled/**' }).withPropertyName('workspace')
+    outputs.file(new File(bundledDir, 'seed.tar.gz')).withPropertyName('seedTar')
+
+    doLast {
+        bundledDir.mkdirs()
+        // longfile 'gnu' writes the same long-name entries as the default 'warn', without a warning per entry
+        ant.tar(destfile: new File(bundledDir, 'seed.tar.gz'), compression: 'gzip', longfile: 'gnu') {
+            fileset(dir: workspaceDir, excludes: 'bundled/**')
+        }
+    }
+}
+
+tasks.register('printVersions') {
+    // Read the catalog at configuration time: a task action cannot access `libs`.
+    String baseVersion = libs.versions.base.get()
+    String kernelVersion = libs.versions.kernel.get()
+    String dataservicesVersion = libs.versions.dataservices.get()
+
+    doLast {
+        println ''
+        println 'Product versions'
+        println '* Base:          ' + baseVersion
+        println '* Kernel:        ' + kernelVersion
+        println '* Data Services: ' + dataservicesVersion
+        println ''
+    }
+}
+
+compileJava.dependsOn printVersions
+
+tasks.named("bootRun", BootRun) {
+    // Absolute so the database location follows this module, not the JVM working
+    // directory. A relative value resolves against wherever the JVM was started,
+    // so different products could share one data directory and fail to boot on
+    // each other's documents.
+    environment("DB_TEMP_DIR", layout.buildDirectory.get().asFile.absolutePath)
+    environment("WORKSPACE_DIR", workspaceDir.absolutePath)
+    dependsOn bundleSeedTar
+}
+
+class A12AlignmentRule implements ComponentMetadataRule {
+    void execute(ComponentMetadataContext ctx) {
+        ctx.details.with {
+            if (id.group == "com.mgmtp.a12.base") {
+                belongsTo("com.mgmtp.a12.base:base-virtual-bom:${id.version}")
+            }
+        }
+    }
+}

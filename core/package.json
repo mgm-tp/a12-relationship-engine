@@ -1,6 +1,6 @@
 {
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-core",
-	"version": "3.1.1-SNAPSHOT",
+	"version": "3.2.0",
 	"type": "module",
 	"sideEffects": false,
 	"description": "Relationship Engine & CDM",
@@ -8,18 +8,42 @@
 	"author": "mgm technology partners",
 	"license": "(EUPL-1.2 OR LicenseRef-commercial)",
 	"exports": {
-		".": "./lib/index.js",
+		".": {
+			"@com.mgmtp.a12.relationshipengine/source": "./src/index.ts",
+			"types": "./lib/index.d.ts",
+			"default": "./lib/index.js"
+		},
 		"./internal/*": "./lib/internal/*",
-		"./client": "./lib/client/index.js",
-		"./store": "./lib/store/index.js",
-		"./models": "./lib/models/index.js",
-		"./view": "./lib/view/index.js"
+		"./client": {
+			"@com.mgmtp.a12.relationshipengine/source": "./src/client/index.ts",
+			"types": "./lib/client/index.d.ts",
+			"default": "./lib/client/index.js"
+		},
+		"./store": {
+			"@com.mgmtp.a12.relationshipengine/source": "./src/store/index.ts",
+			"types": "./lib/store/index.d.ts",
+			"default": "./lib/store/index.js"
+		},
+		"./models": {
+			"@com.mgmtp.a12.relationshipengine/source": "./src/models/index.ts",
+			"types": "./lib/models/index.d.ts",
+			"default": "./lib/models/index.js"
+		},
+		"./view": {
+			"@com.mgmtp.a12.relationshipengine/source": "./src/view/index.ts",
+			"types": "./lib/view/index.d.ts",
+			"default": "./lib/view/index.js"
+		}
 	},
 	"files": [
 		"lib",
 		"!lib/test",
+		"!lib/**/*.test.*",
+		"!lib/**/*.fixtures.*",
 		"src",
 		"!src/test",
+		"!src/**/*.test.*",
+		"!src/**/*.fixtures.*",
 		"cyclonedx.json",
 		"!tsconfig.*",
 		"licenses",
@@ -28,9 +52,9 @@
 		"THIRD_PARTY_NOTICES"
 	],
 	"scripts": {
-		"test": "pnpm --sequential \"/^test:(api|unit)$/\"",
+		"test": "pnpm run --sequential \"/^test:(api|unit)$/\"",
 		"test:api": "api-extractor run",
-		"test:unit": "pnpm --sequential \"/^test:unit:/\"",
+		"test:unit": "pnpm run --sequential \"/^test:unit:/\"",
 		"test:unit:legacy": "vitest --run --config vitest.config.legacy.js",
 		"test:unit:new": "vitest --run --config vitest.config.newarch.js",
 		"update": "pnpm \"/update:/\"",
@@ -58,6 +82,7 @@
 		"@com.mgmtp.a12.utils/utils-localization-react": "catalog:a12ranges",
 		"@com.mgmtp.a12.utils/utils-logging": "catalog:a12ranges",
 		"@com.mgmtp.a12.widgets/widgets-core": "catalog:a12ranges",
+		"fp-ts": "catalog:libsRanges",
 		"react": "^19.2.6",
 		"react-redux": "^9.2.0",
 		"redux": "^5.0.0",
@@ -92,6 +117,7 @@
 		"@types/react-transition-group": "^4.4.12",
 		"@types/redux-mock-store": "^1.5.0",
 		"@vitejs/plugin-react": "^6.0.3",
+		"fp-ts": "catalog:libs",
 		"jsdom": "^26.1.0",
 		"react": "catalog:libs",
 		"react-dnd": "catalog:libs",

@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 = Breaking Change Management
 
@@ -28,7 +16,7 @@ The public API is defined by the exports in `index.ts`.
 Any removal or incompatible change to an exported symbol is a *breaking change*.
 Additions to the public API are *non-breaking*.
 
-Exports annotated `@experimental` may change in minor releases without being considered breaking.
+A removal or incompatible change to an export annotated `@experimental` is still a *breaking change*, but it may be shipped in a minor release.
 Exports annotated `@internal` are not part of the public API and carry no stability guarantee.
 
 Exports annotated `@deprecated @legacy` form the legacy architecture's public API and are in maintenance mode: bug fixes only; no breaking changes to them are planned.
@@ -46,19 +34,20 @@ The Redux action `type` strings and the reducer state shape are part of the publ
 Renaming or removing an action type, or restructuring the state in a way that breaks existing selectors, is a *breaking change*.
 
 Selectors and sagas that are part of the public API follow the standard public-API rule above.
+Actions and selectors annotated `@experimental`, such as the members of `RelationshipEngineActions`, follow the `@experimental` rule instead.
 
 == Composable Factory
 
-The signature of `withRelationshipEngine()` is public API.
-Any change to its parameter types or return type that requires call-site updates is a *breaking change*.
-New optional parameters are *non-breaking*.
+`withRelationshipEngine()` is *experimental*.
+It falls under the `@experimental` rule of <<Public API Surface>>:
+a signature change, including parameter or return type changes that require call-site updates, is still a *breaking change*, but it may be shipped in a minor release.
 
 == UI Model Format
 
 Only changes that are incompatible with existing Relationship UI Models or CDM models are *breaking*: for example, removing a required field or changing the semantics of an existing field.
 
 Adding an optional field is *non-breaking* even though it triggers a model schema version bump and a corresponding migration step.
-When such a change is introduced, the `@com.mgmtp.a12.relationshipengine/relationshipengine-ui-model-migration` CLI tool handles the version upgrade automatically.
+When such a change is introduced, the `@com.mgmtp.a12.relationshipengine/relationshipengine-model-migration` CLI tool handles the version upgrade automatically, see <<model-migration-tool>>.
 
 == Server Protocol
 

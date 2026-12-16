@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 import type { Relationship } from "@com.mgmtp.a12.dataservices/dataservices-access";
@@ -43,7 +15,7 @@ import { changelog } from "./changelog.js";
  * Possible lifecycle states for a link or target doc reference.
  * @internal
  */
-export type LifecycleState = "added" | "removed" | "withdrawn";
+export type LifecycleState = "added" | "removed" | "withdrawn" | "restored";
 
 /**
  * Partitioned arrays of target docRefs by their effective lifecycle state.
@@ -99,17 +71,26 @@ const lifecycleStatesByDocReselect = createSelector(
 interface LinkLifecycleAccumulator {
 	readonly state: LifecycleState;
 	readonly hasPriorAdd: boolean;
+	readonly linkId: string;
 }
 
 function classifyNext(
 	prev: LinkLifecycleAccumulator | undefined,
-	changeKind: "linkAdded" | "linkDeleted"
+	change: Changelog.LinkAdded | Changelog.LinkDeleted
 ): LinkLifecycleAccumulator {
-	if (changeKind === "linkAdded") {
-		return { state: "added", hasPriorAdd: true };
+	const { linkId } = change;
+
+	if (change.kind === "linkAdded") {
+		if ((prev?.state === "removed" || prev?.state === "restored") && prev.linkId === linkId) {
+			return { state: "restored", hasPriorAdd: false, linkId };
+		}
+
+		return { state: "added", hasPriorAdd: true, linkId };
 	}
 
-	return prev?.hasPriorAdd ? { state: "withdrawn", hasPriorAdd: true } : { state: "removed", hasPriorAdd: false };
+	return prev?.hasPriorAdd
+		? { state: "withdrawn", hasPriorAdd: true, linkId }
+		: { state: "removed", hasPriorAdd: false, linkId };
 }
 
 /**
@@ -182,7 +163,7 @@ function foldLifecycleStates(
 		}
 
 		const prev = acc.get(key);
-		acc.set(key, classifyNext(prev, change.kind));
+		acc.set(key, classifyNext(prev, change));
 
 		if (Changelog.LinkAdded.isInstance(change)) {
 			lastLinkAddedInheritedByKey.set(key, change.inherited ?? false);
@@ -190,16 +171,10 @@ function foldLifecycleStates(
 	}
 
 	for (const [key, { state }] of acc) {
-		if (state === "added") {
-			added.add(key);
+		lifecycleSetOf(state, { added, removed, withdrawn })?.add(key);
 
-			if (lastLinkAddedInheritedByKey.get(key)) {
-				inherited.add(key);
-			}
-		} else if (state === "withdrawn") {
-			withdrawn.add(key);
-		} else {
-			removed.add(key);
+		if (state === "added" && lastLinkAddedInheritedByKey.get(key)) {
+			inherited.add(key);
 		}
 	}
 
@@ -209,6 +184,22 @@ function foldLifecycleStates(
 		withdrawn: Array.from(withdrawn),
 		inherited: Array.from(inherited)
 	};
+}
+
+function lifecycleSetOf(
+	state: LifecycleState,
+	sets: { readonly added: Set<string>; readonly removed: Set<string>; readonly withdrawn: Set<string> }
+): Set<string> | undefined {
+	switch (state) {
+		case "added":
+			return sets.added;
+		case "removed":
+			return sets.removed;
+		case "withdrawn":
+			return sets.withdrawn;
+		case "restored":
+			return undefined;
+	}
 }
 
 /**

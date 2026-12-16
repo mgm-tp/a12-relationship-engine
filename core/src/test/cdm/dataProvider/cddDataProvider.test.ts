@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Action } from "redux";
 import { expectSaga } from "redux-saga-test-plan";
@@ -88,7 +60,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 				});
 
 				const returnValue = cddDataProvider.canHandle(config);
-				expect(returnValue).to.be.equal(false);
+				expect(returnValue).toBe(false);
 			});
 
 			test("returns false otherwise", async () => {
@@ -97,7 +69,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 					cddDataHolder: false
 				});
 				const returnValue = cddDataProvider.canHandle(config);
-				expect(returnValue).to.be.equal(false);
+				expect(returnValue).toBe(false);
 			});
 		});
 
@@ -108,7 +80,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 					cddActivity: true
 				});
 				const returnValue = cddDataProvider.canHandle(config);
-				expect(returnValue).to.be.equal(true);
+				expect(returnValue).toBe(true);
 			});
 
 			test("returns false otherwise", async () => {
@@ -117,7 +89,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 					cddActivity: false
 				});
 				const returnValue = cddDataProvider.canHandle(config);
-				expect(returnValue).to.be.equal(false);
+				expect(returnValue).toBe(false);
 			});
 		});
 
@@ -125,7 +97,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 			test("returns false", async () => {
 				const config = mockCanHandleConfig({ operation: "delete" });
 				const returnValue = cddDataProvider.canHandle(config);
-				expect(returnValue).to.be.equal(false);
+				expect(returnValue).toBe(false);
 			});
 		});
 	});
@@ -184,10 +156,11 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 							documentGraph: documentGraph as DeepReadonly<DocumentGraph>,
 							cdm,
 							rootDoc: cdmQuery.queryRoot.docRef,
-							activityId
+							activityId,
+							selectedLinkId: undefined
 						})
 					)
-					.run();
+					.silentRun();
 			});
 		});
 
@@ -276,7 +249,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 							activityId
 						})
 					)
-					.run();
+					.silentRun();
 			});
 		});
 
@@ -299,9 +272,9 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 				};
 
 				return expectSaga(provideDataFn, deleteDataConfig)
-					.run()
+					.silentRun()
 					.catch((error) => {
-						expect(error.message).to.be.equal("Delete is not supported on CDM activities.");
+						expect(error.message).toBe("Delete is not supported on CDM activities.");
 					});
 			});
 		});
@@ -395,7 +368,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 
 			const filteredResult = toCddChanges(changeListFromDocumentGraph, contentsOfCdd);
 
-			expect(filteredResult).to.be.deep.equal({
+			expect(filteredResult).toEqual({
 				documents: [
 					{
 						document: {
@@ -497,7 +470,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 
 			const filteredResult = toCddChanges(changeListFromDocumentGraph, contentsOfCdd);
 
-			expect(filteredResult).to.be.deep.equal({
+			expect(filteredResult).toEqual({
 				documents: [
 					{
 						document: {
@@ -634,7 +607,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 							models: createTestModels(modelDescriptors)
 						}).getState()
 					)
-					.run();
+					.silentRun();
 
 				expect(fetchSpy).not.toHaveBeenCalled();
 
@@ -644,7 +617,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 				});
 				const { action } = effects.put[0].payload;
 
-				expect(action).to.be.deep.equal(emptyDoneAction);
+				expect(action).toEqual(emptyDoneAction);
 			});
 
 			test("puts commit.done action including an instanceId for a newly created document if the request was successful", async () => {
@@ -734,15 +707,33 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 
 				const modelDescriptors = [{ name: "Contract-document", modelType: "document" }];
 
+				const reloadedDocumentGraph: DeepReadonly<DocumentGraph> = {
+					documents: {
+						byDocRef: {
+							foo: {
+								docRef: "foo",
+								documentModelName: "Contract-document",
+								document: { contract: { type: "foo" } },
+								loadingState: "loaded"
+							}
+						}
+					},
+					links: { byId: {}, linkIdsByDocId: {} }
+				};
+
 				const { effects } = await expectSaga(provideDataFn, saveDataConfig)
-					.provide([[fork(resolveModels, activity.id), dmTask]])
+					.provide([
+						[fork(resolveModels, activity.id), dmTask],
+						[matchers.call.fn(loadDG), { documents: [], links: [] }],
+						[matchers.call.fn(convertToInternalRepresentation), reloadedDocumentGraph]
+					])
 					.withState(
 						createGeneralStore({
 							activities: [activity],
 							models: createTestModels(modelDescriptors)
 						}).getState()
 					)
-					.run();
+					.silentRun();
 
 				expect(fetchSpy).toHaveBeenCalledTimes(1);
 
@@ -755,12 +746,15 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 					params: { activityId: activity.id },
 					result: { instance: "foo" }
 				});
-				expect(effects.put).to.have.lengthOf(2);
-				// first put is a CddActions.merge action to update the rootDocRef within the activity data holder
-				// second put is the commit done with the new instanceId in the payload
-				const { action } = effects.put[0].payload;
-
-				expect(action).to.be.deep.equal(doneAction);
+				const reloadAction = CddActions.merge({
+					activityId: activity.id,
+					cdm,
+					documentGraph: reloadedDocumentGraph,
+					path: "",
+					rootDoc: "foo",
+					selectedLinkId: undefined
+				});
+				expect(effects.put.map(toPutAction)).toEqual([reloadAction, doneAction]);
 			});
 
 			test("puts commit.done action if the request was successful", async () => {
@@ -880,15 +874,21 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 					{ name: "BusinessPartner-document", modelType: "document" }
 				];
 
+				const reloadedDocumentGraph = documentGraph as DeepReadonly<DocumentGraph>;
+
 				const { effects } = await expectSaga(provideDataFn, saveDataConfig)
-					.provide([[fork(resolveModels, activity.id), dmTask]])
+					.provide([
+						[fork(resolveModels, activity.id), dmTask],
+						[matchers.call.fn(loadDG), { documents: [], links: [] }],
+						[matchers.call.fn(convertToInternalRepresentation), reloadedDocumentGraph]
+					])
 					.withState(
 						createGeneralStore({
 							activities: [activity],
 							models: createTestModels(modelDescriptors)
 						}).getState()
 					)
-					.run();
+					.silentRun();
 
 				expect(fetchSpy).toHaveBeenCalledTimes(1);
 
@@ -901,9 +901,15 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 					params: { activityId: activity.id },
 					result: { instance: undefined }
 				});
-				const { action } = effects.put[0].payload;
-
-				expect(action).to.be.deep.equal(doneAction);
+				const reloadAction = CddActions.merge({
+					activityId: activity.id,
+					cdm,
+					documentGraph: reloadedDocumentGraph,
+					path: "",
+					rootDoc: "Contract-document/24",
+					selectedLinkId: undefined
+				});
+				expect(effects.put.map(toPutAction)).toEqual([reloadAction, doneAction]);
 			});
 
 			test("puts commit.error if document models are missing for their changes", async () => {
@@ -973,7 +979,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 							models: createTestModels(modelDescriptors)
 						}).getState()
 					)
-					.run();
+					.silentRun();
 
 				expect(fetchSpy).not.toHaveBeenCalled();
 
@@ -983,8 +989,8 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 				});
 				const { action } = effects.put[0].payload;
 
-				expect(action.type).to.be.deep.equal(failAction.type);
-				expect(action.payload.error.message).to.be.deep.equal((failAction.payload.error as Error).message);
+				expect(action.type).toEqual(failAction.type);
+				expect(action.payload.error.message).toEqual((failAction.payload.error as Error).message);
 			});
 		});
 	});
@@ -1027,6 +1033,10 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 		return canHandleConfig.object;
 	}
 
+	function toPutAction(effect: { payload: { action: Action } }): Action {
+		return effect.payload.action;
+	}
+
 	function mockSaveConfig(activity: Activity): DataProvider.SaveConfig {
 		const saving = TypeMoq.Mock.ofType<{
 			done(x: unknown): Action;
@@ -1041,6 +1051,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.data-provider", (
 
 		const details = TypeMoq.Mock.ofType<DataProvider.SaveDataActionPayload>();
 		details.setup((x) => x.saving).returns(() => saving.object);
+		details.setup((x) => x.updateActivityData).returns(() => true);
 
 		const saveConfig = TypeMoq.Mock.ofType<DataProvider.SaveConfig>();
 		saveConfig.setup((x) => x.operation).returns(() => "save");

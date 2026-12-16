@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, type Page } from "@playwright/test";
 
@@ -77,7 +49,7 @@ test.describe("Dropdown selection — non-CDM (Product)", () => {
 		await page.locator(Selector.AUTOCOMPLETE_INPUT).click();
 		await page
 			.locator(Selector.DROPDOWN_ITEM)
-			.filter({ has: page.getByText("VF Corporation") })
+			.filter({ has: page.getByText("Enron Corp.") })
 			.click();
 		await expect(page.getByText("Edit relationship")).toBeVisible();
 
@@ -94,14 +66,14 @@ test.describe("Dropdown selection — non-CDM (Product)", () => {
 		await page.locator(Selector.AUTOCOMPLETE_INPUT).click();
 		await page
 			.locator(Selector.DROPDOWN_ITEM)
-			.filter({ has: page.getByText("VF Corporation") })
+			.filter({ has: page.getByText("Enron Corp.") })
 			.click();
 		await expect(page.getByText("Edit relationship")).toBeVisible();
 		await page.getByLabel("Manufacturing Site").clear();
 		await page.getByLabel("Manufacturing Site").fill("Overseas");
 		await page.getByRole("button", { name: "OK" }).click();
 
-		await expect(page.locator(Selector.AUTOCOMPLETE_INPUT)).toHaveValue("VF Corporation");
+		await expect(page.locator(Selector.AUTOCOMPLETE_INPUT)).toHaveValue("Enron Corp.");
 	});
 
 	test("rapid re-selection ends on the last chosen item", async ({ page }) => {
@@ -112,19 +84,20 @@ test.describe("Dropdown selection — non-CDM (Product)", () => {
 		await page.locator(Selector.AUTOCOMPLETE_INPUT).click();
 		await page
 			.locator(Selector.DROPDOWN_ITEM)
-			.filter({ has: page.getByText("VF Corporation") })
+			.filter({ has: page.getByText("Enron Corp.") })
 			.click();
 		await expect(page.getByText("Edit relationship")).toBeVisible();
 		await page.getByLabel("Manufacturing Site").clear();
 		await page.getByLabel("Manufacturing Site").fill("Overseas");
 		await page.getByRole("button", { name: "OK" }).click();
 
-		await expect(page.locator(Selector.AUTOCOMPLETE_INPUT)).toHaveValue("VF Corporation");
+		await expect(page.locator(Selector.AUTOCOMPLETE_INPUT)).toHaveValue("Enron Corp.");
 		// Open dropdown — Enron Corp. should be the selected item, confirming Crompton Corp.'s selection was replaced
 		await page.locator(Selector.AUTOCOMPLETE_INPUT).click();
-		await expect(
-			page.locator(Selector.DROPDOWN_ITEM).filter({ has: page.getByText("VF Corporation") })
-		).toHaveAttribute("aria-selected", "true");
+		await expect(page.locator(Selector.DROPDOWN_ITEM).filter({ has: page.getByText("Enron Corp.") })).toHaveAttribute(
+			"aria-selected",
+			"true"
+		);
 	});
 
 	test("clear button removes selection", async ({ page }) => {

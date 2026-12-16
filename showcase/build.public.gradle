@@ -1,0 +1,107 @@
+plugins {
+    id 'java'
+}
+
+configurations {
+    modelGraph
+    wcfCli
+    rmcConverter {
+        transitive = false
+    }
+}
+
+dependencies {
+    runtimeOnly libs.kernel.md.facade
+    modelGraph libs.dataservices.modelgraph
+    wcfCli libs.dataservices.wcf.cli
+    wcfCli libs.rmc.conversion
+    rmcConverter libs.rmc.conversion
+}
+
+def workspaceDir = file("resources/workspace")
+def wcfOutputRoot = file('target')
+def targetDataModelsDir = file('target/data/models')
+def targetModelGraphDir = file('target/modelGraph')
+def modelGraphFileName = 'mockModelGraph.json'
+
+tasks.register('convertModels', Exec) {
+    description = 'Runs the RMC conversion on the workspace models; the output feeds the core test artefacts'
+    group = 'model'
+
+    doFirst {
+        file('target/data').deleteDir()
+        file('target/data').mkdirs()
+        def cp = configurations.wcfCli.files.collect { it.absolutePath }.join(File.pathSeparator)
+        def rmcJar = configurations.rmcConverter.singleFile
+        commandLine 'java', '-cp', cp, 'com.mgmtp.a12.dataservices.wcf.WcfCli',
+                workspaceDir.absolutePath, wcfOutputRoot.absolutePath,
+                '-c', rmcJar.absolutePath
+    }
+
+    inputs.dir workspaceDir
+    inputs.files(configurations.wcfCli).withPropertyName('wcfCli')
+    inputs.files(configurations.rmcConverter).withPropertyName('rmcConverter')
+    outputs.dir targetDataModelsDir
+}
+
+tasks.register('generateValidationScripts', JavaExec) {
+    description = 'Generates the validation script of every converted document model, for the legacy core tests'
+    group = 'model'
+
+    dependsOn convertModels
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.mgmtp.a12.kernel.md.model.a12internal.services.codegen.cli.BatchVkValidationCodeGeneratorJs'
+
+    inputs.files(fileTree(targetDataModelsDir) { include '*.json' }).withPropertyName('models')
+    // convertModels wipes target/data, so this task must rerun whenever the scripts are gone
+    outputs.files(fileTree(targetDataModelsDir) { include '*.validation.js' }).withPropertyName('validationScripts')
+
+    doFirst {
+        def slurper = new groovy.json.JsonSlurper()
+        def documentModels = targetDataModelsDir.listFiles().findAll { model ->
+            model.name.endsWith('.json') && slurper.parse(model)?.header?.modelType == 'document'
+        }.sort { it.name }
+        args(['-w', targetDataModelsDir.absolutePath] + documentModels.collectMany { model ->
+            [model.absolutePath, new File(targetDataModelsDir, model.name.replaceAll(/\.json$/, '.validation.js')).absolutePath]
+        })
+    }
+}
+
+tasks.register('generateModelGraph', JavaExec) {
+    description = 'Generates the mock model graph of the converted models, for the core tests'
+    group = 'model'
+
+    dependsOn convertModels
+    // Both tasks work in target/data/models; the validation scripts are written there first.
+    mustRunAfter generateValidationScripts
+
+    classpath = configurations.modelGraph
+    mainClass = 'com.mgmtp.a12.dataservices.modelgraph.fs.impl.ModelGraphGenerator'
+    args "--output=${targetModelGraphDir}/${modelGraphFileName}", "${targetDataModelsDir}${File.separator}"
+
+    inputs.files(fileTree(targetDataModelsDir) { include '*.json' }).withPropertyName('models')
+    outputs.dir targetModelGraphDir
+
+    doFirst {
+        targetModelGraphDir.mkdirs()
+    }
+}
+
+tasks.register('copyTestModelGraphToCore', Copy) {
+    description = 'Copies generated model graph to core test mocks directory'
+    group = 'model'
+
+    dependsOn generateModelGraph
+    from(targetModelGraphDir) {
+        include modelGraphFileName
+    }
+    into file('../core/src/test/mocks/relationships/generated')
+}
+
+tasks.register('initialize') {
+    description = 'Runs full model conversion and artifact generation'
+    group = 'model'
+
+    dependsOn generateValidationScripts, copyTestModelGraphToCore
+}

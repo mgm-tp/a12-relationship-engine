@@ -1,23 +1,11 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 = View Customization
 
-The Relationship Engine view layer follows the same pattern as Form Engine, Overview Engine and Tree Engine: a `ComponentMap` for replacing top-level components, a `WidgetMap` describing the widgets rendered inside them, and a factory that merges application-supplied `ComponentMap` overrides on top of the defaults.
+The Relationship Engine view layer follows the same pattern as Form Engine, Overview Engine and Tree Engine: a `ComponentMap` for replacing top-level components, a `WidgetMap` describing the widgets rendered inside them, and a factory that accepts a complete, application-supplied `ComponentMap`/`WidgetMap`, falling back to the package defaults when the option is omitted.
 
 == ComponentMap
 
@@ -29,13 +17,15 @@ The `ComponentMap` exposes the top-level Relationship Engine components. Each en
 * `DualPane`, backed by the `DualPaneNG` component, the two-pane selection UI with the selected items pane on one side and the available items pane on the other.
 * `TableList`, backed by the `TableListNG` component, a single-pane list with inline add, edit and delete actions.
 * `DropDown`, backed by the `DropDownNG` component, an autocomplete-style single-select dropdown.
+* `OverviewEngine`, backed by the `OverviewEngineNG` component, which renders every embedded Overview Engine instance (see <<_customizing_the_embedded_overview_engines_components,Customizing the embedded Overview Engine's components>> below).
+* `Button`, backed by the `ButtonNG` component, the renderer for a single `ButtonElement` from the UI model.
 
 [NOTE]
 ====
-`TableListNG`, `DualPaneNG` and `DropDownNG` are the published component exports (`@com.mgmtp.a12.relationshipengine/relationshipengine-core`). The `ComponentMap` slot names (`TableList`, `DualPane`, `DropDown`) are unchanged; only the underlying component identifiers carry the `NG` suffix.
+`TableListNG`, `DualPaneNG`, `DropDownNG`, `OverviewEngineNG` and `ButtonNG` are the published component exports (`@com.mgmtp.a12.relationshipengine/relationshipengine-core`). The `ComponentMap` slot names (`TableList`, `DualPane`, `DropDown`, `OverviewEngine`, `Button`) are unchanged; only the underlying component identifiers carry the `NG` suffix.
 ====
 
-Application-supplied entries are merged on top of the defaults: any entry left out keeps its default. The merging is memoised so replacing one component does not invalidate the others.
+The option takes a complete map, not a partial one: build it by spreading the package's own `DefaultComponentMap` and overriding only the entries you replace, so entries left out keep their default implementation.
 
 The following example replaces the `TableList` and `DualPane` components with custom wrappers that apply a shared row-styling hook (see <<_row_styling,Row styling>> below for the hook definition):
 
@@ -46,15 +36,46 @@ include::assets/typescript/new-architecture/row-styling.tsx[tags=componentMap]
 
 == WidgetMap
 
-The `WidgetMap` extends the Overview Engine `WidgetMap` with the widgets the Relationship Engine itself needs. Because the Relationship Engine renders Overview Engine view components inside its panes and forwards its `WidgetMap` to them, any Overview Engine cell-widget customization defined in the Relationship Engine `WidgetMap` propagates automatically into Relationship Engine rendered tables. Supplying a custom `WidgetMap` is not currently part of the public factory options; the engine uses its default widget map internally.
+The `WidgetMap` extends the Overview Engine `WidgetMap` with the widgets the Relationship Engine itself needs. Because the Relationship Engine renders Overview Engine view components inside its panes and forwards its `WidgetMap` to them, any Overview Engine cell-widget customization defined in the Relationship Engine `WidgetMap` propagates automatically into Relationship Engine rendered tables. A custom `WidgetMap` is supplied through `RelationshipEngineFactories.createFormModelMap({ widgetMap })`, the same factory option used for the `ComponentMap`.
 
 The Form Engine widget map is a separate concern: the Relationship Engine delegates link-document forms to Form Engine, and the Form Engine `WidgetMap` continues to govern field rendering inside those forms.
 
 == Supplying the overrides
 
-The `ComponentMap` overrides are supplied through `RelationshipEngineFactories.createFormModelMap({ componentMap })`. The factory accepts a partial map and merges the entries onto the defaults: any entry left out keeps its default implementation.
+The `ComponentMap` overrides are supplied through `RelationshipEngineFactories.createFormModelMap({ componentMap })`. The factory requires a complete map when the option is provided; spread `DefaultComponentMap` with your overrides to build one, or omit the option entirely to keep every default implementation.
 
-The resulting form-model map is registered with the application's `FormEngineView` as part of the application setup, as shown in <<new-arch-getting-started,Getting Started>>. No separate provider component needs to be mounted; the Relationship Engine hands the merged component map to its components internally.
+The resulting form-model map is registered with the application's `FormEngineView` as part of the application setup, as shown in <<new-arch-getting-started,Getting Started>>. No separate provider component needs to be mounted; the Relationship Engine hands the resolved component map to its components internally.
+
+=== Customizing the embedded Overview Engine's components
+
+An application can replace individual components and widgets of the Overview Engine instances the Relationship Engine embeds — the panes of `DualPane` and `TableList`, including the `DualPane` in a `TableList` row's edit dialog. Register a custom `OverviewEngine` entry in the `ComponentMap` that renders the default `OverviewEngineNG` with a `componentMap` extended by your overrides:
+
+[source,typescript]
+----
+include::assets/typescript/new-architecture/overview-engine-customization.tsx[tags=componentMap]
+----
+
+Widgets are replaced the same way through `widgetMap`. The following example switches the Overview Engine's `Pagination` widget to its `input` type, which suits relationships with many pages:
+
+[source,typescript]
+----
+include::assets/typescript/new-architecture/overview-engine-customization.tsx[tags=widgetMap]
+----
+
+Two rules apply to the custom entry:
+
+* Spread the incoming `props.componentMap`/`props.widgetMap` and fall back to Overview Engine's `DefaultComponentMap`/`DefaultWidgetMap` only when the prop is absent. `DualPane` and `TableList` pass their own entries there, and replacing the prop drops them.
+* Memoize the resulting map, for example with `useMemo` keyed on the incoming prop. A new map object on every render remounts the embedded Overview Engine.
+
+The panes render through `DataTable` regardless of these overrides — see <<_table_renderer,Table renderer>>.
+
+== Table renderer
+
+The Overview Engine panes of the Relationship Engine -- the available and selected items panes of `DualPane` and the pane of `TableList` -- always render with Overview Engine's `DataTable` renderer (`enableDataTable`), which requires Overview Engine 39.2.0 or later. The legacy `Table` widget is not used by the new architecture; an `enableDataTable: false` passed to a pane is ignored. Tables Form Engine renders itself, such as repeats outside a relationship, follow Form Engine's own `enableDataTable`.
+
+The panes show drafting rows first, live edits not yet saved, and, in `TableList`, no rows removed but not saved. The Relationship Engine prepares these rows in the data it passes to Overview Engine, and wraps the `DataTable` widget of the widget map, a customized one included, only to route row clicks: drafting rows open the locally created document, and rows removed but not saved take no row click.
+
+A selected row whose link is removed but not saved is not disabled, because the `DataTable` would disable its Restore row action with it. It is greyed like a disabled row through the DataTable's `inactive` highlight (Widgets 39.2.0 or later), stays enabled, is non-interactive, takes no row click, and is described to screen readers through its `title`. Rows with a pending change carry the class name `relationship-engine-row--added` or `relationship-engine-row--removed`, for an application to style them.
 
 == Inherited links
 
@@ -75,9 +96,11 @@ On `DualPaneNG`, the same `rowStyling` getter is applied uniformly to both the a
 
 The consumer-supplied getter is merged with RE's own internal row styling, never replacing it outright:
 
-* `disabled` and `selected` are always taken from the internal styling. This is the mandatory visual semantics for the withdrawn-row protocol: a row whose link is pending removal (see the *withdrawn* lifecycle state in <<_state_management,State Management>>) must render as disabled regardless of what the consumer's getter returns.
+* `disabled` and `selected` are taken from the internal styling whenever it sets them; RE sets `selected` on the row of the selected item.
 * `highlightVariant` is taken from the internal styling whenever RE has already assigned one for the added/removed lifecycle; otherwise the consumer's value (if any) is used.
-* `className`, `style`, `title` and `interactive` always come from the consumer's getter, when supplied.
+* `title` and `interactive` are taken from the internal styling whenever it sets them. This is the mandatory semantics for the withdrawn-row protocol: a row whose link is pending removal (see the *withdrawn* lifecycle state in <<_state_management,State Management>>) is non-interactive and described as removed regardless of what the consumer's getter returns (see <<_table_renderer,Table renderer>>). Otherwise the consumer's values are used.
+* `className` combines both: the consumer's class names, followed by RE's `relationship-engine-row--added` or `relationship-engine-row--removed`.
+* `style` always comes from the consumer's getter, when supplied.
 * `highlighted` and `disabledRightClickContextMenu` are never set by RE's internal styling, so they always come through unmodified from the consumer's getter, when supplied.
 
 [IMPORTANT]
@@ -126,18 +149,18 @@ This readonly state is derived on every render from whether such a child Activit
 
 An application that replaces the `Screen` entry in its own `ComponentMap`/`FormModelMap` takes over full responsibility for this behavior; it is not applied automatically to a custom `Screen` implementation.
 
-The Relationship Engine's own widgets -- `TableListNG`, `DualPaneNG` and `DropDownNG` -- follow the same rule independently of the parent `Screen`: each renders read-only whenever the owning form is read-only *or* a child Activity of the same `activityId` is open. Rows become non-interactive, and both the row actions and the toolbar `Add`/`Edit` buttons are disabled. `TableListNG.Props.readonly` and `DualPaneNG.Props.readonly` are new optional `@experimental` props for this purpose. `DropDownNG.Props.readonly` already existed to gate the text input; it now also gates the Add-document and Edit-link buttons.
+The Relationship Engine's own widgets -- `TableListNG`, `DualPaneNG` and `DropDownNG` -- follow the same rule independently of the parent `Screen`: each renders read-only whenever the owning form is read-only *or* a child Activity of the same `activityId` is open. Rows become non-interactive, and both the row actions and the toolbar `Add`/`Edit` buttons are disabled. `TableListNG.Props.readonly` and `DualPaneNG.Props.readonly` are new optional `@experimental` props for this purpose. `DropDownNG.Props.readonly` already existed to gate the text input; it now also gates the Add-document and Edit-link buttons. In `TableListNG` and `DualPaneNG`, the Overview Engine pane embedded to render the candidate/linked documents is also disabled while a child Activity of the same `activityId` is open -- its search bar, filter bar, pagination and remaining controls, in addition to the rows and toolbar buttons already described above.
 
 [IMPORTANT]
 ====
 For consumers who supply their own `rowStyling`/`rowActionStyling` (see <<_row_styling,Row styling>> above): read-only is applied as an *outermost, one-way gate* on top of the merged styling. A row-action state with `hidden: true` still passes through unchanged, preserving lifecycle toggles such as `RESTORE_LINK`/`DELETE_LINK`; every other, non-hidden state is forced `disabled: true` and a consumer's `rowActionStyling` callback cannot re-enable it while the widget is read-only. Row styling is gated the same way: `interactive` is forced to `false` regardless of what the consumer's `rowStyling` getter returns.
 ====
 
-An application that replaces `TableList`, `DualPane` or `DropDown` through its own `ComponentMap` takes over full responsibility for this behavior; it is not applied automatically to a custom replacement.
+An application that replaces `TableList`, `DualPane` or `DropDown` through its own `ComponentMap` takes over full responsibility for this behavior; it is not applied automatically to a custom replacement. The same applies to an application that replaces the `OverviewEngine` `ComponentMap` slot: it likewise takes over responsibility for disabling that embedded pane while a child Activity is open.
 
 === Button enablements
 
-`RelationshipEngineFactories.useFormEngineEnablements` returns the `enablements` to pass to an Activity's form view, with the buttons Relationship Engine determines should be disabled merged over the supplied `enablements`, preserving every other member:
+`RelationshipEngineFactories.useFormEngineEnablements` returns the `enablements` to pass to an Activity's form view, with the buttons Relationship Engine determines should be disabled merged over the supplied `enablements`, preserving every other member. The disabled set covers both EVENT and NAVIGATION (screen-navigation) buttons, collected from the form-level subheader/footer boxes *and* from each screen's own subheader/footer boxes:
 
 [source,typescript]
 ----

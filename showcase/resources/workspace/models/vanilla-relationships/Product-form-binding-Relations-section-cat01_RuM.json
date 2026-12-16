@@ -1,0 +1,45 @@
+{
+	"header": {
+		"id": "Product-form-binding-Relations-section-cat01_RuM",
+		"modelType": "relationship-ui",
+		"modelVersion": "2.2.0",
+		"labels": [
+			{
+				"locale": "de",
+				"text": "Relations"
+			},
+			{
+				"locale": "en",
+				"text": "Relations"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "availableItems",
+				"modelType": "overview",
+				"reference": "Product_Category_AvailableItemsOverview--ProductCategory"
+			},
+			{
+				"purpose": "selectedItems",
+				"modelType": "overview",
+				"reference": "Category_Product_SelectedItemsOverview"
+			}
+		]
+	},
+	"content": {
+		"component": {
+			"componentType": "DualPaneSelection",
+			"availableItemsOverviewModel": "Product_Category_AvailableItemsOverview--ProductCategory",
+			"selectedItemsOverviewModel": "Category_Product_SelectedItemsOverview",
+			"height": "300"
+		},
+		"relationshipName": "ProductCategory",
+		"targetRole": "Category"
+	}
+}

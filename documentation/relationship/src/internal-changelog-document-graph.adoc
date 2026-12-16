@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 = Changelog and Document Graph (Internal Reference)
 
@@ -29,7 +17,7 @@ This document is the long-form companion to the State Management chapter. It enu
 The change kinds carried by the changelog are:
 
 `linkAdded`::
-A new relationship link. Carries the link id, the link reference (relationship model + entities), and optionally an embedded link document. The entry can additionally carry a snapshot of the target document and its model name, which powers the drafting-link row: captured directly when the affected SelectedItemsOverview uses `exclude: true` (i.e. the relationship has `duplicatesAllowed: true`), since the standard query-extension path is voided in exclude mode; for an inherited parent link in exclude mode where no snapshot was captured, the `draftingLinks` selector instead falls back at read time to the `"loaded"` Document Graph node for the target so its Selected-Items row can still render, without mutating the changelog entry itself.
+A new relationship link. Carries the link id, the link reference (relationship model + entities), and optionally an embedded link document. The entry can additionally carry a snapshot of the target document and its model name, which powers the drafting-link row: captured directly when the relationship has `duplicatesAllowed: true` (exclude mode; its SelectedItemsOverview query uses `exclude: true`), since the standard query-extension path is voided in exclude mode; for an inherited parent link in exclude mode where no snapshot was captured, the `draftingLinks` selector instead falls back at read time to the `"loaded"` Document Graph node for the target so its Selected-Items row can still render, without mutating the changelog entry itself.
 
 `linkDeleted`::
 Removal of an existing link. Carries the link id, the link reference, and optionally the link's document as captured from the Document Graph at deletion time so the deletion can be undone.
@@ -51,6 +39,10 @@ A cached sub-document-graph slice fetched for a freshly-added link target. Trans
 
 Every entry can additionally carry an `inherited` flag. Inherited entries are seeded from a parent activity's changelog or injected via the Parent Link Descriptor. They apply to the Document Graph normally so the form sees them; they are filtered out of `mergeableChanges` when merging back to the parent (with the single exception of the Parent Link Descriptor's `linkAdded`, which represents the child's own parent-facing link and must be persisted); and they do not, on their own, mark an activity dirty.
 
+A `docChanged` field patch can additionally carry a `computed` flag, set by `toComputedChanges` on values an SCDM computation writes back to a real document. Unlike `cdmRootComputed`, such a value is ordinary document data and merges and persists like any edit; only the dirty decision differs, since a model that computes on load would otherwise leave an untouched activity dirty.
+
+`marksActivityDirty` is the single predicate behind that decision. It answers no for exactly four cases: the two transient caches above, `inherited` entries and `computed` values. `addChangeLog` applies it per entry, while `changelogCheckpoint` and `mergeChangelog` go through `computeDirtyFromChanges` — the same predicate over a whole changelog — so the three cannot diverge.
+
 == Applying changes to the Document Graph
 
 `applyChange(currentDG, change, modelsInScene, modelGraph?)` returns a new `DocumentGraph` with the change folded in. Behaviour by kind:
@@ -71,7 +63,7 @@ The save path does not use the raw changelog. The `effectiveChanges` selector co
 * a `docAdded` overrides any subsequent `docChanged` for the same document — at save time the document is read in full from the live Document Graph;
 * a `linkAdded` followed by `linkDocChanged` entries for the same link collapses into a single `linkAdded` carrying the final link document;
 * a `linkAdded` followed by `linkDeleted` for the same link is neutralised and removed from the result;
-* a `linkDeleted` followed by a fresh `linkAdded` for the same link is preserved as both — a delete-then-add rather than a no-op; if that `linkAdded` is followed by one or more further `linkAdded` entries for the same link, only the final addition survives and the captured deletion is not resurrected;
+* a `linkDeleted` followed by a `linkAdded` for the same link is a restore, and what it neutralises depends on whether the link was ever added in this session. On a link that only exists on the server the pair cancels and nothing is emitted, because a save carrying both operations makes DataServices reject the creation against the link that still exists. A `linkDocChanged` made before the deletion is kept through the restore and emitted on its own, since the server link still needs that edit. On a link created in this session the deletion is dropped and only the addition survives, since there is nothing on the server to delete. Either way the link returns to the state it held before the deletion, so a later `linkDeleted` is emitted as a plain deletion and a later `linkDocChanged` modifies the surviving link;
 * the resulting list is ordered globally: all deletions, then all modifications, then all
   additions, tie-broken deterministically by a per-link entity group key (the lexicographic-minimum
   entity docRef of the link) and then by original changelog index; this in particular guarantees the
@@ -127,15 +119,15 @@ For child-to-parent merges and for rollbacks the cached `subDocumentGraphAdded` 
 A CDM child activity opened from a parent activity is seeded from the parent's changelog so the child immediately sees its inherited context.
 
 . `resolveSeedFromParent` walks the activity ancestor chain to find the nearest RE ancestor.
-. It copies the parent's `changes` into the child, marking each with `inherited: true`. Any entity reference that pointed at the parent's real root is rewritten to the child's virtual `ROOT_DOC_REF` so source-entity resolution stays inside the child's slice. On merge, `mergeableChanges` filtering covers root-document changes and inherited entries, but a non-inherited change authored in the child against a seeded link still carries the rewritten `ROOT_DOC_REF`. `buildMergeChanges` (`handleMergeSave.ts`) closes that gap by remapping a link's entity docRefs back to the parent's real root docRef, but only for link ids the parent seed actually rewrote — proven either by a matching entity in the parent's Document Graph (`parentContext.documentGraph.links.byId[linkId]`) that references the parent's root docRef, or by an inherited sentinel changelog entry for that link id; other link ids are left untouched.
-. For CDM, the seed walks outward (BFS) from the child's target document reference to build a pruned `DocumentGraph` slice. The walk stops at links anchored on the parent root so the parent's full graph never leaks into the child.
+. It copies the parent's `changes` into the child, marking each with `inherited: true`. Entity references are carried verbatim: a link to the parent's root keeps the parent's real docRef, and the parent's root document travels along in the seeded slice, so the merge path has nothing to undo (earlier versions rewrote those references to the virtual `ROOT_DOC_REF`, which left the child rendering an empty pseudo-document).
+. The seed builds a pruned `DocumentGraph` slice by walking the hops the child's own model declares (`seedScope.ts`): the `cdm.relationship`/`cdm.sourceRole`/`cdm.targetRole` annotations of its Composed Document Model, or its Relationship UI Models when it has none. Nothing outside the declared hops is ever looked up, so the parent's broader graph cannot leak into the child — and no hand-written stop rule is needed to keep it out. Two things no model can state are supplied separately: the parent document named by the Parent Link Descriptor when the child is opened to *create* (nothing in the parent's graph points at the not-yet-saved child), and the descriptor-synthesized inherited link, which lives only in the child's own changelog and is re-indexed into the slice after the seed replaces the `initDataHolders`-built graph.
 . The result is fed into `seedChangelog`, which replaces the child's changelog wholesale; for CDM the pruned Document Graph is installed as the initial baseline.
 
 On save, `resolveSaveState` decides between:
 
-* *merge* — the parent has an RE changelog. `mergeableChanges` filters the child's changelog: drops `cdmRootComputed`, `subDocumentGraphAdded`, root-document changes, and inherited entries (except the Parent Link Descriptor's `linkAdded`); strips the `inherited` flag from the surviving entries. `buildMergeChanges` then applies its union discriminator to reverse-remap any seeded `ROOT_DOC_REF` sentinel back to the parent's real root docRef (see above). The `mergeChangelog.ts` data reducer (`handleMergeChangelog`) appends them to the parent's changelog, folds them into the parent's Document Graph through `applyChange`, and recomputes the parent's SCDM result.
+* *merge* — the parent has an RE changelog. `mergeableChanges` filters the child's changelog: drops `cdmRootComputed`, `subDocumentGraphAdded`, root-document changes, and inherited entries (except the Parent Link Descriptor's `linkAdded`); strips the `inherited` flag from the surviving entries. `buildMergeChanges` still reverse-remaps a `ROOT_DOC_REF` sentinel to the parent's real root docRef as a backstop for links persisted by earlier versions, whose seed rewrote parent-root references; the current seed carries real docRefs, so new sessions produce none. The `mergeChangelog.ts` data reducer (`handleMergeChangelog`) appends them to the parent's changelog, folds them into the parent's Document Graph through `applyChange`, and recomputes the parent's SCDM result.
 +
-Separately, the parent-side drafting docRef for a given child is minted only once. On any later merge of that same child, `resolvePreviouslyMergedDocRef` (`handleMergeSave.ts`) recovers the previously-minted docRef from the parent's Document Graph, keyed by the child's stable `linkId`, instead of letting a fresh one be minted. It walks the parent link identified by that `linkId` to a candidate child-entity docRef, then accepts the candidate only if it is a drafting docRef, is not the shared `NEW_INSTANCE_IDENTIFIER` sentinel, and is not the parent activity's own root docRef; otherwise the caller falls back to minting a new one. This docRef-reuse mechanism is distinct from the `ROOT_DOC_REF` seed-sentinel remap described above: that remap restores a *seeded reference to the parent's root* inside a single merge's changes, while this one preserves the *identity of the child's own document* across repeated merges of the same child.
+Separately, the parent-side drafting docRef for a given child is minted only once. On any later merge of that same child, `resolvePreviouslyMergedDocRef` (`handleMergeSave.ts`) recovers the previously-minted docRef from the parent's Document Graph, keyed by the child's stable `linkId`, instead of letting a fresh one be minted. It walks the parent link identified by that `linkId` to a candidate child-entity docRef, then accepts the candidate only if it is a drafting docRef, is not the shared `NEW_INSTANCE_IDENTIFIER` sentinel, and is not the parent activity's own root docRef; otherwise the caller falls back to minting a new one. This docRef-reuse mechanism is distinct from the `ROOT_DOC_REF` backstop remap described above: that remap restores a *reference to the parent's root* inside a single merge's changes, while this one preserves the *identity of the child's own document* across repeated merges of the same child.
 * *persist* — the parent is non-RE (Tree Engine, master) or absent. `effectiveChanges` includes inherited entries so a Parent-Link-Descriptor-injected `linkAdded` is persisted along with the new document and its links in a single batched DataServices RPC.
 * *noop* — no effective changes.
 
@@ -144,7 +136,7 @@ If any pending `linkAdded` requires a link document but does not yet have one, `
 == Worked example: drafting a child, editing it, saving up
 
 . *T1 — parent drafts a child.* The "Add" action emits a `docAdded` for the new child, followed by a `linkAdded` from the parent root to the new child. `applyChange` updates the parent Document Graph; the drafting-document selector emits a row.
-. *T2 — user clicks the drafting row.* The link-row middleware opens a child activity. `resolveSeedFromParent` returns the parent's reachable slice; `seedChangelog` marks every entry inherited and rewrites root references. The child Document Graph is built; the child is not dirty.
+. *T2 — user clicks the drafting row.* The link-row middleware opens a child activity. `resolveSeedFromParent` returns the slice the child's model declares; `seedChangelog` marks every entry inherited — root references stay real. The child Document Graph is built; the child is not dirty.
 . *T3 — user edits fields.* Each field change appends a non-inherited `docChanged` to the child's changelog. The child Document Graph is updated through `applyChange`.
 . *T4 — child saves.* `resolveSaveState` returns "merge". `mergeableChanges` strips inherited entries and emits the local `docChanged` entries with `inherited` cleared. The `mergeChangelog.ts` data reducer appends them to the parent's changelog and recomputes the parent's Document Graph.
 . *T5 — parent saves.* `effectiveChanges` collapses the parent's `docAdded` + the merged `docChanged` entries into one `addDocument` RPC; the document body sent to DataServices is read from the live Document Graph rather than from any individual changelog entry. `linkAdded` produces an `addLink` RPC, with the child's drafting document reference replaced by a SpEL placeholder so the server resolves it from the immediately preceding `addDocument` response. Everything is batched into a single DataServices RPC.

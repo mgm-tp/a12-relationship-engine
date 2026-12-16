@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 /**
  * @packageDocumentation
@@ -52,8 +24,13 @@ import {
 	FormEngineSelectors,
 	getAllCommandActions
 } from "@com.mgmtp.a12.formengine/formengine-core";
+import type { Document } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 
 import { assertObject } from "../../../shared/assertion.js";
+import {
+	filterCddByRelevance,
+	removeRelatedDocumentDependencies
+} from "../../cddUtils/notRelevant/filterCdmDataByRelevance.js";
 import { toChangeMap } from "../../commons/utils.js";
 
 import * as CddActions from "./actions.js";
@@ -83,12 +60,38 @@ export function cddFormEngineMiddlewareAdapterFactory(
 			return result;
 		}
 
-		createDispatcher(
-			createMiddlewareAPIWrapper(api, activityId, engineStateSelector(activityId)),
-			engineMiddlewares
-		)(engineEvent);
+		const isFullValidationOfCdd =
+			Commands.validateFull.match(engineEvent) && CddSelectors.cdd(activityId)(api.getState()) !== undefined;
+		const selectEngineState = isFullValidationOfCdd
+			? selectEngineStateForFullValidation(engineStateSelector(activityId))
+			: engineStateSelector(activityId);
+
+		createDispatcher(createMiddlewareAPIWrapper(api, activityId, selectEngineState), engineMiddlewares)(engineEvent);
 
 		return result;
+	};
+}
+
+/**
+ * @internal
+ * Full validation sees the cdd as it is saved: a not relevant related document is unlinked, not validated as empty,
+ * and relevance inside a related document is ignored.
+ */
+export function selectEngineStateForFullValidation(
+	engineStateSelector: Selector<EngineState | undefined>
+): Selector<EngineState | undefined> {
+	return (clientState) => {
+		const engineState = engineStateSelector(clientState);
+
+		if (engineState === undefined) {
+			return engineState;
+		}
+
+		const document = filterCddByRelevance(engineState.data.document as Document, engineState.models);
+
+		const models = removeRelatedDocumentDependencies(engineState.models);
+
+		return { ...engineState, models, data: { ...engineState.data, document } };
 	};
 }
 

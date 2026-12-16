@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-    
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS. 
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 == Relationship Engine
 
@@ -168,6 +156,7 @@ If a particular label shall be localized independently of the model definition, 
 * `relationship.ui-configuration.<name of the ui configuration>.<id of the custom component>.dual-pane.available-items.title` - Title of the candidate table in Dual Pane
 * `relationship.ui-configuration.<name of the ui configuration>.<id of the custom component>.selected-items.title` - Title of the link table in Dual Pane
 * `relationship.relationshipModel.<name of the relationship>.<name of the role>.labels` - The display label of a relationship role
+* `relationship.relationshipUiModel.<id of the Relationship UI Model>.labels` - The label of a Relationship UI Model, new architecture only
 
 The localization keys of static texts, which are not defined by models, are provided by the constant `RELATIONSHIP_RESOURCE_KEYS` which is located in `extensions/relationship`. This constant provides the keys as well as the documentation of their usage.
 
@@ -209,6 +198,32 @@ When adding your own customization to the `FormModelMap`, be sure to return the 
 ----
 include::assets/typescript/customFormModelMap.tsx[tag=customFormModelMap]
 ----
+
+[#legacy-pagination-type]
+==== Pagination for many candidates
+
+By default, the dual pane selection (candidate and link tables) and the table list render the pagination of the Overview Engine, whose page select renders one option per page.
+With many pages, for example a relationship with hundreds of thousands of candidates, rendering that select slows the browser down.
+
+Set `paginationType: "input"` when creating the Form Model map to render the `Pagination` widget with `type="input"` instead.
+It shows first, previous, a page number field (`1 / n`), next and last, and renders the same few elements for any page count.
+The setting applies to every relationship rendered through the map and needs no model change:
+
+[source,typescript,options="nowrap",title=Scalable pagination]
+----
+import { createRelationshipFormModelMap } from "@com.mgmtp.a12.relationshipengine/relationshipengine-core";
+
+const formModelMap = {
+	...DefaultFormModelMap,
+	...createRelationshipFormModelMap({ paginationType: "input" })
+};
+----
+
+Without the setting, or with `paginationType: "default"`, the pagination is unchanged.
+The setting can be combined with `componentProvider`.
+
+NOTE: From A12 Widgets 40.0.0, `type="input"` is the default of `Pagination`, so the setting becomes unnecessary and is deprecated then.
+The new architecture is not affected: its components take the `Pagination` widget from the Relationship Engine `WidgetMap`.
 
 === Model Overview
 

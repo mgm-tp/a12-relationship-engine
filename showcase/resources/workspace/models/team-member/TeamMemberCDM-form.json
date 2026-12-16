@@ -1,0 +1,292 @@
+{
+	"header": {
+		"id": "TeamMemberCDM-form",
+		"modelType": "form",
+		"modelVersion": "39.3.0",
+		"locales": [
+			{
+				"code": "en"
+			},
+			{
+				"code": "de"
+			}
+		],
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"alias": "TeamMemberCDM",
+				"modelType": "document",
+				"purpose": "data binding",
+				"reference": "TeamMemberCDM"
+			},
+			{
+				"purpose": "relationship-ui",
+				"modelType": "relationship-ui",
+				"reference": "TeamMemberCDM-form-binding-detached-repeat-r-teamMember_RuM"
+			}
+		]
+	},
+	"content": {
+		"subHeaderBox": {
+			"id": "subHeaderBox"
+		},
+		"footerBox": {
+			"id": "footerBox",
+			"minorButtons": {
+				"button": [
+					{
+						"type": "EVENT",
+						"id": "button_ee9d6",
+						"name": "cancel",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "cancel"
+										},
+										{
+											"locale": "de",
+											"text": "abbrechen"
+										}
+									]
+								}
+							},
+							"icon": {
+								"name": "cancel",
+								"theme": "outlined"
+							},
+							"destructive": true
+						},
+						"event": "event_cancel",
+						"scope": "HIDDEN_IN_READONLY_MODE"
+					}
+				]
+			},
+			"majorButtons": {
+				"button": [
+					{
+						"type": "EVENT",
+						"id": "button_11098",
+						"name": "save",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "save"
+										},
+										{
+											"locale": "de",
+											"text": "speichern"
+										}
+									]
+								}
+							},
+							"icon": {
+								"name": "save",
+								"theme": "outlined"
+							},
+							"priority": "PRIMARY"
+						},
+						"event": "event_submit",
+						"validation": "full",
+						"scope": "HIDDEN_IN_READONLY_MODE"
+					}
+				]
+			}
+		},
+		"screens": [
+			{
+				"id": "Screen_for_include_cd2dd",
+				"name": "Member",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "en",
+								"text": "Member"
+							},
+							{
+								"locale": "de",
+								"text": "Member"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "ControlGrid_for_include_cd2dd",
+						"name": "Member_Controls",
+						"layout": {
+							"lg": "6-6"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "Row_for_include_cd2dd_F3",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "Control_for_include_cd2dd_F3",
+										"elementRef": "include_cd2dd_F3"
+									},
+									{
+										"type": "Control",
+										"id": "Control_for_include_cd2dd_F4",
+										"elementRef": "include_cd2dd_F4"
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid_092d3",
+						"name": "Hide_Controls",
+						"row": [
+							{
+								"type": "Row",
+								"id": "row_15ec4",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control_2c88f",
+										"elementRef": "field_79cac"
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "DetachedRepeat",
+						"id": "detachedrepeat_95baf",
+						"name": "TeamMember_Repeat",
+						"title": {
+							"type": "Multilingual",
+							"multilingualText": {
+								"text": [
+									{
+										"locale": "en",
+										"text": "TeamMember"
+									},
+									{
+										"locale": "de",
+										"text": "TeamMember"
+									}
+								]
+							}
+						},
+						"groupRef": "group_70408",
+						"enableAdd": true,
+						"enableRemove": true,
+						"detailScreen": {
+							"id": "Screen_for_group_70408",
+							"name": "Details",
+							"title": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "en",
+											"text": "TeamMember"
+										},
+										{
+											"locale": "de",
+											"text": "TeamMember"
+										}
+									]
+								}
+							},
+							"screenElements": [
+								{
+									"type": "Section",
+									"id": "Section_for_include_e7bcc",
+									"name": "Team",
+									"title": {
+										"type": "Multilingual",
+										"multilingualText": {
+											"text": [
+												{
+													"locale": "en",
+													"text": "Team"
+												},
+												{
+													"locale": "de",
+													"text": "Team"
+												}
+											]
+										}
+									},
+									"screenElements": [
+										{
+											"type": "ControlGrid",
+											"id": "ControlGrid_for_include_e7bcc",
+											"name": "Team_Controls",
+											"layout": {
+												"lg": "6-6"
+											},
+											"row": [
+												{
+													"type": "Row",
+													"id": "Row_for_include_e7bcc_field_c9ad3",
+													"cell": [
+														{
+															"type": "Control",
+															"id": "Control_for_include_e7bcc_field_c9ad3",
+															"elementRef": "include_e7bcc_field_c9ad3"
+														},
+														{
+															"type": "Control",
+															"id": "Control_for_include_e7bcc_field_c2497",
+															"elementRef": "include_e7bcc_field_c2497"
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						"annotations": [
+							{
+								"name": "a12-relationship-ui-model-reference",
+								"value": "TeamMemberCDM-form-binding-detached-repeat-r-teamMember_RuM"
+							}
+						]
+					}
+				]
+			}
+		],
+		"fieldConfiguration": {},
+		"groupConfiguration": {
+			"group": [
+				{
+					"dependentGroup": {
+						"masterField": "field_79cac",
+						"case": [
+							{
+								"masterValue": "true",
+								"notRelevant": true
+							}
+						]
+					},
+					"groupRef": "include_e7bcc"
+				}
+			]
+		},
+		"defaults": {}
+	}
+}

@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe } from "vitest";
 
@@ -46,27 +18,27 @@ describe("com.mgmtp.a12.client.extensions.cdm", () => {
 			const modelRoot = deserializeDocumentModel(contractCDM).content.modelRoot;
 			test("root", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/");
-				expect(modelPath).to.be.deep.eq([]);
+				expect(modelPath).toEqual([]);
 			});
 			test("top level relsh", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/CoInsurer");
-				expect(modelPath).to.be.deep.eq(ModelPath.fromString("CoInsurer"));
+				expect(modelPath).toEqual(ModelPath.fromString("CoInsurer"));
 			});
 			test("nested relsh", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/CoInsurer/Location");
-				expect(modelPath).to.be.deep.eq(ModelPath.fromString("CoInsurer/Location"));
+				expect(modelPath).toEqual(ModelPath.fromString("CoInsurer/Location"));
 			});
 			test("non-existing, nested", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/CoInsurer/XXX");
-				expect(modelPath).to.be.deep.eq(undefined);
+				expect(modelPath).toEqual(undefined);
 			});
 			test("relshPath not starting with '/'", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "CoInsurer");
-				expect(modelPath).to.be.deep.eq(ModelPath.fromString("CoInsurer"));
+				expect(modelPath).toEqual(ModelPath.fromString("CoInsurer"));
 			});
 			test("relshPath is empty", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "");
-				expect(modelPath).to.be.deep.eq([]);
+				expect(modelPath).toEqual([]);
 			});
 		});
 
@@ -74,15 +46,15 @@ describe("com.mgmtp.a12.client.extensions.cdm", () => {
 			const modelRoot = deserializeDocumentModel(TestModel).content.modelRoot;
 			test("top level relsh", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/RelshTopLevelGroup_Relsh");
-				expect(modelPath).to.be.deep.eq(ModelPath.fromString("RelshTopLevelGroup"));
+				expect(modelPath).toEqual(ModelPath.fromString("RelshTopLevelGroup"));
 			});
 			test("nested relsh", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/RelshTopLevelGroup_Relsh/RelshNestedGroup_Relsh");
-				expect(modelPath).to.be.deep.eq(ModelPath.fromString("/RelshTopLevelGroup/RelshNestedGroup"));
+				expect(modelPath).toEqual(ModelPath.fromString("/RelshTopLevelGroup/RelshNestedGroup"));
 			});
 			test("mixed", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/RelshNestedGroup_Relsh/RelshNestedGroup_Relsh");
-				expect(modelPath).to.be.deep.eq(
+				expect(modelPath).toEqual(
 					ModelPath.fromString(
 						"/MixedTopLevelGroup/RegularNestedGroup/RelshNestedGroup/RegularNestedGroup/RelshNestedGroup"
 					)
@@ -90,7 +62,7 @@ describe("com.mgmtp.a12.client.extensions.cdm", () => {
 			});
 			test("non-existing, top level", () => {
 				const modelPath = relshPathToModelPath(modelRoot, "/XXX");
-				expect(modelPath).to.be.deep.eq(undefined);
+				expect(modelPath).toEqual(undefined);
 			});
 		});
 	});

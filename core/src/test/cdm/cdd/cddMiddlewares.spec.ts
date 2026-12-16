@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Middleware, MiddlewareAPI } from "redux";
 import type { MockStore } from "redux-mock-store";
@@ -298,8 +270,8 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			});
 
 			expect(dispatchSpy).toHaveBeenCalledTimes(2);
-			expect(dispatchSpy.mock.calls[0][0]).to.be.deep.equal(dirtyAction);
-			expect(dispatchSpy.mock.calls[1][0]).to.be.deep.equal(mappedAction);
+			expect(dispatchSpy.mock.calls[0][0]).toEqual(dirtyAction);
+			expect(dispatchSpy.mock.calls[1][0]).toEqual(mappedAction);
 		});
 
 		test("does not map a Commands.changeScreenState action from FE without the dirty prop set to an ActivityActions.setDirty action before wrapping it", () => {
@@ -309,7 +281,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const mappedAction = ActivityActions.setDirty({ dirty: true, activityId: testActivityId });
 
 			expect(dispatchSpy).toHaveBeenCalledTimes(1);
-			expect(dispatchSpy.mock.calls[0][0]).not.to.be.deep.equal(mappedAction);
+			expect(dispatchSpy.mock.calls[0][0]).not.toEqual(mappedAction);
 		});
 
 		test("wraps a FE event action", () => {
@@ -322,7 +294,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			});
 
 			expect(dispatchSpy).toHaveBeenCalledTimes(1);
-			expect(dispatchSpy.mock.calls[0][0]).to.be.deep.equal(mappedAction);
+			expect(dispatchSpy.mock.calls[0][0]).toEqual(mappedAction);
 		});
 	});
 
@@ -332,7 +304,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const action = ActivityActions.cancel({ activityId: "1" });
 
 			store.dispatch(action);
-			expect(store.getActions()).to.be.deep.equal([action]);
+			expect(store.getActions()).toEqual([action]);
 		});
 
 		test("does nothing if activity data holder does not contain documentGraph and changeLog", () => {
@@ -342,7 +314,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const action = FormEngineActions.event({ activityId: testActivityId, engineEvent: feAction });
 
 			store.dispatch(action);
-			expect(store.getActions()).to.be.deep.equal([action]);
+			expect(store.getActions()).toEqual([action]);
 		});
 
 		test("dispatches a beginTransaction action when Commands.pushBackup was dispatched", () => {
@@ -356,7 +328,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			});
 
 			store.dispatch(action);
-			expect(store.getActions()).to.be.deep.equal([expectedAction, action]);
+			expect(store.getActions()).toEqual([expectedAction, action]);
 		});
 
 		test("dispatches an endTransaction action with outcome=commit when Commands.dropBackup was dispatched with trigger=apply", () => {
@@ -371,7 +343,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			});
 
 			store.dispatch(action);
-			expect(store.getActions()).to.be.deep.equal([expectedAction, action]);
+			expect(store.getActions()).toEqual([expectedAction, action]);
 		});
 
 		test("dispatches an endTransaction action with outcome=rollback when Commands.dropBackup was dispatched with trigger=cancel", () => {
@@ -386,7 +358,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			});
 
 			store.dispatch(action);
-			expect(store.getActions()).to.be.deep.equal([expectedAction, action]);
+			expect(store.getActions()).toEqual([expectedAction, action]);
 		});
 	});
 
@@ -398,7 +370,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const someAction = ActivityActions.cancel({ activityId: "1" });
 
 			store.dispatch(someAction);
-			expect(store.getActions()).to.be.deep.equal([someAction]);
+			expect(store.getActions()).toEqual([someAction]);
 		});
 
 		test("runs computations and dispatches CddActions.changeCddDocument on CDDActions.merge", () => {
@@ -414,11 +386,11 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			store.dispatch(mergeAction);
 			const dispatchedAction = store.getActions()[1];
 
-			expect(dispatchedAction.payload).to.containSubset({
+			expect(dispatchedAction.payload).toMatchObject({
 				activityId: testActivityId,
 				document: cddDocument
 			});
-			expect(dispatchedAction.type).to.be.deep.equal(CddActions.changeCddDocument.type);
+			expect(dispatchedAction.type).toEqual(CddActions.changeCddDocument.type);
 		});
 
 		test("runs computations and dispatches CddActions.changeCddDocument on CDDActions.addCddLink", () => {
@@ -439,11 +411,11 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			store.dispatch(addLinkAction);
 			const dispatchedAction = store.getActions()[1];
 
-			expect(dispatchedAction.payload).to.containSubset({
+			expect(dispatchedAction.payload).toMatchObject({
 				activityId: testActivityId,
 				document: cddDocument
 			});
-			expect(dispatchedAction.type).to.be.deep.equal(CddActions.changeCddDocument.type);
+			expect(dispatchedAction.type).toEqual(CddActions.changeCddDocument.type);
 		});
 
 		test("runs computations and dispatches CddActions.changeCddDocument on DgActions.removeLink", () => {
@@ -464,11 +436,11 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			store.dispatch(removeLinkAction);
 			const dispatchedAction = store.getActions()[1];
 
-			expect(dispatchedAction.payload).to.containSubset({
+			expect(dispatchedAction.payload).toMatchObject({
 				activityId: testActivityId,
 				document: cddDocument
 			});
-			expect(dispatchedAction.type).to.be.deep.equal(CddActions.changeCddDocument.type);
+			expect(dispatchedAction.type).toEqual(CddActions.changeCddDocument.type);
 		});
 
 		test("runs computations exactly once and dispatches CddActions.changeCddDocument on CddActions.replacedCddLink", () => {
@@ -498,8 +470,8 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 			const actions = store.getActions();
 			const changeActions = actions.filter((a) => a.type === CddActions.changeCddDocument.type);
 
-			expect(changeActions).to.have.length(1);
-			expect(changeActions[0].payload).to.containSubset({
+			expect(changeActions).toHaveLength(1);
+			expect(changeActions[0].payload).toMatchObject({
 				activityId: testActivityId,
 				document: cddDocument
 			});

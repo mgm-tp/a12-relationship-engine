@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 /**
  * copy-models script
@@ -45,6 +17,7 @@ import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import semver from "semver";
+import ts from "typescript";
 
 type ResolvedModelType = "form" | "overview";
 
@@ -281,6 +254,26 @@ function resolveSourceFile(entry: PackageEntry, fileMapping: FileMapping, source
 	return sourceFile;
 }
 
+/** Returns the relative module of a file whose only statement is `export * from "./x"`. */
+function readReexportTarget(filePath: string): string | undefined {
+	const sourceFile = ts.createSourceFile(filePath, readFileSync(filePath, "utf8"), ts.ScriptTarget.Latest);
+	const [statement, ...rest] = sourceFile.statements;
+
+	if (
+		rest.length > 0 ||
+		statement === undefined ||
+		!ts.isExportDeclaration(statement) ||
+		statement.exportClause !== undefined ||
+		statement.moduleSpecifier === undefined ||
+		!ts.isStringLiteral(statement.moduleSpecifier) ||
+		!statement.moduleSpecifier.text.startsWith(".")
+	) {
+		return undefined;
+	}
+
+	return statement.moduleSpecifier.text;
+}
+
 // Some upstream packages use passthrough re-exports when a new version folder has no schema changes.
 // Copying the shim verbatim would break compilation because the relative sibling path does not exist at the copy destination.
 function resolveReexportFile(filePath: string): string {
@@ -288,15 +281,13 @@ function resolveReexportFile(filePath: string): string {
 	let current = filePath;
 
 	for (let depth = 0; depth < MAX_DEPTH; depth++) {
-		const content = readFileSync(current, "utf8");
-		const withoutHeader = content.replace(/^\/\*[\s\S]*?\*\/\s*/, "").trim();
-		const match = /^export\s*\*\s*from\s*["'](\.\.?\/[^"']*)["'];?$/.exec(withoutHeader);
+		const target = readReexportTarget(current);
 
-		if (match === null) {
+		if (target === undefined) {
 			return current;
 		}
 
-		const reexportPath = match[1].replace(/\.js$/, ".ts");
+		const reexportPath = target.replace(/\.js$/, ".ts");
 		const resolved = resolve(dirname(current), reexportPath);
 
 		if (!existsSync(resolved)) {

@@ -24,6 +24,9 @@ npm-debug.log*
 .nvmrc
 .envrc
 
+showcase/resources/workspace/bundled
+showcase/resources/workspace/data
+
 # Legal files copied into packages by copyLegalFiles task
 **/LICENSE
 **/NOTICE

@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, describe, beforeEach } from "vitest";
 
@@ -83,7 +55,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[0];
 
 				const updatedDhs = reduce(activity.dataHolders, action, defaultDh);
-				expect(updatedDhs?.[0].data).to.be.deep.equal({
+				expect(updatedDhs?.[0].data).toEqual({
 					changeLog: {
 						changeCounter: 0,
 						changes: []
@@ -128,7 +100,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[1];
 
 				const mergedDhs = reduce(activity.dataHolders, action, dgDataHolder);
-				expect(mergedDhs?.[0].data).to.be.deep.equal({
+				expect(mergedDhs?.[0].data).toEqual({
 					changeLog: {
 						changeCounter: 1,
 						changes: [
@@ -188,7 +160,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[1];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal(dataHolder.data);
+				expect(newDataHolders?.[0].data).toEqual(dataHolder.data);
 			});
 		});
 	});
@@ -246,7 +218,7 @@ describe("document graph change handling reducer", () => {
 
 				const newDgDH = newDataHolders?.[0] as DgClDataHolderShape | undefined;
 
-				expect(newDgDH?.data?.changeLog).to.be.deep.equal({
+				expect(newDgDH?.data?.changeLog).toEqual({
 					changeCounter: 1,
 					changes: [
 						{
@@ -255,8 +227,8 @@ describe("document graph change handling reducer", () => {
 						}
 					]
 				});
-				expect(newDgDH?.data?.documentGraph.documents).to.be.deep.equal(googleDocumentGraph.documents);
-				expect(newDgDH?.data?.documentGraph.links).to.containSubset({
+				expect(newDgDH?.data?.documentGraph.documents).toEqual(googleDocumentGraph.documents);
+				expect(newDgDH?.data?.documentGraph.links).toMatchObject({
 					byId: {
 						Location_NEW_1: {
 							linkRef: {
@@ -321,7 +293,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[2];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal(dataHolder.data);
+				expect(newDataHolders?.[0].data).toEqual(dataHolder.data);
 			});
 		});
 
@@ -368,7 +340,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[3];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dgDataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal({
+				expect(newDataHolders?.[0].data).toEqual({
 					changeLog: {
 						changeCounter: 1,
 						changes: [
@@ -466,7 +438,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[3];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal(dataHolder.data);
+				expect(newDataHolders?.[0].data).toEqual(dataHolder.data);
 			});
 		});
 	});
@@ -515,7 +487,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[4];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dgDataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal({
+				expect(newDataHolders?.[0].data).toEqual({
 					changeLog: {
 						changeCounter: 1,
 						changes: [
@@ -581,7 +553,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[4];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal(dataHolder.data);
+				expect(newDataHolders?.[0].data).toEqual(dataHolder.data);
 			});
 		});
 
@@ -621,7 +593,7 @@ describe("document graph change handling reducer", () => {
 				const reduce = handleAddDocument(nopObserver);
 
 				const newDataHolder = reduce(dgDataHolder, action);
-				expect(newDataHolder.data).to.be.deep.equal({
+				expect(newDataHolder.data).toEqual({
 					changeLog: {
 						changeCounter: 1,
 						changes: [
@@ -679,7 +651,7 @@ describe("document graph change handling reducer", () => {
 				const reduce = handleAddDocument(nopObserver);
 
 				const newDataHolder = reduce(dataHolder as DgClDataHolderShape, action);
-				expect(newDataHolder.data).to.be.deep.equal(dataHolder.data);
+				expect(newDataHolder.data).toEqual(dataHolder.data);
 			});
 		});
 	});
@@ -720,7 +692,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[6];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dgDataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal({
+				expect(newDataHolders?.[0].data).toEqual({
 					changeLog: {
 						changeCounter: 1,
 						changes: [
@@ -765,7 +737,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[6];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal(dataHolder.data);
+				expect(newDataHolders?.[0].data).toEqual(dataHolder.data);
 			});
 		});
 
@@ -812,7 +784,7 @@ describe("document graph change handling reducer", () => {
 					const { reduce } = dgReducers[7];
 
 					const newDataHolders = reduce(activity.dataHolders, action, dgDataHolder);
-					expect(newDataHolders?.[0].data).to.be.deep.equal({
+					expect(newDataHolders?.[0].data).toEqual({
 						changeLog: {
 							changeCounter: 1,
 							changes: []
@@ -863,7 +835,7 @@ describe("document graph change handling reducer", () => {
 					const { reduce } = dgReducers[7];
 
 					const newDataHolders = reduce(activity.dataHolders, action, dgDataHolder);
-					expect(newDataHolders?.[0].data).to.be.deep.equal({
+					expect(newDataHolders?.[0].data).toEqual({
 						changeLog: {
 							changeCounter: 13,
 							changes: []
@@ -904,7 +876,7 @@ describe("document graph change handling reducer", () => {
 				const { reduce } = dgReducers[7];
 
 				const newDataHolders = reduce(activity.dataHolders, action, dataHolder);
-				expect(newDataHolders?.[0].data).to.be.deep.equal(dataHolder.data);
+				expect(newDataHolders?.[0].data).toEqual(dataHolder.data);
 			});
 		});
 	});

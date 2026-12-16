@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { vi, test, expect, describe, afterAll, beforeAll } from "vitest";
 
@@ -98,7 +70,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const store = createGeneralStore();
 				const result = CddSelectors.cddCandidates("1", "test-instance")(store.getState());
 
-				expect(result).to.be.equal(undefined);
+				expect(result).toBe(undefined);
 			});
 
 			test("returns undefined if the candidate data holder for the given usage does not exist", () => {
@@ -108,7 +80,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 
 				const result = CddSelectors.cddCandidates("1", "test-instance")(store.getState());
 
-				expect(result).to.be.equal(undefined);
+				expect(result).toBe(undefined);
 			});
 
 			test("returns undefined if the candidate data holder does not contain any data", () => {
@@ -132,7 +104,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 
 				const result = CddSelectors.cddCandidates("1", "test-instance")(store.getState());
 
-				expect(result).to.be.equal(undefined);
+				expect(result).toBe(undefined);
 			});
 
 			test("returns the candidates of the candidate data holder if no candidate matches a document in the DG of the activity", () => {
@@ -206,7 +178,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 
 				const result = CddSelectors.cddCandidates("1", "test-instance")(store.getState());
 
-				expect(result).to.deep.equal(candidates);
+				expect(result).toEqual(candidates);
 			});
 
 			test("returns the candidates of the candidate data holder which hold the documents of the activity's DG if it are available there", () => {
@@ -289,7 +261,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 
 				const result = CddSelectors.cddCandidates("1", "test-instance")(store.getState());
 
-				expect(result).to.deep.equal([
+				expect(result).toEqual([
 					{
 						linkRef: createLinkRefResponse({
 							id: "1",
@@ -343,7 +315,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const store = createGeneralStore();
 				const effectiveChangeList = CddSelectors.effectiveChanges(testActivityId)(store.getState());
 
-				expect(effectiveChangeList).to.be.deep.equal(EMPTY_CHANGE_LIST);
+				expect(effectiveChangeList).toEqual(EMPTY_CHANGE_LIST);
 			});
 
 			test("returns an empty change list if no default data holder exists for the activity", () => {
@@ -363,7 +335,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const effectiveChangeList = CddSelectors.effectiveChanges(testActivityId)(store.getState());
 
-				expect(effectiveChangeList).to.be.deep.equal(EMPTY_CHANGE_LIST);
+				expect(effectiveChangeList).toEqual(EMPTY_CHANGE_LIST);
 			});
 
 			test("returns an empty change list if the default data holder of the activity does not contain CDM data", () => {
@@ -380,7 +352,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const effectiveChangeList = CddSelectors.effectiveChanges(testActivityId)(store.getState());
 
-				expect(effectiveChangeList).to.be.deep.equal(EMPTY_CHANGE_LIST);
+				expect(effectiveChangeList).toEqual(EMPTY_CHANGE_LIST);
 			});
 
 			test("returns all effective changes that the changeLog contains", () => {
@@ -428,7 +400,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 
 				const effectiveChangeList = CddSelectors.effectiveChanges(testActivityId)(store.getState());
 
-				expect(effectiveChangeList.documents).to.be.deep.equal([
+				expect(effectiveChangeList.documents).toEqual([
 					createDocumentMutation("doc1", "doc", "modified"),
 					createDocumentMutation("doc3", "doc", "modified")
 				]);
@@ -445,7 +417,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 					createLinkMutation("existing", "4", "rm1", "doc3", "left", "doc1", "right")
 				];
 
-				expect(links).to.be.deep.equal(expected);
+				expect(links).toEqual(expected);
 			});
 		});
 	});
@@ -460,7 +432,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const store = createGeneralStore();
 				const linkList = CddSelectors.links(testActivityId, relshModel, sourceDocId, targetRole)(store.getState());
 
-				expect(linkList).to.be.deep.equal([]);
+				expect(linkList).toEqual([]);
 			});
 
 			test("returns an empty link list if no default data holder exists for the activity", () => {
@@ -480,7 +452,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const linkList = CddSelectors.links(testActivityId, relshModel, sourceDocId, targetRole)(store.getState());
 
-				expect(linkList).to.be.deep.equal([]);
+				expect(linkList).toEqual([]);
 			});
 
 			test("returns an empty link list if the default data holder does not contain a document graph", () => {
@@ -497,7 +469,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const linkList = CddSelectors.links(testActivityId, relshModel, sourceDocId, targetRole)(store.getState());
 
-				expect(linkList).to.be.deep.equal([]);
+				expect(linkList).toEqual([]);
 			});
 
 			test("returns an empty link list if the default data holder does not contain a changelog", () => {
@@ -514,7 +486,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const linkList = CddSelectors.links(testActivityId, relshModel, sourceDocId, targetRole)(store.getState());
 
-				expect(linkList).to.be.deep.equal([]);
+				expect(linkList).toEqual([]);
 			});
 
 			test("returns a list of links with mutation metadata", () => {
@@ -557,7 +529,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const linkList = CddSelectors.links(testActivityId, relshModel, sourceDocId, targetRole)(store.getState());
 
-				expect(linkList).to.be.deep.equal([
+				expect(linkList).toEqual([
 					{
 						link: {
 							document: {
@@ -660,7 +632,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const linkList = CddSelectors.links(testActivityId, relshModel, sourceDocId, targetRole)(store.getState());
 
-				expect(linkList).to.be.deep.equal([
+				expect(linkList).toEqual([
 					{
 						link: {
 							document: {
@@ -685,7 +657,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const store = createGeneralStore();
 				const docWithState = CddSelectors.cdd(testActivityId)(store.getState());
 
-				expect(docWithState).to.be.deep.equal(undefined);
+				expect(docWithState).toEqual(undefined);
 			});
 
 			test("returns undefined if no default data holder exists for the activity", () => {
@@ -704,7 +676,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const docWithState = CddSelectors.cdd(testActivityId)(store.getState());
 
-				expect(docWithState).to.be.deep.equal(undefined);
+				expect(docWithState).toEqual(undefined);
 			});
 
 			test("returns undefined if the default data holder of the activity does not contain a CDD", () => {
@@ -721,7 +693,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const docWithState = CddSelectors.cdd(testActivityId)(store.getState());
 
-				expect(docWithState).to.be.deep.equal(undefined);
+				expect(docWithState).toEqual(undefined);
 			});
 
 			test("returns the CDD with its dirty state if both exist", () => {
@@ -750,7 +722,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const docWithState = CddSelectors.cdd(testActivityId)(store.getState());
 
-				expect(docWithState).to.be.deep.equal({
+				expect(docWithState).toEqual({
 					document: mockDocument,
 					loadingState: "loaded",
 					dirty: true
@@ -765,7 +737,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const store = createGeneralStore();
 				const queryPathSelector = CddSelectors.missingPaths(testActivityId);
 
-				expect(() => queryPathSelector(store.getState())).to.throw("activity.descriptor.instance expected for CDM");
+				expect(() => queryPathSelector(store.getState())).toThrow("activity.descriptor.instance expected for CDM");
 			});
 
 			test("throws if no default data holder exists for the activity", () => {
@@ -784,7 +756,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const queryPathSelector = CddSelectors.missingPaths(testActivityId);
 
-				expect(() => queryPathSelector(store.getState())).to.throw("activity.descriptor.instance expected for CDM");
+				expect(() => queryPathSelector(store.getState())).toThrow("activity.descriptor.instance expected for CDM");
 			});
 
 			describe("if cdd state is not present", () => {
@@ -799,7 +771,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 						]
 					});
 					const queryPaths = CddSelectors.missingPaths(testActivityId)(store.getState());
-					expect(queryPaths).to.be.deep.equal([{ docRef: mockInstance, path: "" }]);
+					expect(queryPaths).toEqual([{ docRef: mockInstance, path: "" }]);
 				});
 
 				test("throws if instance is not set in the activity descriptor", () => {
@@ -816,7 +788,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 					});
 					const queryPathSelector = CddSelectors.missingPaths(testActivityId);
 
-					expect(() => queryPathSelector(store.getState())).to.throw("activity.descriptor.instance expected for CDM");
+					expect(() => queryPathSelector(store.getState())).toThrow("activity.descriptor.instance expected for CDM");
 				});
 			});
 
@@ -861,7 +833,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const queryPaths = CddSelectors.missingPaths(testActivityId)(store.getState());
 
-				expect(queryPaths).to.be.deep.equal([
+				expect(queryPaths).toEqual([
 					{ docRef: "doc1", path: "path1" },
 					{ docRef: "doc1", path: "path3" }
 				]);
@@ -875,7 +847,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const store = createGeneralStore();
 				const selector = cddStateAdapter(testActivityId);
 
-				expect(() => selector(store.getState())).to.throw();
+				expect(() => selector(store.getState())).toThrow(Error);
 			});
 
 			test("returns the state if no cdd exists", () => {
@@ -891,7 +863,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const state = store.getState() as any;
 				const stateWithDoc = cddStateAdapter(testActivityId)(state);
 
-				expect(stateWithDoc).to.be.deep.equal(state);
+				expect(stateWithDoc).toEqual(state);
 			});
 
 			test("returns the state with the cdd document if it exists", () => {
@@ -920,7 +892,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const state = store.getState();
 				const stateWithDoc = cddStateAdapter(testActivityId)(state);
 
-				expect(ActivitySelectors.data(testActivityId)(stateWithDoc)).to.be.deep.equal({
+				expect(ActivitySelectors.data(testActivityId)(stateWithDoc)).toEqual({
 					document: mockDocument
 				});
 			});
@@ -940,7 +912,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const stateWithDoc = cddActivityStateAdapter(mockActivity)(store.getState());
 
-				expect(stateWithDoc).to.be.deep.equal(store.getState());
+				expect(stateWithDoc).toEqual(store.getState());
 			});
 
 			test("returns the state with the cdd document if it exists", () => {
@@ -968,7 +940,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				const state = store.getState();
 				const stateWithDoc = cddActivityStateAdapter(mockActivity)(state);
 
-				expect(ActivitySelectors.data(testActivityId)(stateWithDoc)).to.be.deep.equal({
+				expect(ActivitySelectors.data(testActivityId)(stateWithDoc)).toEqual({
 					document: mockDocument
 				});
 			});
@@ -985,7 +957,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const result = CddSelectors.isCddActivity(store.getState(), testActivityId);
 
-				expect(result).to.equal(false);
+				expect(result).toBe(false);
 			});
 
 			test("returns false if the modelgraph is empty", () => {
@@ -1001,7 +973,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const result = CddSelectors.isCddActivity(store.getState(), testActivityId);
 
-				expect(result).to.equal(false);
+				expect(result).toBe(false);
 			});
 
 			test("returns false if the activity has no instance", () => {
@@ -1017,7 +989,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const result = CddSelectors.isCddActivity(store.getState(), testActivityId);
 
-				expect(result).to.equal(false);
+				expect(result).toBe(false);
 			});
 
 			test("return false if the activity does not reference a cdm and has no parent", () => {
@@ -1034,7 +1006,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const result = CddSelectors.isCddActivity(store.getState(), testActivityId);
 
-				expect(result).to.equal(false);
+				expect(result).toBe(false);
 			});
 
 			test("return false if the activity does not reference a cdm and has a parent that does not use cdm", () => {
@@ -1057,7 +1029,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const result = CddSelectors.isCddActivity(store.getState(), testActivityId);
 
-				expect(result).to.equal(false);
+				expect(result).toBe(false);
 			});
 
 			test("returns true if the activity has an instance and references a cdm", () => {
@@ -1074,7 +1046,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const result = CddSelectors.isCddActivity(store.getState(), testActivityId);
 
-				expect(result).to.equal(true);
+				expect(result).toBe(true);
 			});
 
 			test("returns true if the activity has an instance, does not reference a cdm but has a parent that uses cdm", () => {
@@ -1097,7 +1069,7 @@ describe("com.mgmtp.a12.relationshipengine-core.extensions.cdm.cdd", () => {
 				});
 				const result = CddSelectors.isCddActivity(store.getState(), testActivityId);
 
-				expect(result).to.equal(true);
+				expect(result).toBe(true);
 			});
 		});
 	});

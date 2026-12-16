@@ -1,49 +1,44 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
-import React from "react";
+import React, { useContext } from "react";
 import { useSelector } from "react-redux";
 
 import type { JSONDocument } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import type { RowStyleGetter } from "@com.mgmtp.a12.widgets/widgets-core";
+import { LocalizerContext } from "@com.mgmtp.a12.utils/utils-localization-react";
+import type { DataTableHighlightVariant, RowStyles, RowStyleGetter } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import { UiStateSelectors, type ChangelogSelectors } from "../../../../store/index.js";
+import { RESOURCE_KEYS, createLocalizable } from "../../languages/index.js";
+
+/**
+ * Class names marking a selected items row with a pending change, so applications can style it and tests
+ * can find it.
+ * @internal
+ */
+export const SelectedItemsRowClassName = {
+	added: "relationship-engine-row--added",
+	removed: "relationship-engine-row--removed"
+} as const;
+
+/**
+ * The DataTable highlight of a removed row: greyed like a disabled row, but enabled. Overview Engine still types
+ * `rowStyling` with the legacy `Table`'s `RowStyles`, which lacks the variant, though it passes it on to the
+ * `DataTable` unchanged.
+ */
+const INACTIVE = "inactive" satisfies DataTableHighlightVariant as unknown as RowStyles["highlightVariant"];
 
 /**
  * Row styling for the selected items (link) pane.
  *
- * Highlights newly added rows as "success", and removed/withdrawn rows as
- * disabled with "info" variant. In exclude mode, rows are matched by their
- * `linkId` sidecar field rather than the document `id`.
+ * Highlights newly added rows as "success". In exclude mode, rows are matched by their `linkId` sidecar field
+ * rather than the document `id`.
+ *
+ * A removed or withdrawn row is greyed through the "inactive" highlight, not disabled: the `DataTable` disables a
+ * disabled row's controls too, its Restore row action included. It is non-interactive instead and described by its
+ * `title`. It sets `disabled: false` explicitly, so a consumer's `rowStyling` cannot disable it either: the
+ * internal styling wins wherever it sets a value.
  * @internal
  */
 export function useSelectedItemsRowStyling(
@@ -52,9 +47,14 @@ export function useSelectedItemsRowStyling(
 	excludeMode: boolean
 ): RowStyleGetter<JSONDocument> {
 	const selectedItem = useSelector(UiStateSelectors.selectedItem(activityId));
+	const { localizer } = useContext(LocalizerContext);
+	const removedDescription = React.useMemo(
+		() => localizer(createLocalizable(RESOURCE_KEYS.relationshipengine.row.removed)),
+		[localizer]
+	);
 
 	return React.useCallback(
-		({ row }) => {
+		({ row }): RowStyles => {
 			const selected = row.linkId === selectedItem?.linkId && row.id === selectedItem?.docRef;
 			const id = excludeMode ? row.linkId : row.id;
 
@@ -63,15 +63,30 @@ export function useSelectedItemsRowStyling(
 			}
 
 			if (lifecycle.added.includes(id)) {
-				return { selected, highlightVariant: "success" as const };
+				return { selected, highlightVariant: "success", className: SelectedItemsRowClassName.added };
 			}
 
 			if (lifecycle.removed.includes(id) || lifecycle.withdrawn.includes(id)) {
-				return { selected, disabled: true, highlightVariant: "info" as const };
+				return {
+					selected,
+					disabled: false,
+					highlightVariant: INACTIVE,
+					interactive: false,
+					title: removedDescription,
+					className: SelectedItemsRowClassName.removed
+				};
 			}
 
 			return { selected };
 		},
-		[excludeMode, lifecycle.added, lifecycle.removed, lifecycle.withdrawn, selectedItem?.docRef, selectedItem?.linkId]
+		[
+			excludeMode,
+			lifecycle.added,
+			lifecycle.removed,
+			lifecycle.withdrawn,
+			removedDescription,
+			selectedItem?.docRef,
+			selectedItem?.linkId
+		]
 	);
 }

@@ -1,63 +1,34 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import React from "react";
 import { useSelector } from "react-redux";
 
 import { Activity, ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
 import {
+	DefaultWidgetMap as OEDefaultWidgetMap,
 	OverviewActivity,
 	OverviewEngineFactories,
+	OverviewEngineSelectors,
 	type DataGraph as OEDataGraph,
 	type WidgetMap as OEWidgetMap
 } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { DataTable as WidgetsDataTable } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import type { RelationshipUiModel } from "../../../../models/index.js";
-import {
-	ModelSelectors,
-	OEDataGraphUtils,
-	ChangelogSelectors,
-	DocumentGraphSelectors
-} from "../../../../store/index.js";
+import { UiStateSelectors } from "../../../../store/index.js";
 import { useRelationshipEngineComponentSelector } from "../../context/ComponentContext.js";
 
-import { RelationshipEngineTable } from "./RelationshipEngineTable.js";
+import { relationshipEngineDataTable } from "./RelationshipEngineTable.js";
+import { usePatchedOEDataGraph } from "./usePatchedOEDataGraph.js";
 
 /**
- * Props for the OverviewEngine wrapper component.
- * Extends the OE ViewComponent props with RE-specific context so consumers
- * can identify which OE instance they are customizing.
+ * Props for the OverviewEngineNG wrapper component.
+ * @experimental
  */
-export namespace OverviewEngine {
+export namespace OverviewEngineNG {
+	/** @experimental */
 	export interface Props extends OverviewEngineFactories.ViewComponentProps {
 		/** Which pane this OE represents. */
 		readonly paneType: "candidate" | "link" | "tableList";
@@ -67,16 +38,37 @@ export namespace OverviewEngine {
 }
 
 /**
- * Default OverviewEngine wrapper that delegates to `OverviewEngineFactories.ViewComponent`.
- *
- * Override this slot to wrap/intercept OE rendering (e.g., add context providers,
- * inject toolbars, or apply conditional rendering based on `paneType`).
- *
- * Reads `sourceDocRef` from `RelationshipEngineComponentContext`; must render inside
- * `RelationshipEngineComponentContextProvider`.
+ * Default OverviewEngineNG wrapper that delegates to `OverviewEngineFactories.ViewComponent`.
+ * @experimental
  */
-export function OverviewEngine(props: OverviewEngine.Props): React.ReactNode {
+export function OverviewEngineNG(props: OverviewEngineNG.Props): React.ReactNode {
 	const { paneType, uiModel, activityId, ...oeProps } = props;
+
+	const hasActiveChildActivity = useSelector(UiStateSelectors.hasActiveChildActivity(activityId));
+	// Only probes OE's uiState selector while locked: the override is unused otherwise, and this keeps
+	// a sibling pane's identical lookup (e.g. DualPane's two panes) from recomputing this one for nothing.
+	const uiStateSelector = React.useMemo(() => {
+		if (!hasActiveChildActivity) {
+			return () => undefined;
+		}
+
+		return OverviewEngineSelectors.uiState(activityId, {
+			filterStateSelectors: props.filterStateSelectors,
+			descriptor: props.dataHolderDescriptor,
+			overviewModelName: props.overviewModelName
+		});
+	}, [
+		hasActiveChildActivity,
+		activityId,
+		props.filterStateSelectors,
+		props.dataHolderDescriptor,
+		props.overviewModelName
+	]);
+	const uiState = useSelector(uiStateSelector);
+	const lockedUiState = React.useMemo(
+		() => (hasActiveChildActivity ? { ...uiState, disabled: true } : undefined),
+		[hasActiveChildActivity, uiState]
+	);
 
 	const findDataHolder = React.useCallback(
 		(activity: Activity): Activity.DataHolder | undefined => {
@@ -112,87 +104,24 @@ export function OverviewEngine(props: OverviewEngine.Props): React.ReactNode {
 	}, [documentListData?.documents, documentListData?.links, oeProps.data, oeProps.links]);
 	const patchedDataGraph = usePatchedOEDataGraph(paneType, uiModel, activityId, oeDataGraph, sourceDocRef);
 
-	// Inject RelationshipEngineTable for all pane types when a widgetMap exists.
-	// Link panes get drafting rows + DG patching via context; candidate panes get DG patching only.
-	const widgetMap = React.useMemo((): OEWidgetMap | undefined => {
-		if (!oeProps.widgetMap) {
-			return oeProps.widgetMap;
-		}
+	// Wrap the DataTable widget for all pane types, so clicks on drafting rows reach the Relationship Engine. Without
+	// a widget map, or without a DataTable in it, Overview Engine falls back to its defaults, which are wrapped too.
+	const widgetMap = React.useMemo((): OEWidgetMap => {
+		const map = oeProps.widgetMap ?? OEDefaultWidgetMap;
+		const DataTable = map.DataTable ?? (WidgetsDataTable as NonNullable<OEWidgetMap["DataTable"]>);
 
-		return { ...oeProps.widgetMap, Table: RelationshipEngineTable };
+		return { ...map, DataTable: relationshipEngineDataTable(DataTable) };
 	}, [oeProps.widgetMap]);
 
+	// The panes render with Overview Engine's DataTable only, whatever the props passed to the pane.
 	const viewProps = {
 		activityId,
 		...oeProps,
+		enableDataTable: true,
 		widgetMap,
-		...(patchedDataGraph && { data: patchedDataGraph.documents, links: patchedDataGraph.links })
+		...(patchedDataGraph && { data: patchedDataGraph.documents, links: patchedDataGraph.links }),
+		...(lockedUiState && ({ uiState: lockedUiState } as Partial<OverviewEngineFactories.ViewComponentProps>))
 	};
 
 	return <OverviewEngineFactories.ViewComponent {...viewProps} />;
-}
-
-/**
- * Hook that applies changelog extension and document graph patching to an OE DataGraph.
- *
- * For link/tableList panes: merges client-side added links from the changelog into the data
- * graph, then patches link documents with live data from the document graph.
- * For candidate panes: only document graph patching applies (no changelog extension).
- * Returns the original DataGraph when no modifications are needed.
- */
-function usePatchedOEDataGraph(
-	paneType: OverviewEngine.Props["paneType"],
-	uiModel: RelationshipUiModel,
-	activityId: string,
-	oeDataGraph: OEDataGraph | undefined,
-	sourceDocRef: string | undefined
-): OEDataGraph | undefined {
-	const isLinkPane = paneType === "link" || paneType === "tableList";
-	const relationshipModelName = uiModel.content.relationshipName;
-	const targetRole = uiModel.content.targetRole;
-
-	const relationshipModelSelector = React.useMemo(
-		() => ModelSelectors.relationshipModel(relationshipModelName),
-		[relationshipModelName]
-	);
-	const relationshipModel = useSelector(relationshipModelSelector);
-
-	const addedLinks = useSelector(
-		React.useMemo(() => {
-			if (!isLinkPane) {
-				return () => [];
-			}
-
-			return ChangelogSelectors.addedLinks(activityId, sourceDocRef, relationshipModelName, targetRole);
-		}, [activityId, relationshipModelName, targetRole, isLinkPane, sourceDocRef])
-	);
-
-	const documentGraph = useSelector(
-		React.useMemo(() => {
-			if (!isLinkPane || !activityId) {
-				return () => undefined;
-			}
-
-			return DocumentGraphSelectors.documentGraph(activityId);
-		}, [isLinkPane, activityId])
-	);
-
-	return React.useMemo(() => {
-		if (!oeDataGraph) {
-			return undefined;
-		}
-
-		let dataGraph = oeDataGraph;
-
-		if (isLinkPane && relationshipModel) {
-			dataGraph = OEDataGraphUtils.patchLinks(dataGraph, addedLinks, targetRole, relationshipModel);
-		}
-
-		if (documentGraph) {
-			dataGraph = OEDataGraphUtils.patchDocuments(dataGraph, documentGraph);
-			dataGraph = OEDataGraphUtils.patchLinkDocuments(dataGraph, documentGraph);
-		}
-
-		return dataGraph;
-	}, [oeDataGraph, documentGraph, isLinkPane, addedLinks, targetRole, relationshipModel]);
 }

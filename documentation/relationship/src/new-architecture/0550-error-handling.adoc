@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 [#relationship-error-handling-new-arch]
 == Error Handling
@@ -24,12 +12,28 @@ validation. Exceeding the upper limit of a relationship reads like any other val
 problem, and the validation bar's jump link leads to the component the user has to correct.
 
 Errors that cannot be placed on a relationship element - a failed load or delete, an internal
-client error - keep going to the activity's error slice and are shown by the CRUD error panel
-above the screen, as before. A link error the server returns without a request id is placed on
-the save's only relationship element, or else on the one relationship element whose link
-connects the saved document itself; anything still unattributed is shown there. See the
-<<relationship-error-handling,legacy Error Handling>> chapter for localization - that content
-is shared between both architectures and documented once, there.
+client error - keep going to the activity's error slice, exactly like any other activity error.
+The Relationship Engine does not assume anything about who reads `ActivitySelectors.error(activityId)`
+or how it is displayed - that is a consumer concern, whether the consumer is CRUD, a custom
+screen, or something else entirely. A link error the server returns without a request id is
+placed on the save's only relationship element, or else on the one relationship element whose
+link connects the saved document itself; anything still unattributed is passed through as the
+activity's error the same way. See the <<relationship-error-handling,legacy Error Handling>>
+chapter for localization - that content is shared between both architectures and documented
+once, there.
+
+A document uniqueness-constraint violation reported by Data Services for the saved document is
+one exception: it is surfaced through the Form Engine's own uniqueness notification bar,
+already localized from the server-supplied key and text, rather than as an unclassified activity
+error. Finding a uniqueness violation short-circuits the save's error reporting
+entirely, before correlation against the dispatched requests or inline placement on a
+relationship element ever runs: it is the only error surfaced, and a co-occurring relationship
+error is neither placed inline nor passed through as the activity's error. A second exception:
+when a batch carries both a placeable relationship error and an unplaceable one, placing the
+placeable error reports the save as handled, so the unplaceable error is silently dropped rather
+than passed through as the activity's error. See the
+<<relationship-error-handling,legacy Error Handling>> chapter for the equivalent legacy behaviour,
+including the exceptions this carves out of its "no error is silently dropped" guarantee.
 
 === Focusing a component from the validation bar
 

@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { LocalizedModelText } from "@com.mgmtp.a12.utils/utils-localization";
 
@@ -36,6 +8,15 @@ import { isValidLocalizedModelText } from "../model-accessors/localization-helpe
 import type { ComponentKind, PageSizeMigration, OverviewLabelMigration, OverviewLabelCloneTarget } from "../types.js";
 
 import { narrowComponentProps } from "./component-props.js";
+
+/** The resolved model ids the Phase-1 migration collectors need. */
+export interface ResolvedOverviewIds {
+	readonly availableItemsOverviewModel?: string;
+	readonly selectedItemsOverviewModel?: string;
+	readonly linkFormModel?: string;
+	readonly editAvailableItemsOverviewModel?: string;
+	readonly editSelectedItemsOverviewModel?: string;
+}
 
 /**
  * Labels extracted from the legacy component props for the edit dialog UI.
@@ -52,10 +33,6 @@ export interface EditDialogLabels {
 /**
  * Collects page size migrations from a classified component.
  *
- * Reads the page size from the component ROOT (e.g. `comp.candidatePageSize`),
- * NOT from component props. Maps it to the relevant overview model ID based
- * on the component's `models[]` entries.
- *
  * | Component Type    | Page Size Source | Target Model               |
  * |-------------------|------------------|----------------------------|
  * | `DropDownSelection` | candidatePageSize | candidate model           |
@@ -65,7 +42,7 @@ export interface EditDialogLabels {
  * @param kind - The classified component kind.
  * @returns Array of page size migrations (empty if no page size is set).
  */
-export function collectPageSizes(kind: ComponentKind): readonly PageSizeMigration[] {
+export function collectPageSizes(kind: ComponentKind, overview: ResolvedOverviewIds): readonly PageSizeMigration[] {
 	const result: PageSizeMigration[] = [];
 
 	switch (kind.kind) {
@@ -74,7 +51,7 @@ export function collectPageSizes(kind: ComponentKind): readonly PageSizeMigratio
 			const pageSize = kind.candidatePageSize;
 
 			if (pageSize !== undefined) {
-				const overviewModelId = findModelNameForUse(kind.component.models, "candidate");
+				const overviewModelId = overview.availableItemsOverviewModel;
 
 				if (overviewModelId !== undefined) {
 					result.push({ overviewModelId, pageSize });
@@ -88,7 +65,7 @@ export function collectPageSizes(kind: ComponentKind): readonly PageSizeMigratio
 			const pageSize = kind.linkPageSize;
 
 			if (pageSize !== undefined) {
-				const overviewModelId = findModelNameForUse(kind.component.models, "link");
+				const overviewModelId = overview.selectedItemsOverviewModel;
 
 				if (overviewModelId !== undefined) {
 					result.push({ overviewModelId, pageSize });
@@ -103,17 +80,6 @@ export function collectPageSizes(kind: ComponentKind): readonly PageSizeMigratio
 }
 
 /**
- * Finds the first model with the given `use` value in a component's
- * models array and returns its `name` (the model reference ID).
- */
-function findModelNameForUse(
-	models: readonly { readonly name: string; readonly use: string }[],
-	use: string
-): string | undefined {
-	return models.find((m) => m.use === use)?.name;
-}
-
-/**
  * Collects overview label migrations from the legacy component props.
  *
  * Extracts and validates `availableItemsTable.label` and `selectedItemsTable.label`
@@ -123,7 +89,10 @@ function findModelNameForUse(
  * @param kind - The classified component kind.
  * @returns Array of overview label migrations (empty if no table labels are set).
  */
-export function collectOverviewLabelMigrations(kind: ComponentKind): readonly OverviewLabelMigration[] {
+export function collectOverviewLabelMigrations(
+	kind: ComponentKind,
+	overview: ResolvedOverviewIds
+): readonly OverviewLabelMigration[] {
 	const props = narrowComponentProps(kind.component.props);
 
 	const result: OverviewLabelMigration[] = [];
@@ -133,7 +102,7 @@ export function collectOverviewLabelMigrations(kind: ComponentKind): readonly Ov
 		: undefined;
 
 	if (availableItemsLabel !== undefined) {
-		const overviewModelId = findModelNameForUse(kind.component.models, "candidate");
+		const overviewModelId = overview.availableItemsOverviewModel;
 
 		if (overviewModelId !== undefined) {
 			result.push({
@@ -150,7 +119,7 @@ export function collectOverviewLabelMigrations(kind: ComponentKind): readonly Ov
 		: undefined;
 
 	if (selectedItemsLabel !== undefined && kind.kind === "DualPaneSelection") {
-		const overviewModelId = findModelNameForUse(kind.component.models, "link");
+		const overviewModelId = overview.selectedItemsOverviewModel;
 
 		if (overviewModelId !== undefined) {
 			result.push({
@@ -170,7 +139,7 @@ export function collectOverviewLabelMigrations(kind: ComponentKind): readonly Ov
 			: undefined;
 
 		if (editAvailableItemsLabel !== undefined) {
-			const overviewModelId = findModelNameForUse(kind.component.models, "candidate");
+			const overviewModelId = overview.editAvailableItemsOverviewModel;
 
 			if (overviewModelId !== undefined) {
 				result.push({
@@ -187,7 +156,7 @@ export function collectOverviewLabelMigrations(kind: ComponentKind): readonly Ov
 			: undefined;
 
 		if (editSelectedItemsLabel !== undefined) {
-			const overviewModelId = findModelNameForUse(kind.component.models, "link");
+			const overviewModelId = overview.editSelectedItemsOverviewModel;
 
 			if (overviewModelId !== undefined) {
 				result.push({

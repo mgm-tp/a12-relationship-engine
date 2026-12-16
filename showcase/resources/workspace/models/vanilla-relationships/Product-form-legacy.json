@@ -1,0 +1,923 @@
+{
+	"header": {
+		"id": "Product-form-legacy",
+		"modelType": "form",
+		"modelVersion": "39.3.0",
+		"locales": [
+			{
+				"code": "de"
+			},
+			{
+				"code": "en"
+			}
+		],
+		"labels": [
+			{
+				"locale": "de",
+				"text": "Produkt"
+			},
+			{
+				"locale": "en",
+				"text": "Product"
+			}
+		],
+		"annotations": [
+			{
+				"name": "bindingConfiguration",
+				"value": "[{\"type\":\"relationship\",\"details\":{\"name\":\"ProductBrand-UiConfig-1\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"ProductBrand\",\"targetRole\":\"Brand\",\"components\":[{\"name\":\"DropDownSelection\",\"models\":[{\"name\":\"Product_Brand_SingleSelection_AvailableItemsOverview\",\"use\":\"candidate\"},{\"name\":\"Brand_Product_SingleSelection_SelectedItemsOverview\",\"use\":\"link\"},{\"name\":\"ProductBrand-LinkForm\",\"use\":\"link\"}]}]},\"elementId\":\"customscreenelement_763b0\"},{\"type\":\"relationship\",\"name\":\"ProductBrand-UiConfig-2\",\"elementId\":\"section-c628f\",\"details\":{\"name\":\"Relations\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"ProductBrand\",\"targetRole\":\"Brand\",\"components\":[{\"id\":\"1\",\"name\":\"DualPaneSelection\",\"candidatePageSize\":10,\"models\":[{\"name\":\"Brand_Product_SelectedItemsOverview\",\"use\":\"link\"},{\"name\":\"Product_Brand_AvailableItemsOverview\",\"use\":\"candidate\"},{\"name\":\"ProductBrand-LinkForm\",\"use\":\"link\"}]}]}},{\"type\":\"relationship\",\"elementId\":\"section-f40bc\",\"details\":{\"name\":\"Relations\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"ProductBundle\",\"targetRole\":\"Bundle\",\"components\":[{\"id\":\"1\",\"name\":\"DualPaneSelection\",\"candidatePageSize\":10,\"linkPageSize\":7,\"models\":[{\"name\":\"Bundle_Product_SelectedItemsOverview\",\"use\":\"link\"},{\"name\":\"Product_Bundle_AvailableItemsOverview\",\"use\":\"candidate\"},{\"name\":\"ProductBundle-LinkForm\",\"use\":\"link\"}]}]}},{\"type\":\"relationship\",\"elementId\":\"section-eb522\",\"details\":{\"name\":\"Relations\",\"metaInformation\":{\"version\":\"1.0.0\"},\"relationshipName\":\"ProductBundle\",\"targetRole\":\"Bundle\",\"components\":[{\"id\":\"fb34a1\",\"name\":\"TableList\",\"props\":{\"editComponent\":\"1\",\"editDialogTitle\":{\"label\":[{\"locale\":\"de\",\"text\":\"Relationship Links bearbeiten\"},{\"locale\":\"en\",\"text\":\"Edit relationship links\"}]},\"editDialogCancelButtonLabel\":{\"label\":[{\"locale\":\"de\",\"text\":\"Änderungen abbrechen\"},{\"locale\":\"en\",\"text\":\"Cancel changes\"}]},\"editDialogCloseButtonLabel\":{\"label\":[{\"locale\":\"de\",\"text\":\"Dialog schließen\"},{\"locale\":\"en\",\"text\":\"Close dialog\"}]},\"editDialogWidth\":\"80%\",\"editDialogMaxWidth\":\"1400px\",\"editDialogMaxHeight\":\"90vh\"},\"models\":[{\"name\":\"Bundle_Product_SelectedItemsOverview\",\"use\":\"link\"}]},{\"id\":\"1\",\"name\":\"DualPaneSelection\",\"candidatePageSize\":3,\"models\":[{\"name\":\"Bundle_Product_SelectedItemsOverview\",\"use\":\"link\"},{\"name\":\"Product_Bundle_AvailableItemsOverview\",\"use\":\"candidate\"},{\"name\":\"ProductBundle-LinkForm\",\"use\":\"link\"}]}]}}]"
+			},
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"alias": "Product-document",
+				"modelType": "document",
+				"purpose": "data binding",
+				"reference": "Product-document"
+			},
+			{
+				"modelType": "overview",
+				"purpose": "bindingReference",
+				"reference": "Brand_Product_SelectedItemsOverview"
+			},
+			{
+				"modelType": "overview",
+				"purpose": "bindingReference",
+				"reference": "Product_Brand_AvailableItemsOverview"
+			},
+			{
+				"modelType": "overview",
+				"purpose": "bindingReference",
+				"reference": "Brand_Product_SingleSelection_SelectedItemsOverview"
+			},
+			{
+				"modelType": "overview",
+				"purpose": "bindingReference",
+				"reference": "Product_Brand_SingleSelection_AvailableItemsOverview"
+			},
+			{
+				"modelType": "form",
+				"purpose": "bindingReference",
+				"reference": "ProductBrand-LinkForm"
+			},
+			{
+				"modelType": "overview",
+				"purpose": "bindingReference",
+				"reference": "Bundle_Product_SelectedItemsOverview"
+			},
+			{
+				"modelType": "overview",
+				"purpose": "bindingReference",
+				"reference": "Product_Bundle_AvailableItemsOverview"
+			},
+			{
+				"modelType": "form",
+				"purpose": "bindingReference",
+				"reference": "ProductBundle-LinkForm"
+			}
+		]
+	},
+	"content": {
+		"styles": [
+			{
+				"name": "h_leftAlign"
+			}
+		],
+		"subHeaderBox": {
+			"id": "subHeaderBox",
+			"majorButtons": {
+				"button": [
+					{
+						"type": "NAVIGATION",
+						"id": "button-b8da0",
+						"name": "btnSingleSelection",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Marke (Single)"
+										},
+										{
+											"locale": "en",
+											"text": "Brand (Single)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen1",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "NAVIGATION",
+						"id": "button-956a9",
+						"name": "btnDualPaneBrand",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Marke (Dual)"
+										},
+										{
+											"locale": "en",
+											"text": "Brand (Dual)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen-8f15f",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "NAVIGATION",
+						"id": "button-52312",
+						"name": "btnDualPane",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Paket (Dual)"
+										},
+										{
+											"locale": "en",
+											"text": "Bundle (Dual)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen-5d63f",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "NAVIGATION",
+						"id": "button-d8e8c",
+						"name": "btnTableList",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Paket (List)"
+										},
+										{
+											"locale": "en",
+											"text": "Bundle (List)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen-ed9d5",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "NAVIGATION",
+						"id": "button-cat01",
+						"name": "btnCategoryDualPane",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Kategorie (Dual)"
+										},
+										{
+											"locale": "en",
+											"text": "Category (Dual)"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"target": "screen-cat01",
+						"scope": "ALWAYS"
+					}
+				]
+			}
+		},
+		"footerBox": {
+			"id": "footerBox1",
+			"minorButtons": {
+				"button": [
+					{
+						"type": "EVENT",
+						"id": "button-74bd3",
+						"name": "Save",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Speichern"
+										},
+										{
+											"locale": "en",
+											"text": "Save"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY"
+						},
+						"event": "CRUD::SAVE",
+						"validation": "full",
+						"scope": "HIDDEN_IN_READONLY_MODE",
+						"enablement": "DISABLED"
+					}
+				]
+			},
+			"majorButtons": {
+				"button": [
+					{
+						"type": "EVENT",
+						"id": "button-50ad0",
+						"name": "Cancel",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Abbrechen"
+										},
+										{
+											"locale": "en",
+											"text": "Cancel"
+										}
+									]
+								}
+							},
+							"priority": "SECONDARY",
+							"destructive": true
+						},
+						"event": "event_cancel",
+						"scope": "ALWAYS"
+					},
+					{
+						"type": "EVENT",
+						"id": "button-dab0e",
+						"name": "Commit",
+						"buttonStyling": {
+							"label": {
+								"type": "Multilingual",
+								"multilingualText": {
+									"text": [
+										{
+											"locale": "de",
+											"text": "Speichern und Schließen"
+										},
+										{
+											"locale": "en",
+											"text": "Commit"
+										}
+									]
+								}
+							},
+							"priority": "PRIMARY"
+						},
+						"event": "event_save",
+						"validation": "full",
+						"scope": "HIDDEN_IN_READONLY_MODE"
+					}
+				]
+			}
+		},
+		"screens": [
+			{
+				"id": "screen1",
+				"name": "singleRelationship",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "de",
+								"text": "Einzelne Relationship"
+							},
+							{
+								"locale": "en",
+								"text": "Single Relationship"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-ec0d1",
+						"name": "cg-1",
+						"layout": {
+							"lg": "9-3"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row_5d5",
+								"cell": [
+									{
+										"type": "TextCell",
+										"id": "textcell_4e1",
+										"name": "text",
+										"content": {
+											"text": [
+												{
+													"locale": "de",
+													"text": "<font size=\"2\" color=\"blue\">Diese Ansicht zeigt die Anwendung einer DropdownSelection mit Expression-Spalten.</font>\n<br>\n<font size=\"2\" color=\"blue\">Eine DropdownSelection nutzt nur die erste Spalte des dazugehörigen Overview Models für seine Labels. Um trotzdem die Werte mehrerer Spalten anzuzeigen, können diese in einer Expression zusammengefasst werden.</font>"
+												},
+												{
+													"locale": "en",
+													"text": "<font size=\"2\" color=\"blue\">This view demonstrates the usage of a DropdownSelection in combination with expression columns.</font>\n<br>\n<font size=\"2\" color=\"blue\">A DropdownSelection uses the first column of the respective Overview Model for its labels. To display the values of multiple columns, they can be combined in an expression.</font>"
+												}
+											]
+										}
+									}
+								]
+							},
+							{
+								"type": "Row",
+								"id": "row-6d762",
+								"name": "row-1",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-22e29",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F4"
+									},
+									{
+										"type": "Control",
+										"id": "control-33b2f",
+										"offset": {
+											"lg": 0
+										},
+										"style": [
+											{
+												"name": "h_leftAlign"
+											}
+										],
+										"elementRef": "F5"
+									}
+								]
+							},
+							{
+								"type": "Row",
+								"id": "row-b09ca",
+								"name": "row-3",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-f83e5",
+										"label": {
+											"type": "Multilingual",
+											"multilingualText": {
+												"text": [
+													{
+														"locale": "de",
+														"text": "Bild"
+													},
+													{
+														"locale": "en",
+														"text": "Image"
+													}
+												]
+											}
+										},
+										"elementRef": "group_95309"
+									}
+								]
+							}
+						],
+						"verticalAlignment": "BOTTOM"
+					},
+					{
+						"type": "MultiColumnSection",
+						"id": "multicolumnsection_c5614",
+						"name": "mcs-1",
+						"layout": {
+							"lg": "9-3"
+						},
+						"screenElements": [
+							{
+								"type": "CustomScreenElement",
+								"id": "customscreenelement_763b0",
+								"name": "ProductBrand-UiConfig-1"
+							},
+							{
+								"type": "ControlGrid",
+								"id": "controlgrid_12b3e",
+								"name": "cg-2",
+								"row": [
+									{
+										"type": "Row",
+										"id": "row-6d723",
+										"name": "row-2",
+										"cell": [
+											{
+												"type": "Control",
+												"id": "control-6ef11",
+												"elementRef": "field_31308"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "Section",
+						"id": "section_dfe2e",
+						"name": "secExportRestriction",
+						"screenElements": [
+							{
+								"type": "ControlGrid",
+								"id": "controlgrid_451c6",
+								"name": "cgExportRestriction",
+								"layout": {
+									"lg": "12"
+								},
+								"row": [
+									{
+										"type": "Row",
+										"id": "row_08fb2",
+										"cell": [
+											{
+												"type": "Control",
+												"id": "control_cb792",
+												"elementRef": "field_20c1c"
+											}
+										]
+									},
+									{
+										"type": "Row",
+										"id": "row_d414d",
+										"cell": [
+											{
+												"type": "Control",
+												"id": "control_0663a",
+												"elementRef": "field_7e876"
+											}
+										]
+									},
+									{
+										"type": "Row",
+										"id": "row_ac913",
+										"cell": [
+											{
+												"type": "Control",
+												"id": "control_9f2a1",
+												"label": {
+													"type": "Multilingual",
+													"multilingualText": {
+														"text": [
+															{
+																"locale": "de",
+																"text": "Tags"
+															},
+															{
+																"locale": "en",
+																"text": "Tags"
+															}
+														]
+													}
+												},
+												"elementRef": "group_e19af"
+											}
+										]
+									}
+								],
+								"verticalAlignment": "BOTTOM"
+							},
+							{
+								"type": "InlineRepeat",
+								"id": "inlinerepeat_2a4cb",
+								"name": "restrictedCountries_Repeat",
+								"title": {
+									"type": "Multilingual",
+									"multilingualText": {
+										"text": [
+											{
+												"locale": "de",
+												"text": "eingeschränkter Export nach"
+											},
+											{
+												"locale": "en",
+												"text": "restricted export to"
+											}
+										]
+									}
+								},
+								"repeatOverviewColumn": [
+									{
+										"type": "FieldBasedRepeatOverviewColumn",
+										"id": "fieldbasedrepeatoverviewcolumn_a81c7",
+										"width": 1,
+										"sortable": true,
+										"elementRef": "field_b74e8"
+									}
+								],
+								"groupRef": "group_3c0eb",
+								"enableAdd": true,
+								"enableRemove": true,
+								"enableReorder": true
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "screen-8f15f",
+				"name": "dualPaneBrand",
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-5ef1c",
+						"name": "cg-1",
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-86f29",
+								"cell": [
+									{
+										"type": "TextCell",
+										"id": "textcell-ccce3",
+										"offset": {
+											"lg": 0
+										},
+										"span": {
+											"lg": 1
+										},
+										"name": "text",
+										"content": {
+											"text": [
+												{
+													"locale": "de",
+													"text": "<font size=\"2\" color=\"blue\">Diese Ansicht ist zum Demonstrieren des Error-Handlings mit Relationships.</font>\n\n\n\n<br>\n\n\n\n<font size=\"2\" color=\"blue\">Aufgrund der Domain Definition ist es nicht möglich mehr als zwei Brands hinzuzufügen.</font>"
+												},
+												{
+													"locale": "en",
+													"text": "<font size=\"2\" color=\"blue\">This view is to demonstrate the error-handling with relationships.</font>\n\n\n\n<br>\n\n\n\n<font size=\"2\" color=\"blue\">Due to the definition of the domain it is not possible to add more than one Brand.</font>"
+												}
+											]
+										}
+									}
+								]
+							}
+						],
+						"verticalAlignment": "BOTTOM"
+					},
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-151ae",
+						"name": "cg-2",
+						"layout": {
+							"lg": "9-3"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-4a9e1",
+								"name": "row-1",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-3eecd",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F4"
+									},
+									{
+										"type": "Control",
+										"id": "control-42043",
+										"offset": {
+											"lg": 0
+										},
+										"style": [
+											{
+												"name": "h_leftAlign"
+											}
+										],
+										"elementRef": "F5"
+									}
+								]
+							}
+						],
+						"verticalAlignment": "BOTTOM"
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-c628f",
+						"name": "Relations"
+					}
+				]
+			},
+			{
+				"id": "screen-5d63f",
+				"name": "dualPaneBundle",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "de",
+								"text": "Bundle (Dual Pane)"
+							},
+							{
+								"locale": "en",
+								"text": "Bundle (Dual Pane)"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-c8647",
+						"name": "cg-1",
+						"layout": {
+							"lg": "9-3"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-6a2cb",
+								"name": "row-1",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-5a3dc",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F4"
+									},
+									{
+										"type": "Control",
+										"id": "control-9a367",
+										"offset": {
+											"lg": 0
+										},
+										"style": [
+											{
+												"name": "h_leftAlign"
+											}
+										],
+										"elementRef": "F5"
+									}
+								]
+							}
+						],
+						"verticalAlignment": "BOTTOM"
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-f40bc",
+						"name": "Relations",
+						"height": 250
+					}
+				]
+			},
+			{
+				"id": "screen-ed9d5",
+				"name": "tableList",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "de",
+								"text": "Table List"
+							},
+							{
+								"locale": "en",
+								"text": "Table List"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-a52b0",
+						"name": "cg-1",
+						"layout": {
+							"lg": "9-3"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-09ea4",
+								"name": "row-1",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-1186b",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F4"
+									},
+									{
+										"type": "Control",
+										"id": "control-7446a",
+										"offset": {
+											"lg": 0
+										},
+										"style": [
+											{
+												"name": "h_leftAlign"
+											}
+										],
+										"elementRef": "F5"
+									}
+								]
+							}
+						],
+						"verticalAlignment": "BOTTOM"
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-eb522",
+						"name": "Relations"
+					}
+				]
+			},
+			{
+				"id": "screen-cat01",
+				"name": "dualPaneCategory",
+				"title": {
+					"type": "Multilingual",
+					"multilingualText": {
+						"text": [
+							{
+								"locale": "de",
+								"text": "Kategorie (Dual Pane)"
+							},
+							{
+								"locale": "en",
+								"text": "Category (Dual Pane)"
+							}
+						]
+					}
+				},
+				"screenElements": [
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-cat01",
+						"name": "cg-cat",
+						"layout": {
+							"lg": "12"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-cat01-text",
+								"name": "row-cat-text",
+								"cell": [
+									{
+										"type": "TextCell",
+										"id": "textcell-cat01",
+										"content": {
+											"text": [
+												{
+													"locale": "de",
+													"text": "<font size=\"2\" color=\"blue\">Diese Ansicht zeigt eine Query-Variable, die an ein editierbares Feld des übergeordneten Dokuments gebunden ist. Die Kandidatenliste enthält nur Kategorien, deren akzeptierte Produktarten die unten gewählte Art enthalten. Ist die Art leer, bleibt der Platzhalter unaufgelöst und keine Kategorie passt. Die Engine lädt nicht von selbst neu; jeder Eintrag wählt seine eigene Strategie: unter RELATIONSHIPS &gt; Form lädt eine Saga die Liste neu, unter RELATIONSHIPS &gt; Customization &gt; Parent field reload wartet sie auf die Schaltfläche neben der Art.</font>"
+												},
+												{
+													"locale": "en",
+													"text": "<font size=\"2\" color=\"blue\">This view demonstrates a query variable bound to an editable parent field. The candidate list shows only categories whose accepted product types contain the type selected below. While the type is empty its placeholder stays unresolved, so no category matches. The engine ships no automatic reload, so each entry picks its own policy: under RELATIONSHIPS &gt; Form the list reloads itself through a saga, and under RELATIONSHIPS &gt; Customization &gt; Parent field reload it waits for the button beside the type.</font>"
+												}
+											]
+										},
+										"name": "text"
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "ControlGrid",
+						"id": "controlgrid-cat02",
+						"name": "cg-cat-fields",
+						"layout": {
+							"lg": "4-4-4"
+						},
+						"row": [
+							{
+								"type": "Row",
+								"id": "row-cat01-fields",
+								"name": "row-cat-fields",
+								"cell": [
+									{
+										"type": "Control",
+										"id": "control-cat-name",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "F4"
+									},
+									{
+										"type": "Control",
+										"id": "control-cat-type",
+										"offset": {
+											"lg": 0
+										},
+										"elementRef": "field_ptype1"
+									},
+									{
+										"type": "TextCell",
+										"id": "textcell-cat01-reload",
+										"name": "reloadCategories",
+										"content": {
+											"text": [
+												{
+													"locale": "de",
+													"text": "<div style=\"margin-top: 38px\"><font size=\"2\" color=\"gray\"><i>Lädt automatisch neu</i></font></div>"
+												},
+												{
+													"locale": "en",
+													"text": "<div style=\"margin-top: 38px\"><font size=\"2\" color=\"gray\"><i>Reloads automatically</i></font></div>"
+												}
+											]
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "CustomScreenElement",
+						"id": "section-cat01",
+						"name": "Relations",
+						"height": 300
+					}
+				]
+			}
+		],
+		"fieldConfiguration": {
+			"field": [
+				{
+					"dependentField": {
+						"masterField": "field_20c1c",
+						"case": [
+							{
+								"masterValue": null,
+								"notRelevant": true
+							}
+						]
+					},
+					"elementRef": "field_7e876"
+				},
+				{
+					"exposition": "FULL",
+					"elementRef": "group_e19af"
+				}
+			]
+		},
+		"groupConfiguration": {
+			"group": [
+				{
+					"dependentGroup": {
+						"masterField": "field_20c1c",
+						"case": [
+							{
+								"masterValue": null,
+								"notRelevant": true
+							}
+						]
+					},
+					"groupRef": "group_3c0eb"
+				}
+			]
+		},
+		"defaults": {}
+	}
+}

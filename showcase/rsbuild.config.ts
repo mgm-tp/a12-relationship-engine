@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import * as Path from "path";
 
@@ -43,41 +15,44 @@ import packageJson from "./package.json" with { type: "json" };
 const supportedLocales = ["en-US", "en_GB", "de", "fr"];
 
 const PATH = {
-	PUBLIC: Path.join(__dirname, "resources", "public"),
-	MODELS: Path.join(__dirname, "resources", "models"),
-	HTML: Path.join(__dirname, "resources", "public", "index.html"),
-	NODE_MODULES: Path.join(__dirname, "node_modules"),
+	HTML: Path.join(__dirname, "resources", "template.html"),
+	DEV_LANDING: Path.join(__dirname, "resources", "dev-landing"),
 	SRC: Path.join(__dirname, "src"),
 	ENTRY: Path.join(__dirname, "src", "index.tsx"),
-	COMPOSABLE_ENTRY: Path.join(__dirname, "src", "composable.appsetup.tsx"),
-	OUTPUT: Path.join(__dirname, "dist")
+	COMPOSABLE_ENTRY: Path.join(__dirname, "src", "composable.appsetup.tsx")
 };
 
 const entries: Record<string, { path: string; title: string }> = {
-	index: { path: PATH.ENTRY, title: "Relationship Engine Showcase" },
-	composable: { path: PATH.COMPOSABLE_ENTRY, title: "[Composable] Relationship Engine Showcase" }
+	app: { path: PATH.ENTRY, title: "Relationship Engine Showcase" },
+	"composable-app": { path: PATH.COMPOSABLE_ENTRY, title: "[Composable] Relationship Engine Showcase" }
 };
 
-const config: ReturnType<typeof defineConfig> = defineConfig(() => {
+const config: ReturnType<typeof defineConfig> = defineConfig(({ env }) => {
 	return {
 		server: {
+			// Rsbuild 2 defaults to `localhost`, which Linux resolves to `::1` only: IPv4 clients get refused.
+			host: "127.0.0.1",
 			port: 17000,
 			strictPort: true,
-			publicDir: [{ name: PATH.PUBLIC }],
+			publicDir: [{ name: PATH.DEV_LANDING, copyOnBuild: false }],
 			proxy: [
+				// root-level passthrough: e2e/support/global-setup.ts and global-teardown.ts seed/clean
+				// the DB by hitting BASE_URL directly (no entry prefix), unlike the browser-facing entries below
 				{
 					context: ["/api", "/cs"],
 					target: `http://localhost:17090`,
 					secure: false,
 					changeOrigin: true
 				},
-				{
-					context: ["/composable/api"],
-					target: `http://localhost:17090`,
-					secure: false,
-					changeOrigin: true,
-					pathRewrite: { "^/composable/api": "/api" }
-				}
+				...Object.keys(entries).flatMap((entryName) =>
+					["/api", "/cs"].map((base) => ({
+						context: [`/${entryName}${base}`],
+						target: `http://localhost:17090`,
+						secure: false,
+						changeOrigin: true,
+						pathRewrite: { [`^/${entryName}${base}`]: base }
+					}))
+				)
 			]
 		},
 		source: {
@@ -98,7 +73,8 @@ const config: ReturnType<typeof defineConfig> = defineConfig(() => {
 		},
 		html: {
 			template: PATH.HTML,
-			templateParameters: ({ entryName }) => entries[entryName as keyof typeof entries]
+			templateParameters: ({ entryName }) => entries[entryName as keyof typeof entries],
+			outputStructure: "nested"
 		},
 		plugins: [
 			pluginReact(),
@@ -110,6 +86,12 @@ const config: ReturnType<typeof defineConfig> = defineConfig(() => {
 		],
 		tools: {
 			rspack: {
+				// The dev server resolves relationshipengine-core / crud-core to their TypeScript sources (see
+				// the `@com.mgmtp.a12.relationshipengine/source` export condition): no `lib/` build or watcher
+				// needed. A production build keeps the `lib/` consumers install. "..." keeps the default conditions.
+				resolve: {
+					conditionNames: env === "development" ? ["@com.mgmtp.a12.relationshipengine/source", "..."] : ["..."]
+				},
 				plugins: [
 					new IgnorePlugin({
 						resourceRegExp: new RegExp(`^date-fns/locale/(?!${supportedLocales.join("|")}).*$`)
@@ -127,7 +109,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig(() => {
 			}
 		},
 		output: {
-			assetPrefix: "./",
+			assetPrefix: "/",
 			distPath: { root: "build" },
 			sourceMap: true,
 			injectStyles: true

@@ -1,34 +1,55 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-    
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS. 
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
+[#setup]
 == Setup
 
-=== Setup application
+The CRUD extension is set up either with the `withCRUD` composable or, without the composable setup, with `CRUDFactories`. Both register the same four parts: the CRUD overview view, the CRUD form view, the CRUD middleware and the CRUD sagas.
 
-To use the CRUD extension in you client application, you only need to register a middleware and some sagas in the application setup as shown below. They can be obtained via the `CRUDFactories`.
+[#setup-composable]
+=== Composable setup
 
-[source,typescript,title="Setting up the CRUD extension in a client application"]
+`withCRUD` is applied after Form Engine, Overview Engine and Relationship Engine: `withFormEngine`, `withOverviewEngine` and `withRelationshipEngine`, or `withOverviewEngine` and the legacy `withRelationshipFormEngine`, which brings its own Form Engine setup. It registers the CRUD overview view under the view name `"OverviewCRUD"`, the CRUD form view under `"FormCRUD"`, the CRUD middleware and the CRUD sagas.
+
+[source,typescript,title="Setting up the CRUD extension with withCRUD"]
+----
+include::assets/typescript/composableSetup.ts[tags="main"]
+----
+
+The optional `crud.viewConfig` passes props to the two CRUD views:
+
+* `overviewCRUD`: props of the Overview Engine view (`OverviewEngineFactories.ViewComponentProps`), for example `uiIdPrefix`.
+* `formCRUD`: props of the Form Engine view (`FormEngineViews.FormEngineProps`) except `formModelMap`, which the CRUD form view merges with a caller-supplied value rather than setting unconditionally, and `widgetMap`.
+
+The CRUD form view registered under `"FormCRUD"` depends on the Relationship Engine setup: `CRUDViews.FormEngineWithRelationshipEngineView` with `withRelationshipEngine`, `CRUDViews.FormEngineView` with the legacy `withRelationshipFormEngine`.
+
+[#setup-factories]
+=== Setup with `CRUDFactories`
+
+Without the composable setup, the CRUD middleware and the CRUD sagas are added to the application setup:
+
+[source,typescript,title="Registering the CRUD middleware and the CRUD sagas"]
 ----
 include::assets/typescript/setup.ts[tags="main"]
 ----
 
-To make the CRUD Views available, adapt the viewProvider of your application. Then you can refer to the view component names, e.g. "OverviewCRUD", in the VIEW_ADD directives of your application model.
+The CRUD views are then provided by the application's view provider. `CRUDFactories.createCRUDRenderer` returns only the CRUD overview view, for the view name `"OverviewCRUD"`; the CRUD form view is taken from `CRUDViews` and registered under a view name of the application's choice, `"FormCRUD"` by convention.
 
-[source,typescript,title="Providing CRUD views"]
+[source,typescript,title="Providing the CRUD views"]
 ----
 include::assets/typescript/viewProvider.tsx[tags="main"]
 ----
+
+[#setup-application-model]
+=== Application Model
+
+The Application Model refers to the CRUD views by their view names in `VIEW_ADD` directives, for example the CRUD overview view:
+
+[source,json]
+----
+{ "type": "VIEW_ADD", "region": ["CONTENT"], "name": "OverviewCRUD", "models": [{ "modelType": "overview", "name": "CRUD-overview" }] }
+----
+
+The scene that matches the document activity created by the CRUD overview view refers to the CRUD form view in the same way, by the view name `"FormCRUD"`. See <<activity-descriptors,Activity Descriptors>> for the descriptor of that activity.

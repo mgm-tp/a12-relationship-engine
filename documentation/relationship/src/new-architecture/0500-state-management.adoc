@@ -1,19 +1,7 @@
 ////
 SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
 Copyright (c) 2012-2026 mgm technology partners GmbH
-Dual License
-This source file is part of the mgm A12 Platform and available under a choice of two different licenses:
-1. Open-Source License - EUPL v1.2
-You may redistribute and/or modify this file under the terms of the European Union Public License, version 1.2 - see https://eupl.eu/.
-2. Commercial License
-Alternatively, you may obtain a commercial license from mgm technology partners GmbH, that permits use of this software under different terms (including support and maintenance services).
-
-Please contact a12-license@mgm-tp.com for more information.
-
-You must select and comply with exactly one of the above license options.
-
-Warranty Disclaimer (applies to either option)
-THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
+See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 ////
 = State Management
 
@@ -40,7 +28,7 @@ Selectors expose this state to the view layer. The important ones to know about 
 [#_public_selectors]
 == Public selectors
 
-Most of the selectors described in this chapter are read through six published namespaces. Each is `@experimental`: the shape may still change, but the namespaces themselves are part of the public surface and safe to build on.
+Most of the selectors described in this chapter are read through six published namespaces. Each is `@experimental`: the shape may still change, even in a minor release, see <<_breaking_change_management,Breaking Change Management>>.
 
 ChangelogSelectors::
 Reads the changelog data holder. Essentials: `ChangelogSelectors.changes(activityId)` for the raw entries, and `ChangelogSelectors.effectiveChanges(activityId)` for the deduplicated view used at save time. For restore-recovery, `ChangelogSelectors.deletedLink(activityId, linkId)` and `deletedLinkByParticipants(activityId, params)` inspect a deleted link's changelog history and report whether the link is recoverable (with its last-known `linkRef`/`linkDocument`) or currently existing; they return `undefined` when nothing is restorable -- no matching lifecycle entry, or a deletion whose last-known document predates this activity's changelog.
@@ -120,7 +108,7 @@ The *link target lifecycle* selector (`ChangelogSelectors.lifecycleStatesByDoc` 
 
 == Reflecting the changelog in the selected items pane
 
-The selected items pane is rendered by an Overview Engine instance. Its rows would normally come exclusively from a Query result, which only knows about persisted state. The Relationship Engine bridges this gap with three strategies. The strategy used for a given Relationship UI Model is determined entirely by the model's query shape; there is no per-call flag to set.
+The selected items pane is rendered by an Overview Engine instance. Its rows would normally come exclusively from a Query result, which only knows about persisted state. The Relationship Engine bridges this gap with three strategies. The strategy used for a given Relationship UI Model is determined by its Relationship Model's `duplicatesAllowed` flag; the selected-items Query Model must use the per-link response shape (`exclude: true`) exactly when duplicates are allowed. There is no per-call flag to set.
 
 Selecting documents::
 For relationships where duplicates are not allowed, the engine concatenates the pending target document references onto the result set served by the Overview Engine query and triggers a reload. Because the extension is performed at the result-set level rather than by mutating the query semantics, Overview Engine features such as search, filter and paging continue to work without being aware of the client state.

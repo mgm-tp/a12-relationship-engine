@@ -1,40 +1,19 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
+import deepEqual from "fast-deep-equal";
 import type { SagaGenerator } from "typed-redux-saga";
-import { put, take, race, select } from "typed-redux-saga";
+import { put, take, race, select, call } from "typed-redux-saga";
 
 import type { ModelPath } from "@com.mgmtp.a12.base/base-model-api";
-import { type Activity, ActivityActions } from "@com.mgmtp.a12.client/client-core";
+import {
+	type Activity,
+	ActivityActions,
+	ActivitySagas,
+	ActivitySelectors,
+	StoreSagas
+} from "@com.mgmtp.a12.client/client-core";
 
 import { RelationshipEngineActions } from "../../actions.js";
 import { ModelSelectors } from "../../selectors/model.js";
@@ -63,60 +42,41 @@ export function* reloadAndPropagate(
 	affectedLinksDataHolders: Activity.DataHolder[],
 	options: ReloadAndPropagateOptions
 ): SagaGenerator<void> {
-	const { groupPath, docRef, relationshipName } = options;
+	const requestedDescriptors = affectedLinksDataHolders.map((dh) => dh.descriptor);
+	// Only decides whether the lock is needed; the CDM branch re-reads this after the reload.
+	const mayLoadSubtree = yield* select(ModelSelectors.isCdmActivity(activityId));
 
-	// Load link instance data holders
-	if (affectedLinksDataHolders.length > 0) {
-		yield* put(
-			ActivityActions.loadData({
-				activityId,
-				dataHolderDescriptors: affectedLinksDataHolders.map((dh) => dh.descriptor)
-			})
-		);
-		yield* take(
-			(a: unknown) => RelationshipEngineActions.Commands.setDataHolders.match(a) && a.payload.activityId === activityId
-		);
-	}
-
-	const isCdm = yield* select(ModelSelectors.isCdmActivity(activityId));
-
-	if (isCdm) {
-		const targetDocumentModel = (yield* select(ModelSelectors.rootDocumentModel(activityId)))?.documentModel.header.id;
-
-		if (groupPath && relationshipName) {
-			if (docRef && !isDraftingDocRef(docRef) && targetDocumentModel) {
-				yield* put(
-					RelationshipEngineActions.Commands.loadSubDocumentGraphs.started({
-						activityId,
-						subtrees: [{ relationshipName, groupPath, docRef, targetDocumentModel }]
-					})
-				);
-
-				// Wait for LoadSubDocumentGraphHandler to dispatch done or failed
-				yield* take(
-					(a: unknown) =>
-						(RelationshipEngineActions.Commands.loadSubDocumentGraphs.done.match(a) ||
-							RelationshipEngineActions.Commands.loadSubDocumentGraphs.failed.match(a)) &&
-						a.payload?.params?.activityId === activityId
-				);
-			}
-		}
-
-		yield* put(RelationshipEngineActions.Events.scdmComputation.started({ activityId }));
-
-		const { failed } = yield* race({
-			done: take(
-				(a: unknown) =>
-					RelationshipEngineActions.Events.scdmComputation.done.match(a) && a.payload.params.activityId === activityId
-			),
-			failed: take(
-				(a: unknown) =>
-					RelationshipEngineActions.Events.scdmComputation.failed.match(a) && a.payload.params.activityId === activityId
-			)
+	if (requestedDescriptors.length > 0 || mayLoadSubtree) {
+		const lockId = yield* call(ActivitySagas.acquireActivityLock, activityId, "dataSagas.relationshipReload", {
+			key: "Loading data"
 		});
 
-		if (failed) {
-			// SCDM computation failed — pipeline continues gracefully
+		if (lockId === undefined) {
+			return;
+		}
+
+		try {
+			if (requestedDescriptors.length > 0) {
+				yield* put(ActivityActions.loadData({ activityId, dataHolderDescriptors: requestedDescriptors }));
+
+				// A failed load reports no data holders at all.
+				const activityAlive = yield* call(waitWhileLocked, activityId, {
+					reloaded: take(reloadCompletedFor(activityId, requestedDescriptors)),
+					failed: take(loadFailedFor(activityId))
+				});
+
+				if (!activityAlive) {
+					return;
+				}
+			}
+
+			const isCdm = yield* select(ModelSelectors.isCdmActivity(activityId));
+
+			if (isCdm) {
+				yield* call(refreshComposedDocument, activityId, options);
+			}
+		} finally {
+			yield* put(ActivityActions.unlock({ activityId, lockId }));
 		}
 	}
 
@@ -131,4 +91,107 @@ export function* reloadAndPropagate(
 			})
 		);
 	}
+}
+
+/** Loads the changed subtree into the Document Graph, then recomputes the composed document from it. */
+function* refreshComposedDocument(activityId: string, options: ReloadAndPropagateOptions): SagaGenerator<void> {
+	const { groupPath, docRef, relationshipName } = options;
+	const targetDocumentModel = (yield* select(ModelSelectors.rootDocumentModel(activityId)))?.documentModel.header.id;
+
+	if (groupPath && relationshipName && docRef && !isDraftingDocRef(docRef) && targetDocumentModel) {
+		yield* put(
+			RelationshipEngineActions.Commands.loadSubDocumentGraphs.started({
+				activityId,
+				subtrees: [{ relationshipName, groupPath, docRef, targetDocumentModel }]
+			})
+		);
+
+		const activityAlive = yield* call(waitWhileLocked, activityId, {
+			settled: take(subtreeLoadSettledFor(activityId)),
+			failed: take(loadFailedFor(activityId))
+		});
+
+		if (!activityAlive) {
+			return;
+		}
+	}
+
+	yield* put(RelationshipEngineActions.Events.scdmComputation.started({ activityId }));
+
+	// A failed computation lets the pipeline continue with the previous composed document.
+	yield* call(waitWhileLocked, activityId, {
+		settled: take(scdmComputationSettledFor(activityId))
+	});
+}
+
+/**
+ * Waits for one of the given outcomes while the activity lock is held.
+ * Returns `false` if the activity was closed in the meantime, so the caller stops.
+ */
+function* waitWhileLocked(
+	activityId: string,
+	outcomes: Record<string, SagaGenerator<unknown>>
+): SagaGenerator<boolean> {
+	const { gone } = yield* race({
+		...outcomes,
+		gone: call(StoreSagas.waitForStateChange, activityRemoved(activityId))
+	});
+
+	return gone === undefined;
+}
+
+/** Fires once the activity is no longer in the store, i.e. the user closed it. */
+function activityRemoved(activityId: string): Parameters<typeof StoreSagas.waitForStateChange<true>>[0] {
+	return function selectActivityRemoved(state) {
+		const removed = ActivitySelectors.activityById(activityId)(state) === undefined;
+
+		return { stateChanged: removed, returnValue: true };
+	};
+}
+
+/** Matches only the `setDataHolders` of the data holders this reload requested. */
+function reloadCompletedFor(
+	activityId: string,
+	requestedDescriptors: readonly Activity.DataHolderDescriptor[]
+): (action: unknown) => boolean {
+	return function matchesReloadCompletion(action: unknown): boolean {
+		if (!RelationshipEngineActions.Commands.setDataHolders.match(action) || action.payload.activityId !== activityId) {
+			return false;
+		}
+
+		return action.payload.dataHolders.some((updated) =>
+			requestedDescriptors.some((descriptor) => deepEqual(descriptor, updated.descriptor))
+		);
+	};
+}
+
+/** Matches the load failure client-core reports instead of any `setDataHolders`. */
+function loadFailedFor(activityId: string): (action: unknown) => boolean {
+	return function matchesLoadFailure(action: unknown): boolean {
+		return (
+			ActivityActions.error.match(action) &&
+			action.payload.activityId === activityId &&
+			action.payload.operationType === "loading"
+		);
+	};
+}
+
+function subtreeLoadSettledFor(activityId: string): (action: unknown) => boolean {
+	return function matchesSubtreeLoadOutcome(action: unknown): boolean {
+		return (
+			(RelationshipEngineActions.Commands.loadSubDocumentGraphs.done.match(action) ||
+				RelationshipEngineActions.Commands.loadSubDocumentGraphs.failed.match(action)) &&
+			action.payload?.params?.activityId === activityId
+		);
+	};
+}
+
+function scdmComputationSettledFor(activityId: string): (action: unknown) => boolean {
+	return function matchesScdmComputationOutcome(action: unknown): boolean {
+		return (
+			(RelationshipEngineActions.Events.scdmComputation.done.match(action) ||
+				RelationshipEngineActions.Events.scdmComputation.failed.match(action)) &&
+			action.payload.params.activityId === activityId
+		);
+	};
 }

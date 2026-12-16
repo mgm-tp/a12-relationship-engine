@@ -1,44 +1,18 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
-import { it, expect, describe } from "vitest";
+import { it, vi, expect, describe } from "vitest";
 
 import type { Header } from "@com.mgmtp.a12.base/base-model-api";
 
 import type { BindingModel } from "../../../../../../src/internal/steps/binding/binding-model.js";
 import { RUM_VERSION } from "../../../../../../src/internal/steps/RuM/extraction/constants.js";
 import { convertLegacyBinding } from "../../../../../../src/internal/steps/RuM/extraction/phase-1-binding-extraction/binding-converter.js";
-import type { PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
+import type { ExtractionLogger, PipelineContext } from "../../../../../../src/internal/steps/RuM/extraction/types.js";
 import type { FormModel } from "../../../../../../src/models/form-model.js";
+
+const noopLogger: ExtractionLogger = { log: () => {}, info: () => {}, error: () => {} };
 
 type BindingDetails = BindingModel["details"];
 
@@ -60,6 +34,7 @@ interface ContextOverrides {
 		readonly screens?: readonly { readonly screenElements: readonly TestScreenElement[] }[];
 	};
 	readonly rolesAnnotations?: PipelineContext["rolesAnnotations"];
+	readonly logger?: PipelineContext["logger"];
 }
 
 function createBinding(overrides: BindingOverrides = {}): BindingModel {
@@ -119,7 +94,8 @@ function createContext(overrides: ContextOverrides = {}): PipelineContext {
 			overviewLabelMigrations: []
 		},
 		keepModels: false,
-		rolesAnnotations: overrides.rolesAnnotations ?? []
+		rolesAnnotations: overrides.rolesAnnotations ?? [],
+		logger: overrides.logger ?? noopLogger
 	};
 }
 
@@ -447,6 +423,44 @@ describe("convertLegacyBinding", () => {
 		]);
 	});
 
+	it("should fall back to the direct candidate overview for AddLink when the TableList edit dialog has no candidate pane", () => {
+		const selectedOverviewId = "TeamPerson_Person_LinkOverview-overview";
+		const binding = createBinding({
+			components: [
+				{
+					name: "TableList",
+					id: "team-person-tablelist",
+					models: [
+						{ name: "PersonOverview", use: "candidate" },
+						{ name: selectedOverviewId, use: "link" }
+					]
+				},
+				{
+					name: "DualPaneSelection",
+					id: "team-person-dualpane",
+					models: [{ name: selectedOverviewId, use: "link" }]
+				}
+			]
+		});
+		const context = createContext({
+			header: {
+				modelReferences: [
+					{ reference: "PersonOverview", modelType: "overview", purpose: "overview" },
+					{ reference: selectedOverviewId, modelType: "overview", purpose: "overview" }
+				]
+			}
+		});
+
+		const result = convertLegacyBinding(binding, context);
+
+		expect(result.rowActionMigrations).toContainEqual({
+			overviewModelId: "PersonOverview",
+			actionType: "event_add_link",
+			icon: "add",
+			destructive: undefined
+		});
+	});
+
 	it("should collect DualPane row activations for available and selected overviews", () => {
 		const selectedOverviewId = "TeamPerson_Person_LinkOverview-overview";
 		const binding = createBinding({
@@ -462,7 +476,15 @@ describe("convertLegacyBinding", () => {
 			]
 		});
 
-		const result = convertLegacyBinding(binding, createContext());
+		const context = createContext({
+			header: {
+				modelReferences: [
+					{ reference: "PersonOverview", modelType: "overview", purpose: "overview" },
+					{ reference: selectedOverviewId, modelType: "overview", purpose: "overview" }
+				]
+			}
+		});
+		const result = convertLegacyBinding(binding, context);
 
 		expect(result.rowActivationMigrations).toEqual([
 			{
@@ -554,7 +576,7 @@ describe("convertLegacyBinding", () => {
 		expect(result.rowActivationMigrations).toEqual([]);
 	});
 
-	it("should set DualPane header.labels from host form element title", () => {
+	it("should leave DualPane header.labels unset when the host form element has a title", () => {
 		const binding = createBinding({
 			components: [
 				{
@@ -592,10 +614,7 @@ describe("convertLegacyBinding", () => {
 
 		const result = convertLegacyBinding(binding, context);
 
-		expect(result.ruModel.header.labels).toEqual([
-			{ locale: "en", text: "Relations" },
-			{ locale: "de", text: "Beziehungen" }
-		]);
+		expect(result.ruModel.header.labels).toBeUndefined();
 	});
 
 	it("should keep TableList header.labels undefined and emit no direct host overview migration", () => {
@@ -763,5 +782,78 @@ describe("convertLegacyBinding", () => {
 		const result = convertLegacyBinding(binding, createContext());
 
 		expect(result.ruModel.content.component.buttons).toBeUndefined();
+	});
+});
+
+describe("convertLegacyBinding missing-overview-target warnings", () => {
+	function createLogger(): {
+		error: ReturnType<typeof vi.fn<(message: string) => void>>;
+		log: ReturnType<typeof vi.fn<() => void>>;
+		info: ReturnType<typeof vi.fn<() => void>>;
+	} {
+		return { error: vi.fn<(message: string) => void>(), log: vi.fn(), info: vi.fn() };
+	}
+
+	it("warns when a DualPaneSelection's use:link entry resolves to a non-overview model", () => {
+		const logger = createLogger();
+		const binding = createBinding({
+			components: [
+				{
+					name: "DualPaneSelection",
+					id: "team-person-dualpane",
+					models: [
+						{ name: "PersonOverview", use: "candidate" },
+						{ name: "LinkForm", use: "link" }
+					]
+				}
+			]
+		});
+
+		convertLegacyBinding(binding, createContext({ logger }));
+
+		expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('no overview-typed "use:link" reference'));
+	});
+
+	it("does not warn for a direct non-interactive TableList with no candidate/edit configuration", () => {
+		const logger = createLogger();
+		const binding = createBinding({
+			components: [
+				{
+					name: "TableList",
+					id: "team-person-tablelist",
+					models: [{ name: "LinkOverview", use: "link" }]
+				}
+			]
+		});
+		const context = createContext({
+			logger,
+			header: {
+				modelReferences: [{ reference: "LinkOverview", modelType: "overview", purpose: "overview" }]
+			}
+		});
+
+		convertLegacyBinding(binding, context);
+
+		expect(logger.error).not.toHaveBeenCalled();
+	});
+
+	it("does not warn when both overview targets resolve normally", () => {
+		const logger = createLogger();
+		const binding = createBinding({
+			components: [
+				{
+					name: "DualPaneSelection",
+					id: "team-person-dualpane",
+					models: [
+						{ name: "PersonOverview", use: "candidate" },
+						{ name: "LinkOverview", use: "link" }
+					]
+				}
+			]
+		});
+
+		convertLegacyBinding(binding, createContext({ logger }));
+
+		expect(logger.error).not.toHaveBeenCalled();
 	});
 });

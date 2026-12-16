@@ -1,39 +1,12 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import { test, expect, type Page } from "@playwright/test";
 
 import { seed } from "../../support/command.js";
-import { Showcase } from "../../support/utils.js";
+import { saveContract } from "../../support/contractCdmPage.js";
+import { paneOf, Showcase } from "../../support/utils.js";
 
 const CO_INSURED_SINCE = "05/08/2024";
 
@@ -77,6 +50,44 @@ test.describe("Contract CDM - Save after adding a CoInsurer link (A12RE-318 regr
 		await page.getByRole("button", { name: "OK" }).click();
 		await expect(page.getByRole("heading", { name: "Edit relationship" })).not.toBeVisible();
 	}
+
+	async function openAvailableItemsFilterAndApply(page: Page) {
+		const availableItemsPane = paneOf(page.getByRole("dialog"), "Available Items");
+		await availableItemsPane.getByRole("button", { name: "Open filter" }).click();
+
+		const filterDialog = page.getByRole("dialog", { name: "Filter container" });
+		await expect(filterDialog).toBeVisible();
+
+		// Selecting the field mounts Overview Engine's EnumeratedStringFilterOptionsView, which
+		// loads candidates and creates the EnumeratedStringDataHolder this regression is about.
+		await filterDialog.getByRole("button", { name: "Id" }).click();
+		await expect(filterDialog.getByRole("checkbox", { name: "google" })).toBeVisible();
+
+		await filterDialog.getByRole("button", { name: "Apply" }).click();
+		await expect(filterDialog).not.toBeVisible();
+	}
+
+	test("outer Save after opening the Available Items filter in the Edit CoInsurer modal does not crash (A12RE-327 regression)", async ({
+		page
+	}) => {
+		const pageErrors: string[] = [];
+		page.on("pageerror", (error) => pageErrors.push(error.message));
+
+		await openMgmContract(page);
+		await openEditCoInsurerModal(page);
+
+		await openAvailableItemsFilterAndApply(page);
+
+		await page.getByRole("button", { name: "OK" }).click();
+		await expect(page.getByRole("heading", { name: "Edit relationship" })).not.toBeVisible();
+
+		await page.getByRole("textbox", { name: "Fee" }).fill("999");
+		await saveContract(page);
+
+		await expect(coInsuredTable(page)).toBeVisible();
+		await expect(page.getByText("Saving failed")).toHaveCount(0);
+		expect(pageErrors).toEqual([]);
+	});
 
 	test("outer Save after adding a co-insurer link does not crash and persists the link across a reload", async ({
 		page

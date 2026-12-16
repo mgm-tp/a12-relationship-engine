@@ -1,49 +1,16 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { DefaultComponentMap as OEDefaultComponentMap } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import { OverviewEngineActions, Events as OverviewEvents } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
-import type {
-	TableBody,
-	JSONDocument,
-	OverviewModel,
-	OverviewEngineApi
-} from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import type { JSONDocument, OverviewModel, OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
 import type { RowStyles } from "@com.mgmtp.a12.widgets/widgets-core";
 import type { ContentBoxProps } from "@com.mgmtp.a12.widgets/widgets-core";
-import { ContentBox, ButtonGroup, InputElements, ProgressIndicator } from "@com.mgmtp.a12.widgets/widgets-core";
+import { ContentBox, ButtonGroup, ProgressIndicator } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import type { RelationshipUiModel } from "../../../../models/index.js";
 import { RelationshipEngineEvents } from "../../../../models/index.js";
@@ -52,14 +19,12 @@ import { ChangelogSelectors } from "../../../../store/index.js";
 import { serializeInstanceId } from "../../../../store/index.js";
 import { DataHolderSelectors, RelationshipEngineDataHolder } from "../../../../store/index.js";
 // eslint-disable-next-line no-restricted-imports
-import {
-	useRelationshipEngineComponentContext,
-	RelationshipEngineComponentContextProvider
-} from "../../../internal/context/ComponentContext.js";
+import { RelationshipEngineComponentContextProvider } from "../../../internal/context/ComponentContext.js";
 // eslint-disable-next-line no-restricted-imports
 import { useRelationshipEngineContext } from "../../../internal/context/RelationshipEngineContext.js";
 import { normalizeCssLength } from "../cssLength.js";
 import type { DualPaneNG } from "../dualPane/DualPane.js";
+import { RelationshipViewLabel } from "../shared/RelationshipViewLabel.js";
 import { useEffectiveReadonly } from "../shared/useEffectiveReadonly.js";
 import { useResolveRelationshipLabel } from "../shared/useResolveRelationshipLabel.js";
 import { useRowActionStyling } from "../shared/useRowActionStyling.js";
@@ -101,7 +66,7 @@ export function TableListNG(props: TableListNG.Props) {
 	const effectiveReadonly = useEffectiveReadonly(activityId, readonly);
 	const { content } = uiModel;
 	const component = content.component;
-	const label = useResolveRelationshipLabel(uiModel, activityId);
+	const label = useResolveRelationshipLabel(uiModel);
 	const dispatch = useDispatch();
 	const instanceId = React.useMemo(
 		() => serializeInstanceId(uiModel.header.id, component.componentType),
@@ -138,13 +103,6 @@ export function TableListNG(props: TableListNG.Props) {
 
 		return { ...oeWidgets, ContentBox: CustomContentBox };
 	}, [widgetMap]);
-
-	const oeComponentMap = React.useMemo(() => {
-		return {
-			...OEDefaultComponentMap,
-			TableBody: CustomTableBody
-		};
-	}, []);
 
 	const excludeMode = useSelector(ModelSelectors.isExcludeMode(activityId, content.relationshipName));
 
@@ -202,78 +160,43 @@ export function TableListNG(props: TableListNG.Props) {
 	}, [dispatch, activityId, selectedItemsDataHolderDescriptor]);
 
 	return (
-		<>
-			<InputElements.Label label={label} />
-			<RelationshipEngineComponentContextProvider
-				activityId={activityId}
-				uiModel={uiModel}
-				dataHolderDescriptor={selectedItemsDataHolderDescriptor}
-				instanceId={instanceId}
-				sourceDocRef={selectedSourceDocRef}>
-				<div
-					id={uiId}
-					data-role="relationship-engine-table-list"
-					className={"-u-flex -u-flex-col"}
-					style={{ height: component.height !== undefined ? normalizeCssLength(component.height) : "auto" }}>
-					<OverviewEngine
-						embedded
-						name={`link_${instanceId}`}
-						activityId={activityId}
-						dataHolderDescriptor={selectedItemsDataHolderDescriptor}
-						overviewModelName={component.selectedItemsOverviewModel}
-						paneType="tableList"
-						uiModel={uiModel}
-						componentMap={oeComponentMap}
-						widgetMap={oeWidgetMap}
-						rowActionStyling={selectedItemsRowActionStyling}
-						rowStyling={selectedItemsRowStyling}
-					/>
-					{(editButton || addButton) && (
-						<ButtonGroup alignment="right" className={"-u-margin-t-sm"}>
-							{editButton && (
-								<Button buttonElement={editButton} onClick={handleEditClick} disabled={effectiveReadonly} />
-							)}
-							{addButton && <Button buttonElement={addButton} onClick={handleAddClick} disabled={effectiveReadonly} />}
-						</ButtonGroup>
-					)}
-					{selectedItemsDataHolderLoadingState === "loading" && <ProgressIndicator />}
-				</div>
-			</RelationshipEngineComponentContextProvider>
-		</>
+		<RelationshipEngineComponentContextProvider
+			activityId={activityId}
+			uiModel={uiModel}
+			dataHolderDescriptor={selectedItemsDataHolderDescriptor}
+			instanceId={instanceId}
+			sourceDocRef={selectedSourceDocRef}>
+			<RelationshipViewLabel label={label} hidden={uiModel.content.labelHidden === true} />
+			<div
+				id={uiId}
+				data-role="relationship-engine-table-list"
+				className={"-u-flex -u-flex-col"}
+				style={{ height: component.height !== undefined ? normalizeCssLength(component.height) : "auto" }}>
+				<OverviewEngine
+					embedded
+					name={`link_${instanceId}`}
+					activityId={activityId}
+					dataHolderDescriptor={selectedItemsDataHolderDescriptor}
+					overviewModelName={component.selectedItemsOverviewModel}
+					paneType="tableList"
+					uiModel={uiModel}
+					componentMap={OEDefaultComponentMap}
+					widgetMap={oeWidgetMap}
+					rowActionStyling={selectedItemsRowActionStyling}
+					rowStyling={selectedItemsRowStyling}
+				/>
+				{(editButton || addButton) && (
+					<ButtonGroup alignment="right" className={"-u-margin-t-sm"}>
+						{editButton && <Button buttonElement={editButton} onClick={handleEditClick} disabled={effectiveReadonly} />}
+						{addButton && <Button buttonElement={addButton} onClick={handleAddClick} disabled={effectiveReadonly} />}
+					</ButtonGroup>
+				)}
+				{selectedItemsDataHolderLoadingState === "loading" && <ProgressIndicator />}
+			</div>
+		</RelationshipEngineComponentContextProvider>
 	);
 }
 
 const CustomContentBox = (props: ContentBoxProps) => {
 	return <ContentBox {...props} className="-u-padding-0" />;
 };
-
-function CustomTableBody(props: TableBody.Props) {
-	const { activityId, uiModel, sourceDocRef } = useRelationshipEngineComponentContext();
-	const excludeMode = useSelector(ModelSelectors.isExcludeMode(activityId, uiModel.content.relationshipName));
-	const lifecycle = useSelector(
-		excludeMode
-			? ChangelogSelectors.lifecycleStatesByLink(
-					activityId,
-					sourceDocRef,
-					uiModel.content.relationshipName,
-					uiModel.content.targetRole
-				)
-			: ChangelogSelectors.lifecycleStatesByDoc(
-					activityId,
-					sourceDocRef,
-					uiModel.content.relationshipName,
-					uiModel.content.targetRole
-				)
-	);
-	const data = props.data.filter(function filterRemovedRows(row) {
-		const matchKey = excludeMode ? row.linkId : row.id;
-
-		if (matchKey === undefined) {
-			return true;
-		}
-
-		return !lifecycle.removed.includes(matchKey);
-	});
-
-	return <OEDefaultComponentMap.TableBody data={data} />;
-}

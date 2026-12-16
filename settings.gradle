@@ -7,21 +7,11 @@ pluginManagement {
         gradlePluginPortal {
             content { excludeGroupByRegex('com\\.mgmtp.*') }
         }
-        if (mavenReposUrl) {
+        if (mavenReposUrl && repoUser) {
             maven {
                 name = "mgmart"
                 url = mavenReposUrl
                 credentials { username = repoUser; password = repoPass }
-            }
-        }
-    }
-    resolutionStrategy {
-        eachPlugin {
-            switch (requested.id.id) {
-                case "com.mgmtp.a12.devtools.plugins.integration":
-                    useModule("com.mgmtp.a12.devtools.plugins:integration:${requested.version}"); break
-                case "com.mgmtp.a12.bd.artifact-publish":
-                    useModule("com.mgmtp.a12.bd:publishing-artifacts-gradle-plugin:${requested.version}"); break
             }
         }
     }
@@ -31,6 +21,16 @@ gradle.ext.workspaces = ["core", "crud", "documentation/relationship", "document
 
 rootProject.name = "relationship-engine"
 
+// Without internal repository credentials the internal plugins of build.gradle cannot resolve,
+// so build as the open source mirror does, which has no root build file.
+if (!providers.environmentVariable("repository_username")
+        .orElse(providers.gradleProperty("repository_username")).isPresent()) {
+    rootProject.buildFileName = "build.public.gradle"
+}
+
 include "server"
 include "showcase"
-include "showcase-models-converters"
+
+// A bare build.gradle is stripped from the open source mirror, so these files have another name.
+project(":server").buildFileName = "build.public.gradle"
+project(":showcase").buildFileName = "build.public.gradle"

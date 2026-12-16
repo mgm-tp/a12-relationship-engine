@@ -1,0 +1,59 @@
+{
+	"header": {
+		"id": "TeamMemberLinks-overview-query",
+		"modelType": "query",
+		"modelVersion": "0.1.0",
+		"annotations": [
+			{
+				"name": "roles",
+				"value": "anonymous"
+			}
+		],
+		"modelReferences": [
+			{
+				"purpose": "document-model-for-query",
+				"modelType": "document",
+				"alias": "DM",
+				"reference": "Member-document"
+			},
+			{
+				"purpose": "relationship-model-for-query",
+				"modelType": "relationship",
+				"alias": "RM",
+				"reference": "TeamMember"
+			}
+		]
+	},
+	"content": {
+		"targetDocumentModel": "Member-document",
+		"projectionName": "document",
+		"paging": {
+			"pageNumber": 0,
+			"pageSize": 50
+		},
+		"links": [
+			{
+				"relationshipModel": "TeamMember",
+				"targetRole": "team",
+				"maxDepth": 1,
+				"constraint": {
+					"operator": "has",
+					"relationshipModel": "TeamMember",
+					"targetRole": "member",
+					"constraint": {
+						"operator": "exact_match",
+						"field": "/__meta/docRef",
+						"value": "${Member-document, [/__meta/docRef]}"
+					},
+					"maxDepth": 1
+				}
+			}
+		],
+		"exclude": true,
+		"constraint": {
+			"operator": "exact_match",
+			"field": "/__meta/docRef",
+			"value": "${Member-document, [/__meta/docRef]}"
+		}
+	}
+}

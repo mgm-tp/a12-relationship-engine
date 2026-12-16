@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 import type { Selector } from "@com.mgmtp.a12.client/client-core";
 import { ActivitySelectors } from "@com.mgmtp.a12.client/client-core";
@@ -38,6 +10,7 @@ import type { DocumentGraph } from "../../state.js";
 import { DocumentSelectors } from "../document.js";
 import { DocumentGraphSelectors } from "../documentGraph.js";
 import { createSelector } from "../selector.js";
+import { ThumbnailSelectors } from "../thumbnail.js";
 
 import { changelog } from "./changelog.js";
 
@@ -52,6 +25,8 @@ export interface ParentActivityContext {
 	readonly documentGraph?: DocumentGraph;
 	/** The immediate parent activity's root document reference, if any. */
 	readonly rootDocRef?: string;
+	/** The immediate parent activity's already-resolved thumbnail URLs, keyed by attachment id. */
+	readonly thumbnails?: Record<string, string>;
 }
 
 /**
@@ -82,9 +57,14 @@ const parentReselect = createSelector(
 			const parentId = ActivitySelectors.activityById(activityId)(state)?.initiatingActivityId;
 
 			return parentId ? DocumentSelectors.rootDocRef(parentId)(state) : undefined;
+		},
+		(state: object, activityId: string) => {
+			const parentId = ActivitySelectors.activityById(activityId)(state)?.initiatingActivityId;
+
+			return parentId ? ThumbnailSelectors.thumbnails(parentId)(state) : undefined;
 		}
 	],
-	(_parentId, parentChangelog, documentGraph, rootDocRef): ParentActivityContext | undefined => {
+	(_parentId, parentChangelog, documentGraph, rootDocRef, thumbnails): ParentActivityContext | undefined => {
 		if (!parentChangelog) {
 			return undefined;
 		}
@@ -92,7 +72,8 @@ const parentReselect = createSelector(
 		return {
 			changelog: parentChangelog,
 			documentGraph,
-			rootDocRef: rootDocRef ?? undefined
+			rootDocRef: rootDocRef ?? undefined,
+			thumbnails
 		};
 	}
 );

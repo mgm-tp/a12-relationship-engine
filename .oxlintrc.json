@@ -31,6 +31,7 @@
 		"no-console": "error",
 		"react/exhaustive-deps": "error",
 		"no-unused-expressions": "error",
+		"typescript/switch-exhaustiveness-check": "error",
 		"no-unused-vars": [
 			"error",
 			{
@@ -113,7 +114,9 @@
 				"next": "*"
 			}
 		],
-		"vitest/require-mock-type-parameters": "off"
+		"vitest/require-mock-type-parameters": "off",
+		"vitest/valid-expect": "error",
+		"vitest/require-to-throw-message": "error"
 	},
 	"ignorePatterns": [
 		"**/lib/**",
@@ -173,7 +176,6 @@
 				"core/src/view/internal/Screen.tsx",
 				"core/src/view/internal/components/dropdown/resolveDropdownItemLabel.ts",
 				"core/src/view/internal/components/dualPane/DualPane.tsx",
-				"core/src/view/internal/components/overviewEngine/draftingRows/liveDocumentPatch.ts",
 				"core/src/view/internal/components/tableList/TableList.tsx"
 			],
 			"rules": {

@@ -1,40 +1,13 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
-import { render, screen, configure, fireEvent } from "@testing-library/react";
+import { render, screen, within, configure, fireEvent } from "@testing-library/react";
 import { vi, test, expect, describe, afterAll, beforeAll, type Mock } from "vitest";
 
 import type { IGeneratedCodeAccessor } from "@com.mgmtp.a12.kernel/kernel-md-facade";
 import type { OverviewEngineApi } from "@com.mgmtp.a12.overviewengine/overviewengine-core";
+import { DataRoles } from "@com.mgmtp.a12.widgets/widgets-core";
 
 import type { Relationship } from "../../../../../internal/relationship/index.js";
 import type { Items, ListItem, MultiSelectionItem } from "../../../../../internal/relationship/ui/components/api.js";
@@ -74,7 +47,7 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.TableList", 
 			);
 			const editButtons = screen.queryAllByText(TEST_EDIT_LABEL);
 
-			expect(editButtons.length).to.equal(0);
+			expect(editButtons.length).toBe(0);
 		});
 
 		test("should still render a pagination in the footer", async () => {
@@ -85,7 +58,7 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.TableList", 
 			);
 			const pagination = await screen.findAllByTestId("pagination");
 
-			expect(pagination.length).to.equal(1);
+			expect(pagination.length).toBe(1);
 		});
 
 		describe("prop 'rowsReadonlyInteractive' is true", () => {
@@ -131,8 +104,8 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.TableList", 
 
 			const container = await screen.findByTestId("modal-overlay-content");
 
-			expect(container.style.maxWidth).to.equal("900px");
-			expect(container.style.width).to.equal("900px");
+			expect(container.style.maxWidth).toBe("900px");
+			expect(container.style.width).toBe("900px");
 		});
 
 		test("uses editDialogMaxWidth when both are provided", async () => {
@@ -150,8 +123,8 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.TableList", 
 
 			const container = await screen.findByTestId("modal-overlay-content");
 
-			expect(container.style.maxWidth).to.equal("1000px");
-			expect(container.style.width).to.equal("900px");
+			expect(container.style.maxWidth).toBe("1000px");
+			expect(container.style.width).toBe("900px");
 		});
 
 		test("leaves maxWidth undefined when neither prop is provided", async () => {
@@ -165,7 +138,35 @@ describe("com.mgmtp.a12.relationshipengine-core.relationship-engine.TableList", 
 
 			const container = await screen.findByTestId("modal-overlay-content");
 
-			expect(container.style.maxWidth).to.equal("");
+			expect(container.style.maxWidth).toBe("");
+		});
+	});
+
+	describe("pagination type", () => {
+		test("should render the page select, when no pagination type is set", async () => {
+			render(
+				<TestWrapper>
+					<LinkTableTemplate {...createTestProps({ readonly: false })} />
+				</TestWrapper>
+			);
+
+			const pagination = await screen.findByTestId(String(DataRoles.Pagination));
+
+			expect(within(pagination).getByTestId(String(DataRoles.Select))).toBeInTheDocument();
+			expect(within(pagination).queryByTestId(DataRoles.Pagination.PageInput)).not.toBeInTheDocument();
+		});
+
+		test("should render the page input, when the pagination type is 'input'", async () => {
+			render(
+				<TestWrapper>
+					<LinkTableTemplate {...createTestProps({ readonly: false })} paginationType="input" />
+				</TestWrapper>
+			);
+
+			const pagination = await screen.findByTestId(String(DataRoles.Pagination));
+
+			expect(within(pagination).getByTestId(DataRoles.Pagination.PageInput)).toBeInTheDocument();
+			expect(within(pagination).queryByTestId(String(DataRoles.Select))).not.toBeInTheDocument();
 		});
 	});
 });

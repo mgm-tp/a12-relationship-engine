@@ -1,34 +1,6 @@
-/*
- * SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
- *
- * Copyright (c) 2012-2026 mgm technology partners GmbH
- *
- * Dual License
- * ------------
- * This source file is part of the mgm A12 Platform and available under
- * a choice of two different licenses:
- *
- * 1. Open-Source License - EUPL v1.2
- *    You may redistribute and/or modify this file under the terms of the
- *    European Union Public License, version 1.2 - see https://eupl.eu/.
- *
- * 2. Commercial License
- *    Alternatively, you may obtain a commercial license from
- *    mgm technology partners GmbH, that permits use of this software
- *    under different terms (including support and maintenance services).
- *
- *    Please contact a12-license@mgm-tp.com for more information.
- *
- * You must select and comply with exactly one of the above license options.
- *
- * Warranty Disclaimer (applies to either option)
- * ----------------------------------------------
- * THIS SOFTWARE IS PROVIDED "AS IS" AND WITHOUT WARRANTY OF ANY KIND,
- * WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NON-INFRINGEMENT, EXCEPT WHERE SUCH DISCLAIMERS ARE HELD TO BE
- * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
- */
+// SPDX-License-Identifier: EUPL-1.2 OR LicenseRef-commercial
+// Copyright (c) 2012-2026 mgm technology partners GmbH
+// See LICENSE file for details. For commercial licensing: a12-license@mgm-tp.com
 
 /**
  * @packageDocumentation
@@ -36,13 +8,12 @@
  * @experimental
  */
 
-import type { Action } from "redux-saga";
 import { put, call, select, type SagaGenerator } from "typed-redux-saga";
 
 import type { Model as ModelAPI } from "@com.mgmtp.a12.base/base-model-api";
 import {
 	Model,
-	Activity,
+	type Activity,
 	ModelSelectors,
 	ActivityActions,
 	LocaleSelectors,
@@ -50,31 +21,25 @@ import {
 	type DataProvider,
 	NEW_INSTANCE_IDENTIFIER
 } from "@com.mgmtp.a12.client/client-core";
-import { setThumbnails, convertThumbnailResponse } from "@com.mgmtp.a12.client/client-core/a12internal";
-import {
-	Dispatcher,
-	type JsonRpc2Request,
-	type JsonRpc2Response,
-	AddDocumentJsonRpc2Response,
-	type DocumentJsonRpc2Request
-} from "@com.mgmtp.a12.dataservices/dataservices-access";
+import { Dispatcher, type JsonRpc2Response } from "@com.mgmtp.a12.dataservices/dataservices-access";
 
 import { RelationshipDataProviderSelectors } from "../../relationship/platform/relationshipDataProvider/selectors.js";
 import { reportSaveFailure } from "../../relationship/platform/relationshipDataProvider/server/reportSaveFailure.js";
+import { isUniqueConstraintViolation } from "../../relationship/platform/relationshipDataProvider/server/toUniqueConstraintError.js";
 import type { RequestSelectorMap } from "../../server-connectors/request-selector-map.js";
 import { assertObject } from "../../shared/assertion.js";
 import { fromCdd, type DocumentGraphReferences } from "../cdd/core/adapter/fromCdd.js";
 import type { DocumentWithMutationMetadata } from "../cdd/core/effectiveChanges/documentsWithMetaData.js";
 import type { LinkWithMutationMetadataAndTime } from "../cdd/core/effectiveChanges/linksWithMetaData.js";
 import type { EffectiveChangeList } from "../cdd/core/effectiveChanges/toEffectiveChanges.js";
-import { isScdmDataHolder, type ScdmDataHolderShape } from "../cdd/redux/dhReducersImpl.js";
+import { isScdmDataHolder } from "../cdd/redux/dhReducersImpl.js";
 import { CddActions, CddSelectors } from "../cdd/redux/index.js";
 import { createInitialDgCl } from "../cddUtils/createInitialDgCl.js";
 
 import type { Models, LoadType, CddDataHandler } from "./CddDataHandler.js";
 import { convertMutations, type ModelTypeGuard } from "./convertMutations.js";
-import { convertToInternalRepresentation } from "./convertToInternalRepresentation.js";
-import { loadDG, type CDDQuery } from "./loadDG.js";
+import { loadPath } from "./loadPath.js";
+import { type PendingSave, reloadPersistedRoot } from "./reloadPersistedRoot.js";
 
 /**
  * @internal
@@ -159,32 +124,15 @@ export function* load(
 
 	// wait for model loading to finish
 	const { documentModel } = yield* call(() => modelsPromise);
-	const cdmName = documentModel.header.id;
 
 	for (const missingPath of missingPaths) {
-		const cdmQuery: CDDQuery = { cdmName, queryRoot: missingPath, activityId: activity.id };
-
-		const { documents, links, thumbnailResponse } = yield* call(loadDG, cdmQuery, requestSelectorMap);
-
-		if (thumbnailResponse) {
-			yield* put(
-				setThumbnails({
-					activityId: activity.id,
-					thumbnails: convertThumbnailResponse(thumbnailResponse)
-				})
-			);
-		}
-
-		const documentGraph = yield* call(convertToInternalRepresentation, cdmName, documents, links);
-
-		yield* put(
-			CddActions.merge({
-				cdm: documentModel,
-				documentGraph,
-				path: missingPath.path,
-				rootDoc: missingPath.docRef,
-				activityId: activity.id
-			})
+		yield* call(
+			loadPath,
+			activity.id,
+			documentModel,
+			missingPath,
+			activity.descriptor.selectedLinkId,
+			requestSelectorMap
 		);
 	}
 }
@@ -196,21 +144,19 @@ function* save(config: DataProvider.SaveConfig, requestSelectorMap: RequestSelec
 
 	const scdmDataHolder = dataHolders.find(isScdmDataHolder);
 	assertObject(scdmDataHolder, "Cannot save without a data holder that contains the cdd.");
+	const scdmData = scdmDataHolder.data;
+	assertObject(scdmData);
 
 	const effectiveChangeList = yield* select(CddSelectors.effectiveChanges(activityId));
-
-	const filteredChanges = applyCddFilter(scdmDataHolder, effectiveChangeList);
-	yield* call(persistChanges, activityId, filteredChanges, details.saving, requestSelectorMap);
-}
-
-function applyCddFilter(
-	dataHolder: ScdmDataHolderShape,
-	effectiveChangeList: EffectiveChangeList
-): EffectiveChangeList {
-	assertObject(dataHolder.data);
-	const cddReferences = fromCdd(dataHolder.data.cddState);
-
-	return toCddChanges(effectiveChangeList, cddReferences);
+	const pendingSave: PendingSave = {
+		activityId,
+		changeList: toCddChanges(effectiveChangeList, fromCdd(scdmData.cddState)),
+		scdmData,
+		selectedLinkId: scdmDataHolder.descriptor.selectedLinkId,
+		details,
+		relatedActivityId: scdmDataHolder.datasourceActivityId || activity.initiatingActivityId
+	};
+	yield* call(persistChanges, pendingSave, requestSelectorMap);
 }
 
 /**
@@ -248,12 +194,9 @@ export function toCddChanges(
 	}
 }
 
-function* persistChanges(
-	activityId: string,
-	changeList: EffectiveChangeList,
-	saving: DataProvider.SaveDataActionPayload["saving"],
-	requestSelectorMap: RequestSelectorMap
-): SagaGenerator<void> {
+function* persistChanges(pendingSave: PendingSave, requestSelectorMap: RequestSelectorMap): SagaGenerator<void> {
+	const { activityId, changeList, details, relatedActivityId } = pendingSave;
+	const { saving } = details;
 	const state = yield* select();
 	const modelGraph = yield* select(ModelSelectors.modelGraph());
 
@@ -267,6 +210,7 @@ function* persistChanges(
 
 	const { language } = LocaleSelectors.locale()(state);
 	let requests: ReturnType<typeof convertMutations> = [];
+	let responses: JsonRpc2Response[];
 
 	try {
 		requests = convertMutations(
@@ -280,89 +224,35 @@ function* persistChanges(
 		);
 
 		if (requests.length === 0) {
-			// nothing to do - terminate early
 			yield* put(saving.done({}));
 
 			return;
 		}
 
-		const responses = yield* call(() => Dispatcher.rpc(language, requests));
+		// Clearing unconditionally up front means whatever happens afterward — a fresh error or nothing
+		// on success — is correct by construction, with no "did this persist" bookkeeping needed.
+		const activityError = yield* select(ActivitySelectors.error(activityId));
 
-		const activity = yield* select(ActivitySelectors.activityById(activityId));
-		const defaultDH = Activity.findDefaultDataHolder(activity);
-
-		const configToHandleNewRoot = getInstanceAndUpdatedActionForNewRootDocRef(
-			defaultDH,
-			requests,
-			responses,
-			activityId
-		);
-
-		// we need to store the relatedActivityId before we do the activity's commit
-		const datasourceActivityId = defaultDH?.datasourceActivityId;
-		const relatedActivityId = datasourceActivityId || activity?.initiatingActivityId;
-		yield* put(saving.done({ instance: configToHandleNewRoot?.instance }));
-
-		if (configToHandleNewRoot?.mergeAction) {
-			const activity = yield* select(ActivitySelectors.activityById(activityId));
-
-			if (activity) {
-				yield* put(configToHandleNewRoot.mergeAction);
-			}
+		if (isUniqueConstraintViolation(activityError)) {
+			yield* put(ActivityActions.clearError({ activityId }));
 		}
 
-		if (relatedActivityId) {
-			yield* put(ActivityActions.reloadData({ activityId: relatedActivityId }));
-		}
+		responses = yield* call(() => Dispatcher.rpc(language, requests));
 	} catch (error) {
 		yield* call(reportSaveFailure, activityId, error, requests, language, saving);
-	}
-}
 
-/*
- * Determines whether this cdm activity is based on a newly created root document.
- * If so, retrieves the new document ID from the server responses and updates the cddState with it.
- */
-function getInstanceAndUpdatedActionForNewRootDocRef(
-	defaultDH: Activity.DataHolder<{}> | undefined,
-	requests: JsonRpc2Request[],
-	responses: JsonRpc2Response[],
-	activityId: string
-): { mergeAction: Action; instance: string } | undefined {
-	if (defaultDH?.data && isScdmDataHolder(defaultDH)) {
-		const { cddState, documentGraph, changeLog } = defaultDH.data;
-
-		if (cddState.rootDocRef === NEW_INSTANCE_IDENTIFIER) {
-			const rootDoc = documentGraph.documents.byDocRef[cddState.rootDocRef];
-
-			if (rootDoc.loadingState === "loaded") {
-				const rootDocModel = rootDoc.documentModelName;
-				const rootDocRequest = requests.find(
-					(req) =>
-						req.method === "ADD_DOCUMENT" &&
-						(req as DocumentJsonRpc2Request.AddJsonRpc2Request).params.documentModelName === rootDocModel
-				);
-
-				if (rootDocRequest) {
-					const rootDocResponse = responses.find((resp) => resp.id === rootDocRequest.id);
-
-					if (rootDocResponse && AddDocumentJsonRpc2Response.isInstance(rootDocResponse)) {
-						return {
-							mergeAction: CddActions.merge({
-								activityId,
-								cdm: cddState.cdm,
-								documentGraph,
-								path: "",
-								rootDoc: rootDocResponse.result.docRef,
-								changeLog
-							}),
-							instance: rootDocResponse.result.docRef
-						};
-					}
-				}
-			}
-		}
+		return;
 	}
 
-	return undefined;
+	const reload = yield* call(reloadPersistedRoot, pendingSave, responses, requestSelectorMap);
+	// The server has the changes, so the save is done even if the reload failed.
+	yield* put(saving.done({ instance: reload.instance }));
+
+	if (reload.reloadFailed) {
+		yield* put(ActivityActions.error({ activityId, error: reload.error, operationType: "loading" }));
+	}
+
+	if (relatedActivityId) {
+		yield* put(ActivityActions.reloadData({ activityId: relatedActivityId }));
+	}
 }
