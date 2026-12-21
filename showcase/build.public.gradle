@@ -1,0 +1,128 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'java'
+}
+
+dependencies {
+    runtimeOnly "com.mgmtp.a12.kernel:kernel-md-model:${libs.versions.kernel.get()}"
+    runtimeOnly "com.mgmtp.a12.kernel:kernel-md-facade:${libs.versions.kernel.get()}"
+    implementation "com.mgmtp.a12.dataservices:dataservices-core-tooling:${libs.versions.dataservices.get()}"
+}
+
+def resourceModelsDir = file("resources/models")
+def targetModelsDir = file('target/models')
+def targetModelGraphDir = file('target/modelGraph')
+def targetModelsForGraphDir = file('target/modelsForModelGraph')
+def modelGraphFileName = 'mockModelGraph.json'
+
+static def isDocumentModel(File file) {
+    if (!file.name.endsWith(".json")) {
+        return false
+    }
+
+    def fileContent = new JsonSlurper().parse(file)
+    return fileContent["header"] && fileContent["header"]["modelType"] == "document"
+}
+
+static def getFileName(File file) {
+    return file.name.take(file.name.lastIndexOf('.'))
+}
+
+tasks.register('generateValidationScripts', JavaExec) {
+    classpath sourceSets.main.runtimeClasspath
+    mainClass = "com.mgmtp.a12.kernel.md.model.a12internal.services.codegen.cli.BatchVkValidationCodeGeneratorJs"
+
+    args "-w", resourceModelsDir.path
+
+    fileTree(dir: resourceModelsDir.path, include: '**/*.json').each { jsonFile ->
+        if (!isDocumentModel(jsonFile)) {
+            return
+        }
+
+        File outputFile = file("${targetModelsDir}/${getFileName(jsonFile)}.validation.js")
+        inputs.file jsonFile
+        outputs.file outputFile
+        args jsonFile.path, outputFile.path
+    }
+}
+
+tasks.register('expandIncludes', JavaExec) {
+    classpath sourceSets.main.runtimeClasspath
+    mainClass = 'com.mgmtp.a12.kernel.md.facade.cli.BatchDocumentModelExpander'
+
+    args resourceModelsDir
+
+    fileTree(dir: resourceModelsDir, include: '**/*.json')
+            .filter({ file -> isDocumentModel(file) })
+            .each { documentModelFile ->
+                File outputFile = file("${targetModelsDir}/${getFileName(documentModelFile)}.json")
+                inputs.file documentModelFile
+                outputs.file outputFile
+                args documentModelFile.path, outputFile.path
+            }
+}
+
+tasks.register('copyModels', Copy) {
+    from(resourceModelsDir) {
+        include '**/*.json'
+    }
+
+    eachFile {
+        path = name
+    }
+    includeEmptyDirs = false
+
+    into targetModelsDir
+}
+
+tasks.register('copyModelsForModelGraph', Copy) {
+    description = 'Copies model files for model graph generation'
+    group = 'model'
+
+    from(resourceModelsDir) {
+        include '**/*.json'
+    }
+
+    eachFile {
+        path = name
+    }
+    includeEmptyDirs = false
+
+    into targetModelsForGraphDir
+}
+
+tasks.register('generateModelGraphFile', JavaExec) {
+    description = 'Generates model graph file from all models'
+    group = 'model'
+
+    dependsOn 'copyModelsForModelGraph'
+
+    def modelGraphFile = "${targetModelGraphDir}/${modelGraphFileName}"
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.mgmtp.a12.dataservices.tooling.modelgraph.ModelGraphGenerator'
+
+    inputs.dir(targetModelsForGraphDir)
+    outputs.file(modelGraphFile)
+
+    args = ["--output=${modelGraphFile}", "${targetModelsForGraphDir}/"]
+}
+
+tasks.register('copyTestModelGraphToCore', Copy) {
+    description = 'Copies generated model graph to core test mocks directory'
+    group = 'model'
+
+    dependsOn 'generateModelGraphFile'
+    from(targetModelGraphDir) {
+        include modelGraphFileName
+    }
+    into file('../core/src/test/mocks/relationships')
+}
+
+tasks.register('compileModels') {
+    description = 'Compiles all models and generates associated artifacts'
+    group = 'model'
+
+    dependsOn generateValidationScripts, expandIncludes, copyModels, copyTestModelGraphToCore
+}

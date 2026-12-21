@@ -1,12 +1,12 @@
 [versions]
 # A12 components
-base = "29.3.2"
-kernel = "30.8.6"
-dataservices = "38.4.5"
+base = "29.3.3"
+kernel = "30.8.7"
+dataservices = "38.5.0"
 build-utilities = "0.5.0"
-integration = "0.1.6"
+integration = "0.1.12"
 # Gradle plugins
-spring-boot = "3.4.1"
+spring-boot = "3.5.16"
 node-gradle = "7.0.1"
 docker-remote-api = "9.3.7"
 devtools-deployment = "0.8.0"

@@ -1,0 +1,94 @@
+import org.springframework.boot.gradle.tasks.run.BootRun
+
+plugins {
+    id 'java'
+    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.docker.remote.api)
+}
+
+dependencies {
+    // Spring
+    annotationProcessor libs.spring.boot.configuration.processor
+    developmentOnly libs.spring.boot.devtools
+
+    // Align A12 Versions
+    components.all A12AlignmentRule
+
+    // A12 Dataservices
+    implementation libs.dataservices.server.app
+    implementation 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8'
+    implementation 'io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8'
+
+    // Virtual BOMs
+    implementation platform(libs.base.bom)
+
+    // Native BOMs
+    implementation platform(libs.kernel.bom)
+    implementation platform(libs.dataservices.bom)
+
+    // for logback.xml configurations
+    implementation libs.logstash
+    implementation libs.logback.classic
+}
+
+springBoot {
+    mainClass = 'com.mgmtp.a12.relationshipengine.showcase.ShowcaseServerApplication'
+}
+
+bootJar {
+    archiveBaseName = 'relationshipengine-showcase-server'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar {
+    enabled = false // disable -plain.jar
+}
+
+def resourcesDir = file('src/main/resources')
+
+tasks.register('cleanResources', Delete) {
+    delete "${resourcesDir}/models", "${resourcesDir}/requests"
+}
+
+tasks.register('cleanDatabase', Delete) {
+    delete file('target')
+}
+
+clean.dependsOn('cleanResources', 'cleanDatabase')
+
+tasks.register('copyResources', Copy) {
+    from("${rootDir}/showcase/resources/models") {
+        include '**/*.json'
+        into "models"
+    }
+
+    into resourcesDir
+}
+
+tasks.register('printVersions') {
+    doLast {
+        println ''
+        println 'Product versions'
+        println '* Base:          ' + libs.versions.base.get()
+        println '* Kernel:        ' + libs.versions.kernel.get()
+        println '* Data Services: ' + libs.versions.dataservices.get()
+        println ''
+    }
+}
+
+processResources.dependsOn copyResources
+compileJava.dependsOn copyResources, printVersions
+
+tasks.named("bootRun", BootRun) {
+    environment("DB_TEMP_DIR", "target")
+}
+
+class A12AlignmentRule implements ComponentMetadataRule {
+    void execute(ComponentMetadataContext ctx) {
+        ctx.details.with {
+            if (id.group == "com.mgmtp.a12.base") {
+                belongsTo("com.mgmtp.a12.base:base-virtual-bom:${id.version}")
+            }
+        }
+    }
+}

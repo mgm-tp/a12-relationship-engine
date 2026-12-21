@@ -15,16 +15,16 @@ Component Overview
 
 The following third-party components are included in this distribution:
 
-- @com.mgmtp.a12.base/base-model-api 29.3.2, licensed under EUPL v1.2
+- @com.mgmtp.a12.base/base-model-api 29.3.3, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.client/client-application-model-migration 16.2.2, licensed under EUPL v1.2
+- @com.mgmtp.a12.client/client-application-model-migration 16.3.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.client/client-core 16.2.2, licensed under EUPL v1.2
+- @com.mgmtp.a12.client/client-core 16.3.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.dataservices/dataservices-access 38.4.5, licensed under EUPL v1.2
+- @com.mgmtp.a12.dataservices/dataservices-access 38.5.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
 - @com.mgmtp.a12.devtools/eslint-config 3.1.0, licensed under EUPL v1.2
@@ -36,43 +36,43 @@ The following third-party components are included in this distribution:
 - @com.mgmtp.a12.devtools/tsconfig 1.1.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.expression/expression-core 2.0.6, licensed under EUPL v1.2
+- @com.mgmtp.a12.expression/expression-core 2.0.8, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.formengine/formengine-core 38.4.3, licensed under EUPL v1.2
+- @com.mgmtp.a12.formengine/formengine-core 38.4.4, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.formengine/formengine-model-migration 38.4.3, licensed under EUPL v1.2
+- @com.mgmtp.a12.formengine/formengine-model-migration 38.4.4, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.kernel/kernel-core-runtime-api-ts 30.8.6, licensed under EUPL v1.2
+- @com.mgmtp.a12.kernel/kernel-core-runtime-api-ts 30.8.7, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.kernel/kernel-md-facade 30.8.6, licensed under EUPL v1.2
+- @com.mgmtp.a12.kernel/kernel-md-facade 30.8.7, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.overviewengine/overviewengine-core 38.3.0, licensed under EUPL v1.2
+- @com.mgmtp.a12.overviewengine/overviewengine-core 38.3.2, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.overviewengine/overviewengine-model-migration 38.3.0, licensed under EUPL v1.2
+- @com.mgmtp.a12.overviewengine/overviewengine-model-migration 38.3.2, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
 - @com.mgmtp.a12.utils/utils-collections 6.2.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.utils/utils-connector 8.2.4, licensed under EUPL v1.2
+- @com.mgmtp.a12.utils/utils-connector 8.2.5, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.utils/utils-localization 7.2.1, licensed under EUPL v1.2
+- @com.mgmtp.a12.utils/utils-localization 7.2.2, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.utils/utils-localization-react 7.2.1, licensed under EUPL v1.2
+- @com.mgmtp.a12.utils/utils-localization-react 7.2.2, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.utils/utils-logging 6.2.1, licensed under EUPL v1.2
+- @com.mgmtp.a12.utils/utils-logging 6.2.2, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- @com.mgmtp.a12.widgets/widgets-core 38.3.6, licensed under EUPL v1.2
+- @com.mgmtp.a12.widgets/widgets-core 38.3.7, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
 - @eslint/compat 1.4.1, licensed under Apache-2.0
@@ -83,7 +83,7 @@ The following third-party components are included in this distribution:
 - @microsoft/api-extractor 7.58.7, licensed under MIT
 	Copyright (c) Microsoft Corporation
 	Source: https://github.com/microsoft/rushstack/tree/main/apps/api-extractor
-- @playwright/test 1.59.1, licensed under Apache-2.0
+- @playwright/test 1.61.0, licensed under Apache-2.0
 	Copyright (c) Microsoft Corporation
 	Source: https://github.com/microsoft/playwright
 - @rsbuild/core 1.2.3, licensed under MIT
@@ -129,7 +129,7 @@ The following third-party components are included in this distribution:
 	Copyrights are respective of each contributor listed at the beginning of each definition file
 	Source: https://github.com/DefinitelyTyped/DefinitelyTyped
 - @types/node 22.19.17, licensed under MIT
-	Copyright Node.js contributors
+	Copyrights are respective of each contributor listed at the beginning of each definition file.
 	Source: https://github.com/DefinitelyTyped/DefinitelyTyped
 - @types/react 19.2.14, licensed under MIT
 	Copyrights are respective of each contributor listed at the beginning of each definition file.
@@ -223,13 +223,13 @@ The following third-party components are included in this distribution:
 - prettier 3.8.3, licensed under MIT
 	Copyright © James Long and contributors
 	Source: https://github.com/prettier/prettier
-- react 19.2.5, licensed under MIT
+- react 19.2.6, licensed under MIT
 	Copyright (c) Meta Platforms, Inc. and affiliates
 	Source: https://github.com/facebook/react
 - react-dnd 16.0.1, licensed under MIT
 	Copyright (c) 2016 Dan Abramov
 	Source: https://github.com/facebook/react
-- react-dom 19.2.5, licensed under MIT
+- react-dom 19.2.6, licensed under MIT
 	Copyright (c) Meta Platforms, Inc. and affiliates
 	Source: https://github.com/facebook/react
 - react-redux 7.2.9, licensed under MIT
@@ -241,7 +241,7 @@ The following third-party components are included in this distribution:
 - redux-mock-store 1.5.5, licensed under MIT
 	Copyright (c) 2017 Arnaud Benard
 	Source: https://github.com/arnaudbenard/redux-mock-store
-- redux-saga 1.4.2, licensed under MIT
+- redux-saga 1.5.1, licensed under MIT
 	Copyright (c) Redux-Saga team and other contributors
 	Source: https://github.com/redux-saga/redux-saga
 - redux-saga-test-plan 4.0.6, licensed under MIT
@@ -272,7 +272,7 @@ The following third-party components are included in this distribution:
 	Copyright (c) 2019-2022 Daishi Kato
 	Source: https://github.com/dai-shi/use-context-selector
 - vitest 4.1.4, licensed under MIT
-	Copyright (c) 2021-Present Vitest Team
+	Copyright (c) 2021-Present VoidZero Inc. and Vitest contributors
 	Source: https://github.com/vitest-dev/vitest
 - wait-on 7.2.0, licensed under MIT
 	Copyright (c) 2015 Jeff Barczewski
@@ -280,31 +280,31 @@ The following third-party components are included in this distribution:
 - yargs 17.7.2, licensed under MIT
 	Copyright 2014 Contributors (ben@npmjs.com) and Copyright 2010 James Halliday (mail@substack.net)
 	Source: https://github.com/yargs/yargs
-- ch.qos.logback/logback-classic 1.5.34, licensed under EPL-2.0
-	Copyright (C) 1999-2024, QOS.ch
+- ch.qos.logback/logback-classic 1.5.34, licensed under EPL-1.0
+	Copyright (C) 1999-2024, QOS.ch. All rights reserved.
 	Source: https://github.com/qos-ch/logback/
-- com.mgmtp.a12.base/base-bom 29.3.2, licensed under EUPL v1.2
+- com.mgmtp.a12.base/base-bom 29.3.3, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- com.mgmtp.a12.dataservices/dataservices-core-tooling 38.4.5, licensed under EUPL v1.2
+- com.mgmtp.a12.dataservices/dataservices-core-tooling 38.5.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- com.mgmtp.a12.dataservices/dataservices-parent 38.4.5, licensed under EUPL v1.2
+- com.mgmtp.a12.dataservices/dataservices-parent 38.5.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- com.mgmtp.a12.dataservices/dataservices-server-app 38.4.5, licensed under EUPL v1.2
+- com.mgmtp.a12.dataservices/dataservices-server-app 38.5.0, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- com.mgmtp.a12.kernel/kernel-bom 30.8.6, licensed under EUPL v1.2
+- com.mgmtp.a12.kernel/kernel-bom 30.8.7, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- com.mgmtp.a12.kernel/kernel-md-facade 30.8.6, licensed under EUPL v1.2
+- com.mgmtp.a12.kernel/kernel-md-facade 30.8.7, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- com.mgmtp.a12.kernel/kernel-md-model 30.8.6, licensed under EUPL v1.2
+- com.mgmtp.a12.kernel/kernel-md-model 30.8.7, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
-- com.mgmtp.a12.kernel/kernel-tool-model-migration 30.8.6, licensed under EUPL v1.2
+- com.mgmtp.a12.kernel/kernel-tool-model-migration 30.8.7, licensed under EUPL v1.2
 	Copyright (C) 2012-2026 mgm technology partners GmbH
 	Source: https://github.com/mgm-tp
 - io.zonky.test.postgres/embedded-postgres-binaries-darwin-arm64v8 16.2.0, licensed under Apache-2.0
@@ -314,10 +314,10 @@ The following third-party components are included in this distribution:
 - net.logstash.logback/logstash-logback-encoder 7.4, licensed under Apache-2.0
 	Copyright 2013-2025 the original author or authors.
 	Source: https://github.com/logfellow/logstash-logback-encoder
-- org.gradle/gradle-wrapper 9.6.1, licensed under Apache-2.0
+- org.gradle/gradle-wrapper 9.9.4, licensed under Apache-2.0
 	Copyright © 2015-2021 the original authors
 	Source: https://github.com/gradle/gradle/
-- org.springframework.boot/spring-boot-devtools 3.4.1, licensed under Apache-2.0
+- org.springframework.boot/spring-boot-devtools 3.5.16, licensed under Apache-2.0
 	Copyright 2012-present the original author or authors.
 	Source: https://github.com/spring-projects/spring-boot
 

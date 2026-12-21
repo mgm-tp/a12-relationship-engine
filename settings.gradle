@@ -1,6 +1,25 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal {
+            content { excludeGroupByRegex('com\\.mgmtp.*') }
+        }
+    }
+}
+
+// Applies only when no project declares a repository, so builds that inject internal ones keep them.
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
 gradle.ext.workspaces = ["core", "crud", "documentation/relationship", "documentation/crud", "services-utils", "showcase"]
 
 rootProject.name = "relationship-engine"
 
 include "server"
 include "showcase"
+
+// A bare build.gradle is stripped from the open source mirror, so these files have another name.
+project(":server").buildFileName = "build.public.gradle"
+project(":showcase").buildFileName = "build.public.gradle"

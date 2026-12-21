@@ -2,7 +2,7 @@
 	"name": "@com.mgmtp.a12.relationshipengine/relationshipengine-showcase",
 	"private": true,
 	"type": "module",
-	"version": "2.3.2",
+	"version": "2.3.3",
 	"description": "Relationship and CRUD Showcase Application",
 	"author": "mgm technology partners",
 	"license": "(EUPL-1.2 OR LicenseRef-commercial)",
